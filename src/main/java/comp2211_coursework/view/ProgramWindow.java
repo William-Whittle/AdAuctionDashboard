@@ -31,7 +31,7 @@ public class ProgramWindow {
         //Setup default scene
         setupDefaultScene();
 
-        setupTestScene();
+        startScreen();
     }
 
     public void setupStage() {
@@ -57,6 +57,10 @@ public class ProgramWindow {
     public void setupDefaultScene() {
         this.scene = new Scene(new Pane(), width, height, Color.BLACK);
         stage.setScene(this.scene);
+    }
+
+    public void startScreen(){
+        loadScene(new StartScene(this));
     }
 
     public void setupTestScene() {

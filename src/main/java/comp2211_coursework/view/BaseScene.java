@@ -8,12 +8,12 @@ import javafx.scene.paint.Color;
 public abstract class BaseScene {
 
     protected ProgramWindow programWindow;
-    protected BorderPane root;
+    protected StackPane root;
     protected Scene scene;
 
     public BaseScene (ProgramWindow programWindow) {
         this.programWindow = programWindow;
-        this.root = new BorderPane();
+        this.root = new StackPane();
     }
 
     public void setScene() {

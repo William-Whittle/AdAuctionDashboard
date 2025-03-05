@@ -9,6 +9,7 @@ import javafx.scene.layout.BorderPane;
 
 import java.util.HashMap;
 import java.util.Map;
+import javafx.scene.layout.StackPane;
 
 public class TestScene extends BaseScene {
 
@@ -27,6 +28,14 @@ public class TestScene extends BaseScene {
 
     @Override
     public void initialise() {
+
+        root = new StackPane();
+
+        var screen = new BorderPane();
+        screen.setMaxWidth(640);
+        screen.setMaxHeight(480);
+        screen.getStyleClass().add("start-screen");
+        root.getChildren().add(screen);
 
         xAxis = new NumberAxis();
         NumberAxis yAxis = new NumberAxis();
@@ -53,9 +62,9 @@ public class TestScene extends BaseScene {
         granularitySelector.setOnAction(event -> updateGraph(metricSelector.getValue()));
 
         // Layout
-        root.setTop(metricSelector);
-        root.setCenter(lineChart);
-        root.setBottom(granularitySelector);
+        screen.setTop(metricSelector);
+        screen.setCenter(lineChart);
+        screen.setBottom(granularitySelector);
 
         updateGraph("Number of Impressions");
     }
@@ -102,3 +111,4 @@ public class TestScene extends BaseScene {
         lineChart.getData().add(metricData.get(metric));
     }
 }
+
