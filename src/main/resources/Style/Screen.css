@@ -1,3 +1,12 @@
 .start-screen {
   -fx-background-color: white;
 }
+
+.label {
+  -fx-text-fill: black;
+  -fx-font-size: 20px;
+}
+
+.button {
+  -fx-background-color: grey;
+}

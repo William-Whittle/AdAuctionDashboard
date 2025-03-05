@@ -1,6 +1,8 @@
 package comp2211_coursework.view;
 
+import javafx.geometry.Insets;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
@@ -28,7 +30,28 @@ public class StartScene extends BaseScene{
         screen.getStyleClass().add("start-screen");
         root.getChildren().add(screen);
 
-        screen.setTop(new Label("Start Page"));
+        var title = new Label("Start Screen");
+        title.getStyleClass().add("label");
+
+        var closeButton = new Button("X");
+        closeButton.getStyleClass().add("button");
+
+        var screenTop = new BorderPane();
+        screenTop.setCenter(title);
+        screenTop.setRight(closeButton);
+
+        var signUpButton = new Button("Sign Up");
+        signUpButton.getStyleClass().add("button");
+
+        var logInButton = new Button("Log In");
+        logInButton.getStyleClass().add("button");
+
+        var screenCenter = new BorderPane();
+        screenCenter.setTop(signUpButton);
+        screenCenter.setCenter(logInButton);
+
+        screen.setTop(screenTop);
+        screen.setCenter(screenCenter);
     }
 
     public void initialise() {
