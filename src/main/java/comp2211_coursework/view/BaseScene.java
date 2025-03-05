@@ -1,7 +1,9 @@
 package comp2211_coursework.view;
 
-import javafx.scene.layout.BorderPane;
 import javafx.scene.Scene;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
 
 public abstract class BaseScene {
 
@@ -9,13 +11,20 @@ public abstract class BaseScene {
     protected BorderPane root;
     protected Scene scene;
 
-    /*public Scene setScene() {
-        return new Scene();
-    } */
-
-    public void build() {
+    public BaseScene (ProgramWindow programWindow) {
+        this.programWindow = programWindow;
+        this.root = new BorderPane();
     }
 
-    public void initialise() {
+    public void setScene() {
+        Scene previous = programWindow.getScene();
+        this.scene = new Scene(root, previous.getWidth(), previous.getHeight(), Color.BLACK);
     }
+
+    public Scene getScene() {
+        return this.scene;
+    }
+
+    public abstract void build();
+    public abstract void initialise();
 }
