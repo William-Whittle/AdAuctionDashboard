@@ -1,5 +1,7 @@
 package comp2211_coursework.view;
 
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -14,9 +16,11 @@ public class StartScene extends BaseScene{
 
     private static final Logger logger = LogManager.getLogger(StartScene.class);
 
+    private Button closeButton, signUpButton, logInButton;
+
     public StartScene(ProgramWindow programWindow){
         super(programWindow);
-        logger.info("Setting up page");
+        logger.info("Setting up scene");
     }
 
     public void build(){
@@ -33,17 +37,17 @@ public class StartScene extends BaseScene{
         var title = new Label("Start Screen");
         title.getStyleClass().add("label");
 
-        var closeButton = new Button("X");
+        closeButton = new Button("X");
         closeButton.getStyleClass().add("button");
 
         var screenTop = new BorderPane();
         screenTop.setCenter(title);
         screenTop.setRight(closeButton);
 
-        var signUpButton = new Button("Sign Up");
+        signUpButton = new Button("Sign Up");
         signUpButton.getStyleClass().add("button");
 
-        var logInButton = new Button("Log In");
+        logInButton = new Button("Log In");
         logInButton.getStyleClass().add("button");
 
         var screenCenter = new BorderPane();
@@ -52,10 +56,18 @@ public class StartScene extends BaseScene{
 
         screen.setTop(screenTop);
         screen.setCenter(screenCenter);
+
+        initialiseButtonListeners();
     }
 
     public void initialise() {
         logger.info("Initialising " + this.getClass().getName());
         // Initialise all listeners here
+    }
+
+    public void initialiseButtonListeners(){
+        closeButton.setOnAction(event -> System.exit(0));
+        signUpButton.setOnAction(event -> programWindow.signUpScene());
+        logInButton.setOnAction(event -> programWindow.logInScene());
     }
 }

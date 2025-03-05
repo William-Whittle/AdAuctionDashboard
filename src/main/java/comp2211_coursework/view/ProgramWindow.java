@@ -31,7 +31,7 @@ public class ProgramWindow {
         //Setup default scene
         setupDefaultScene();
 
-        startScreen();
+        startScene();
     }
 
     public void setupStage() {
@@ -59,8 +59,16 @@ public class ProgramWindow {
         stage.setScene(this.scene);
     }
 
-    public void startScreen(){
+    public void startScene(){
         loadScene(new StartScene(this));
+    }
+
+    public void signUpScene(){
+        loadScene(new SignUpScene(this));
+    }
+
+    public void logInScene(){
+        loadScene(new LogInScene(this));
     }
 
     public void setupTestScene() {
