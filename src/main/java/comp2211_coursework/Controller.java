@@ -1,5 +1,6 @@
 package comp2211_coursework;
 import comp2211_coursework.model.DatabaseModel;
+import java.sql.Statement;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import java.io.BufferedReader;
@@ -69,7 +70,7 @@ public class Controller {
             statement.executeUpdate(createSQL);
             logger.info("Impressions table created (or already exists)");
         } catch (SQLException e) {
-            logger.error("SQL Exception while creating impressions table")
+            logger.error("SQL Exception while creating impressions table");
         }
     }
     /*
@@ -140,7 +141,7 @@ public class Controller {
             statement.executeUpdate(createSQL);
             logger.info("Click table created (or already exists)");
         } catch (SQLException e) {
-            logger.error("SQL Exception while creating click table")
+            logger.error("SQL Exception while creating click table");
         }
     }
     /*
@@ -208,7 +209,7 @@ public class Controller {
             statement.executeUpdate(createSQL);
             logger.info("Server logs table created (or already exists)");
         } catch (SQLException e) {
-            logger.error("SQL Exception while creating server_logs table")
+            logger.error("SQL Exception while creating server_logs table");
         }
     }
 }
