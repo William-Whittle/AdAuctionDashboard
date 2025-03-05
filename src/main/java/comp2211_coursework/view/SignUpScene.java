@@ -1,14 +1,24 @@
 package comp2211_coursework.view;
 
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class SignUpScene extends BaseScene{
 
   private static final Logger logger = LogManager.getLogger(SignUpScene.class);
+
+  private TextField usernameField, passwordField;
+
+  private Button createAccountButton, returnButton;
 
   public SignUpScene(ProgramWindow programWindow){
     super(programWindow);
@@ -26,14 +36,60 @@ public class SignUpScene extends BaseScene{
     screen.getStyleClass().add("start-screen");
     root.getChildren().add(screen);
 
-    var title = new Label("Sign Up Scene");
+    var title = new Label("Sign Up");
     title.getStyleClass().add("label");
 
-    screen.setCenter(title);
+    returnButton = new Button("X");
+    returnButton.getStyleClass().add("button");
+
+    var screenTop = new BorderPane();
+    screenTop.setCenter(title);
+    screenTop.setRight(returnButton);
+
+    var label1 = new Label("Username: ");
+    label1.getStyleClass().add("label");
+
+    var label2 = new Label("Password: ");
+    label2.getStyleClass().add("label");
+
+    usernameField = new TextField();
+    usernameField.setPromptText("Enter Username");
+    usernameField.getStyleClass().add("text-field");
+
+    passwordField = new TextField();
+    passwordField.setPromptText("Enter Password");
+    passwordField.getStyleClass().add("text-field");
+
+    var vBox = new VBox(40);
+    vBox.setAlignment(Pos.CENTER);
+    vBox.getChildren().addAll(label1, usernameField, label2, passwordField);
+
+    createAccountButton = new Button("Create Account");
+    createAccountButton.getStyleClass().add("button");
+
+    var screenBottom = new BorderPane();
+    screenBottom.setCenter(createAccountButton);
+
+    screen.setTop(screenTop);
+    screen.setCenter(vBox);
+    screen.setBottom(screenBottom);
+
+    initialiseButtonListeners();
   }
 
   public void initialise() {
     logger.info("Initialising " + this.getClass().getName());
     // Initialise all listeners here
+  }
+
+  public void initialiseButtonListeners(){
+    returnButton.setOnAction(event -> programWindow.startScene());
+    createAccountButton.setOnAction(new EventHandler<ActionEvent>() {
+      @Override
+      public void handle(ActionEvent event) {
+        usernameField.clear();
+        passwordField.clear();
+      }
+    });
   }
 }
