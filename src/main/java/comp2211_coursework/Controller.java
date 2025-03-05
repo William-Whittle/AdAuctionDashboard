@@ -28,17 +28,18 @@ public class Controller {
             BufferedReader lineReader = new BufferedReader(new FileReader(path));
             PreparedStatement statement = connection.prepareStatement(sqlStatement);
 
+            lineReader.readLine(); // skip header
             String line = lineReader.readLine();
             while (line != null) {
                 String[] fields = line.split(",");
 
-                statement.setString(1, fields[0]);                // date
-                statement.setInt(2, Integer.parseInt(fields[1])); // id
-                statement.setString(3, fields[2]);                // gender
-                statement.setString(4, fields[3]);                // age group
-                statement.setString(5, fields[4]);                // income
-                statement.setString(6, fields[5]);                // context
-                statement.setInt(7, Integer.parseInt(fields[6])); // impression cost
+                statement.setString(1, fields[0]);                     // date
+                statement.setLong(2, Long.parseLong(fields[1]));       // id
+                statement.setString(3, fields[2]);                     // gender
+                statement.setString(4, fields[3]);                     // age group
+                statement.setString(5, fields[4]);                     // income
+                statement.setString(6, fields[5]);                     // context
+                statement.setDouble(7, Double.parseDouble(fields[6])); // impression cost
 
                 statement.executeUpdate();
 
@@ -109,16 +110,18 @@ public class Controller {
             BufferedReader lineReader = new BufferedReader(new FileReader(path));
             PreparedStatement statement = connection.prepareStatement(sqlStatement);
 
+            lineReader.readLine(); // skip header
             String line = lineReader.readLine();
             while (line != null) {
                 String[] fields = line.split(",");
 
                 statement.setString(1, fields[0]);                // date
-                statement.setInt(2, Integer.parseInt(fields[1])); // id
+                statement.setLong(2, Long.parseLong(fields[1]));  // id
                 statement.setInt(3, Integer.parseInt(fields[2])); // click cost
                 statement.executeUpdate();
 
                 logger.info("Line inserted successfully");
+
                 line = lineReader.readLine();
             }
 
@@ -171,12 +174,14 @@ public class Controller {
             BufferedReader lineReader = new BufferedReader(new FileReader(path));
             PreparedStatement statement = connection.prepareStatement(sqlStatement);
 
+            lineReader.readLine(); // skip header
             String line = lineReader.readLine();
+
             while (line != null) {
                 String[] fields = line.split(",");
 
                 statement.setString(1, fields[0]);                // entry date
-                statement.setInt(2, Integer.parseInt(fields[1])); // id
+                statement.setLong(2, Long.parseLong(fields[1]));  // id
                 statement.setString(3, fields[2]);                // exit date
                 statement.setInt(4, Integer.parseInt(fields[3])); // pages viewed
                 statement.setString(5, fields[4]);                // conversion
