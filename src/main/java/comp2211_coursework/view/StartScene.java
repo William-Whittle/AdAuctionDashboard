@@ -28,7 +28,7 @@ public class StartScene extends BaseScene{
         var screen = new BorderPane();
         screen.setMaxWidth(640);
         screen.setMaxHeight(480);
-        screen.getStyleClass().add("start-screen");
+        screen.getStyleClass().add("screen");
         root.getChildren().add(screen);
 
         var title = new Label("Start Screen");
