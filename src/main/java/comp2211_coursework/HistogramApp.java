@@ -1,4 +1,4 @@
-package com.UiComponent;
+package comp2211_coursework;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
