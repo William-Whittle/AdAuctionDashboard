@@ -203,6 +203,7 @@ public class DashboardScene extends BaseScene{
 	@Override
 	public void initialise() {
 		logger.info("Initialising " + this.getClass().getName());
+		updateMetrics();
 		returnButton.setOnAction(event -> programWindow.startScene());
 		chartPageButton.setOnAction(event -> programWindow.chartScene());
 		settingsButton.setOnAction(event -> programWindow.settingsScene());
