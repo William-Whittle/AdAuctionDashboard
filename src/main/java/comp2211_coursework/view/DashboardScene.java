@@ -6,10 +6,12 @@ import java.util.List;
 import java.util.Map;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.apache.logging.log4j.LogManager;
@@ -19,11 +21,13 @@ public class DashboardScene extends BaseScene{
 
 	private static final Logger logger = LogManager.getLogger(DashboardScene.class);
 
-	private Button returnButton;
+	private Button returnButton, chartPageButton;
+
+	private ComboBox<String> periodDropdown;
 
 	private final List<String> metricNames = List.of(
-		"Number of Impressions", "Number of Clicks", "Number of Uniques",
-		"Number of Bounces", "Number of Conversions", "Total Cost",
+		"Impressions", "Clicks", "Uniques",
+		"Bounces", "Conversions", "Total Cost",
 		"CTR", "CPA", "CPC", "CPM", "Bounce Rate"
 	);
 
@@ -119,7 +123,28 @@ public class DashboardScene extends BaseScene{
 		ScrollPane scrollPane = createScrollableGrid();
 
 		screen.setTop(screenTop);
-		screen.setCenter(scrollPane);
+
+		var toolBar = new HBox();
+
+		//Dropdown menu for period
+		Label periodLabel = new Label("Period:");
+		periodDropdown = new ComboBox<>();
+		periodDropdown.getItems().addAll("Years", "Months", "Weeks", "Days", "Hours", "Minutes", "Seconds");
+		periodDropdown.setValue("Days"); // Default selection
+
+		HBox dropdownContainer = new HBox(10, periodLabel, periodDropdown); // Spacing of 10px
+		dropdownContainer.setPadding(new Insets(10));
+		toolBar.getChildren().add(dropdownContainer);
+
+		//Chart page button
+		chartPageButton = new Button("View Chart Page");
+		chartPageButton.getStyleClass().add("button");
+		toolBar.getChildren().add(chartPageButton);
+
+		var mainVBox = new VBox();
+		mainVBox.getChildren().addAll(toolBar, scrollPane);
+
+		screen.setCenter(mainVBox);
 
 		initialiseButtonListeners();
 	}
@@ -131,5 +156,6 @@ public class DashboardScene extends BaseScene{
 
 	public void initialiseButtonListeners(){
 		returnButton.setOnAction(event -> programWindow.startScene());
+		chartPageButton.setOnAction(event -> programWindow.chartScene());
 	}
 }

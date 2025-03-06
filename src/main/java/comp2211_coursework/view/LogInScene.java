@@ -87,7 +87,7 @@ public class LogInScene extends BaseScene{
     checkCredentialsButton.setOnAction(event -> {
       usernameField.clear();
       passwordField.clear();
-      programWindow.chartScene();
+      programWindow.dashboardScene();
     });
   }
 }
