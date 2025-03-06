@@ -19,6 +19,8 @@ public class DashboardScene extends BaseScene{
 
 	private static final Logger logger = LogManager.getLogger(DashboardScene.class);
 
+	private Button returnButton;
+
 	private final List<String> metricNames = List.of(
 		"Number of Impressions", "Number of Clicks", "Number of Uniques",
 		"Number of Bounces", "Number of Conversions", "Total Cost",
@@ -107,20 +109,27 @@ public class DashboardScene extends BaseScene{
 		var title = new Label("Campaign Overview");
 		title.getStyleClass().add("title");
 
-		var closeButton = new Button("X");
-		closeButton.getStyleClass().add("button");
+		returnButton = new Button("X");
+		returnButton.getStyleClass().add("button");
 
 		var screenTop = new BorderPane();
 		screenTop.setCenter(title);
-		screenTop.setRight(closeButton);
+		screenTop.setRight(returnButton);
 
 		ScrollPane scrollPane = createScrollableGrid();
 
+		screen.setTop(screenTop);
 		screen.setCenter(scrollPane);
+
+		initialiseButtonListeners();
 	}
 
 	@Override
 	public void initialise() {
 		logger.info("Initialising " + this.getClass().getName());
+	}
+
+	public void initialiseButtonListeners(){
+		returnButton.setOnAction(event -> programWindow.startScene());
 	}
 }
