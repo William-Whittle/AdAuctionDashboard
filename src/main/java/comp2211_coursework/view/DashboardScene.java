@@ -1,6 +1,9 @@
 package comp2211_coursework.view;
 
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -16,6 +19,14 @@ public class DashboardScene extends BaseScene{
 
 	private static final Logger logger = LogManager.getLogger(DashboardScene.class);
 
+	private final List<String> metricNames = List.of(
+		"Number of Impressions", "Number of Clicks", "Number of Uniques",
+		"Number of Bounces", "Number of Conversions", "Total Cost",
+		"CTR", "CPA", "CPC", "CPM", "Bounce Rate"
+	);
+
+	private final Map<String, VBox> metricBoxes = new HashMap<>();
+
 	public DashboardScene(ProgramWindow programWindow) {
 		super(programWindow);
 		logger.info("Setting up page");
@@ -28,33 +39,57 @@ public class DashboardScene extends BaseScene{
 		grid.setHgap(10); // Horizontal gap between boxes
 		grid.setVgap(10); // Vertical gap between rows
 
-		int numRows = 5; // Example: 5 rows
-		int numCols = 3; // Fixed: 3 columns per row
+		int numCols = 3;
+		int numRows = 4;
 
+		int metricIndex = 0;
 		for (int row = 0; row < numRows; row++) {
 			for (int col = 0; col < numCols; col++) {
-				VBox box = createBox();
-				grid.add(box, col, row);
+				if (metricIndex < metricNames.size()) {
+					String metricName = metricNames.get(metricIndex);
+					VBox box = createBox(metricName);
+					grid.add(box, col, row);
+
+					// Store reference for later access
+					metricBoxes.put(metricName, box);
+
+					metricIndex++;
+				}
 			}
 		}
 
 		ScrollPane scrollPane = new ScrollPane();
 		scrollPane.setContent(grid);
 		scrollPane.setFitToWidth(true);
-		scrollPane.setFitToHeight(true);
+		scrollPane.setPannable(true);
 
 		return scrollPane;
 	}
 
-	private VBox createBox() {
+	private VBox createBox(String metricName) {
 		VBox box = new VBox();
-		box.setPrefSize(200, 100); // Set box size
-		box.getStyleClass().add("grid-box"); // Style this later
+		box.setPadding(new Insets(10));
+		box.setSpacing(5);
+		box.setPrefSize(200, 100);
+		box.getStyleClass().add("grid-box");
 
-		Label label = new Label("Test");
-		box.getChildren().add(label);
+		Label titleLabel = new Label(metricName);
+		titleLabel.getStyleClass().add("metric-title");
+
+		Label valueLabel = new Label("0");
+		valueLabel.getStyleClass().add("metric-value");
+
+		box.getChildren().addAll(titleLabel, valueLabel);
+
+		box.setOnMouseClicked(event -> {
+			logger.info("Clicked on: " + metricName);
+		});
 
 		return box;
+	}
+
+	public VBox getMetricBox(String metricName) {
+		return metricBoxes.get(metricName);
 	}
 
 	@Override
@@ -69,8 +104,8 @@ public class DashboardScene extends BaseScene{
 		screen.getStyleClass().add("Dashboard");
 		root.getChildren().add(screen);
 
-		var title = new Label("Dashboard");
-		title.getStyleClass().add("label");
+		var title = new Label("Campaign Overview");
+		title.getStyleClass().add("title");
 
 		var closeButton = new Button("X");
 		closeButton.getStyleClass().add("button");
@@ -79,7 +114,6 @@ public class DashboardScene extends BaseScene{
 		screenTop.setCenter(title);
 		screenTop.setRight(closeButton);
 
-		//Main window stuff goes here
 		ScrollPane scrollPane = createScrollableGrid();
 
 		screen.setCenter(scrollPane);
