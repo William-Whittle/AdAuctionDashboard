@@ -106,6 +106,8 @@ public class SettingsScene extends BaseScene{
     // Initialise all listeners here
   }
 
+  //todo: make returnButton lead to the page previously on
+
   public void initialiseButtonListeners(){
     returnButton.setOnAction(event -> programWindow.chartScene());
   }

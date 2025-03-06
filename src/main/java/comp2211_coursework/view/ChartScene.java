@@ -1,6 +1,7 @@
 package comp2211_coursework.view;
 
 import comp2211_coursework.CSVExporter;
+import comp2211_coursework.PDFExporter;
 import java.util.ArrayList;
 import java.util.Random;
 import javafx.event.ActionEvent;
@@ -8,6 +9,8 @@ import javafx.event.EventHandler;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
@@ -21,6 +24,7 @@ public class ChartScene extends BaseScene{
   private Button settingsButton, returnButton, exportDataButton, exportChartsButton;
 
   private CSVExporter csvExporter;
+  private PDFExporter pdfExporter;
 
   public ChartScene(ProgramWindow programWindow){
     super(programWindow);
@@ -61,8 +65,12 @@ public class ChartScene extends BaseScene{
 
 
      */
+    Image image = new Image("/Images/Metric_Visualisation.png");
+    ImageView imageView = new ImageView(image);
+    imageView.setFitWidth(500);
+    imageView.setPreserveRatio(true);
 
-    exportChartsButton = new Button("Export CHarts");
+    exportChartsButton = new Button("Export Charts");
     exportChartsButton.getStyleClass().add("button");
 
     exportDataButton = new Button("Export Data");
@@ -73,6 +81,7 @@ public class ChartScene extends BaseScene{
     hBox1.getChildren().addAll(exportChartsButton, exportDataButton);
 
     screen.setTop(screenTop);
+    screen.setCenter(imageView);
     screen.setBottom(hBox1);
 
     initialiseButtonListeners();
@@ -89,24 +98,23 @@ public class ChartScene extends BaseScene{
     for (int i = 0; i < 7; i++){
       data1 = new ArrayList<>();
       for (int j = 0; j < 100; j++){
-        data1.add(random.nextInt(100, 10000));
+        data1.add(random.nextInt(100, 1000000));
       }
       data.add(data1);
     }
 
     csvExporter = new CSVExporter("default.txt", data);
-    csvExporter.exportFile();
+
+    ArrayList<String> path = new ArrayList<>();
+    path.add("/Images/Metric_Visualisation.png");
+
+    pdfExporter = new PDFExporter("default.pdf", path);
   }
 
   public void initialiseButtonListeners(){
     returnButton.setOnAction(event -> programWindow.dashboardScene());
     settingsButton.setOnAction(event -> programWindow.settingsScene());
-    exportChartsButton.setOnAction(new EventHandler<ActionEvent>() {
-      @Override
-      public void handle(ActionEvent event) {
-
-      }
-    });
+    exportChartsButton.setOnAction(event -> pdfExporter.exportFile());
     exportDataButton.setOnAction(event -> csvExporter.exportFile());
   }
 }
