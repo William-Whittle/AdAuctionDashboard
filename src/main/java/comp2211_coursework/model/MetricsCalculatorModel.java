@@ -31,7 +31,7 @@ public class MetricsCalculatorModel {
     }
 
     public int calculateClicks() {
-        String sqlStatement = "SELECT COUNT(*) FROM clicks";
+        String sqlStatement = "SELECT COUNT(*) FROM click";
         try {
             ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
             if (rs.next()) {
@@ -44,7 +44,7 @@ public class MetricsCalculatorModel {
     }
 
     public int calculateUniques() {
-        String sqlStatement = "SELECT COUNT(DISTINCT users) FROM clicks";
+        String sqlStatement = "SELECT COUNT(DISTINCT id) FROM click";
         try {
             ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
             if (rs.next()) {
@@ -56,4 +56,70 @@ public class MetricsCalculatorModel {
         return -1;
     }
 
+    public int bounceByPage() {
+        String sqlStatement = "SELECT COUNT(*) FROM server_logs WHERE pages_viewed == 1";
+        try {
+            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            logger.error("SQL exception");
+        }
+        return -1;
+    }
+
+    public int bounceByTime() {
+        return -1;
+    }
+
+    public int calculateConversions() {
+        String sqlStatement = "SELECT COUNT(*) FROM server_logs WHERE conversion == 'YES'";
+        try {
+            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            logger.error("SQL exception");
+        }
+        return -1;
+    }
+
+    public int calculateCost() {
+        String sqlStatement = "SELECT SUM(click_cost) FROM click";
+        try {
+            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            logger.error("SQL exception");
+        }
+        return -1;
+    }
+
+    public double calculateCTR() {
+        return (double) calculateClicks() / calculateImpressions();
+    }
+
+    public double calculateCPA() {
+        return (double) calculateCost() / calculateConversions();
+    }
+
+    public double calculateCPC() {
+        return (double) calculateCost() / calculateClicks();
+    }
+
+    public double calculateCPM() {
+        return (double) calculateCost() * 0.001 / calculateImpressions();
+    }
+
+    public double calculateBounceRateByPages() {
+        return (double) bounceByPage() / calculateClicks();
+    }
+
+    public double calculateBounceRateByTime() {
+        return (double) bounceByTime() / calculateClicks();
+    }
 }
