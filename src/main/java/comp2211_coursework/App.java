@@ -1,5 +1,7 @@
 package comp2211_coursework;
 
+import comp2211_coursework.model.DatabaseModel;
+import comp2211_coursework.model.MetricsCalculatorModel;
 import comp2211_coursework.view.ProgramWindow;
 import comp2211_coursework.view.StartScene;
 import javafx.application.Application;
@@ -20,7 +22,12 @@ public class App extends Application
     public static void main( String[] args )
     {
         logger.info("Starting client");
+        DatabaseModel databaseModel = new DatabaseModel();
+        MetricsCalculatorModel metricsCalculatorModel = new MetricsCalculatorModel(databaseModel.getConnection());
+        System.out.println(metricsCalculatorModel.calculateImpressions());
         launch();
+        //Controller controller = new Controller();
+        //controller.parseImpression("C:\\Users\\user\\Desktop\\comp2211_cw\\impression_log.csv");
     }
 
     @Override

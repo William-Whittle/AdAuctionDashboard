@@ -1,9 +1,7 @@
 package comp2211_coursework.model;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.*;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -89,7 +87,7 @@ public class DatabaseModel {
             logger.error("SQL Exception while creating server_logs table");
         }
     }
-    public static void main(String[] args) {
+    /*public static void main(String[] args) {
         DatabaseModel db = new DatabaseModel();
         db.createClickTable();
         db.createServerTable();
@@ -100,5 +98,21 @@ public class DatabaseModel {
         } else {
             System.out.println("fail");
         }
+    }*/
+
+    public void addUser(String username, String password) {
+        String sql = "INSERT INTO users (id, username, password, permission_level) VALUES (NULL, ?, ?, 'viewer')";
+        try {
+            PreparedStatement statement = connection.prepareStatement(sql);
+            statement.setString(1, username);
+            statement.setString(2, password);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            logger.error("Failed to insert new user");
+        }
+    }
+
+    public boolean validateUser(String username, String password) {
+        return true;
     }
 }
