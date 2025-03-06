@@ -59,15 +59,15 @@ public class ProgramWindow {
         stage.setScene(this.scene);
     }
 
-    public void startScene(){
+    public void startScene() {
         loadScene(new StartScene(this));
     }
 
-    public void signUpScene(){
+    public void signUpScene() {
         loadScene(new SignUpScene(this));
     }
 
-    public void logInScene(){
+    public void logInScene() {
         loadScene(new LogInScene(this));
     }
 
@@ -77,6 +77,10 @@ public class ProgramWindow {
 
     public void settingsScene(){
         loadScene(new SettingsScene(this));
+    }
+
+    public void dashboardScene() {
+        loadScene(new DashboardScene(this));
     }
 
     public void setupTestScene() {
