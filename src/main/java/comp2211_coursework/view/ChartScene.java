@@ -45,7 +45,14 @@ public class ChartScene extends BaseScene{
     var title = new Label("Charts");
     title.getStyleClass().add("label");
 
-    settingsButton = new Button("*");
+    Image image = new Image("/Images/Cog.jpg");
+    ImageView imageView = new ImageView(image);
+    imageView.setFitWidth(20);
+    imageView.setFitHeight(20);
+    imageView.setPreserveRatio(true);
+
+    settingsButton = new Button();
+    settingsButton.setGraphic(imageView);
     settingsButton.getStyleClass().add("button");
 
     returnButton = new Button("X");
@@ -65,10 +72,10 @@ public class ChartScene extends BaseScene{
 
 
      */
-    Image image = new Image("/Images/Metric_Visualisation.png");
-    ImageView imageView = new ImageView(image);
-    imageView.setFitWidth(500);
-    imageView.setPreserveRatio(true);
+    Image image1 = new Image("/Images/Metric_Visualisation.png");
+    ImageView imageView2 = new ImageView(image1);
+    imageView2.setFitWidth(500);
+    imageView2.setPreserveRatio(true);
 
     exportChartsButton = new Button("Export Charts");
     exportChartsButton.getStyleClass().add("button");
@@ -81,7 +88,7 @@ public class ChartScene extends BaseScene{
     hBox1.getChildren().addAll(exportChartsButton, exportDataButton);
 
     screen.setTop(screenTop);
-    screen.setCenter(imageView);
+    screen.setCenter(imageView2);
     screen.setBottom(hBox1);
 
     initialiseButtonListeners();

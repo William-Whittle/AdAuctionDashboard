@@ -1,5 +1,11 @@
 package comp2211_coursework.view;
 
+/*
+
+Image used as the Icon for this scene is from: https://www.iconduck.com/icons/298529/settings
+
+*/
+
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
@@ -109,6 +115,6 @@ public class SettingsScene extends BaseScene{
   //todo: make returnButton lead to the page previously on
 
   public void initialiseButtonListeners(){
-    returnButton.setOnAction(event -> programWindow.chartScene());
+    returnButton.setOnAction(event -> programWindow.dashboardScene());
   }
 }
