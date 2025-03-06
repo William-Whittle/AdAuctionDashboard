@@ -1,10 +1,12 @@
 package comp2211_coursework.view;
 
 
+import comp2211_coursework.Controller;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -32,6 +34,8 @@ public class DashboardScene extends BaseScene{
 	);
 
 	private final Map<String, VBox> metricBoxes = new HashMap<>();
+
+	private Controller controller;
 
 	public DashboardScene(ProgramWindow programWindow) {
 		super(programWindow);
@@ -98,6 +102,35 @@ public class DashboardScene extends BaseScene{
 		return metricBoxes.get(metricName);
 	}
 
+	public void updateMetricVal(String metricName, String newValue) {
+		VBox box = getMetricBox(metricName);
+		if (box != null) {
+			for (var node : box.getChildren()) {
+				if (node instanceof Label label && label.getStyleClass().contains("metric-value")){
+					label.setText(newValue);
+					logger.info("Updated " + metricName + " to " + newValue);
+					return;
+				}
+			}
+		} else {
+			logger.warn("Metric box for " + metricName + " not found!");
+		}
+	}
+
+	public void updateMetrics() {
+		updateMetricVal("Impressions", String.valueOf(controller.getImpressions()));
+		updateMetricVal("Clicks", String.valueOf(controller.getClicks()));
+		updateMetricVal("Uniques", String.valueOf(controller.getClicks()));
+		updateMetricVal("Bounces", String.valueOf(controller.getBouncesByPage()));
+		updateMetricVal("Conversions", String.valueOf(controller.getConversions()));
+		updateMetricVal("Total Cost", String.valueOf(controller.getCost()));
+		updateMetricVal("CTR", String.valueOf(controller.getCTR()));
+		updateMetricVal("CPA", String.valueOf(controller.getCPA()));
+		updateMetricVal("CPC", String.valueOf(controller.getCPC()));
+		updateMetricVal("CPM", String.valueOf(controller.getCPM()));
+		updateMetricVal("Bounce Rate", String.valueOf(controller.getBounceRateByPage()));
+	}
+
 	@Override
 	public void build() {
 		logger.info("Building " + this.getClass().getName());
@@ -140,6 +173,8 @@ public class DashboardScene extends BaseScene{
 		chartPageButton = new Button("View Chart Page");
 		chartPageButton.getStyleClass().add("button");
 		toolBar.getChildren().add(chartPageButton);
+
+		toolBar.setAlignment(Pos.CENTER);
 
 		var mainVBox = new VBox();
 		mainVBox.getChildren().addAll(toolBar, scrollPane);
