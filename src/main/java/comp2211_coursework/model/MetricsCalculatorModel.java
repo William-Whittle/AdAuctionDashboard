@@ -1,6 +1,7 @@
 package comp2211_coursework.model;
 
 import comp2211_coursework.Controller;
+import java.util.ArrayList;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -121,5 +122,29 @@ public class MetricsCalculatorModel {
 
     public double calculateBounceRateByTime() {
         return (double) bounceByTime() / calculateClicks();
+    }
+
+    // ------ Metrics Over Time --------------
+
+    public ArrayList<Double> impressionInterval(){
+        String sqlStatement = "SELECT EXTRACT(DAY FROM date) AS day,"
+            + "SUM(impression_cost),"
+            + "FROM impressions,"
+            + "GROUP BY EXTRACT(DAY FROM date),"
+            + "ORDER BY day";
+        try {
+            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
+            ArrayList<Double> data = new ArrayList<>();
+            if (rs.next()){
+                while (rs.next()){
+                    data.add(rs.getDouble(0));
+                }
+                return data;
+            }
+        }
+        catch (SQLException e){
+            logger.error("SQL Exception");
+        }
+        return new ArrayList<>();
     }
 }

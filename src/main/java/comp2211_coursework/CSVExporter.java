@@ -8,9 +8,9 @@ public class CSVExporter {
   private String fileName;
   private FileWriter fileWriter;
 
-  private ArrayList<ArrayList<Double>> data;
+  private ArrayList<ArrayList<Integer>> data;
 
-  public CSVExporter(String fileName, ArrayList<ArrayList<Double>> data){
+  public CSVExporter(String fileName, ArrayList<ArrayList<Integer>> data){
     this.fileName = fileName;
     this.data = data;
   }
