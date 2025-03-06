@@ -12,7 +12,7 @@ public class DatabaseModel {
     private Connection connection;
     public DatabaseModel(){
         try {
-            String url = "jdbc:sqlite:/Users/anujrudra/Comp2211_CW/identifier.sqlite";     // this should be the path to the database
+            String url = "jdbc:sqlite:C:\\Users\\user\\Desktop\\comp2211_cw\\identifier.sqlite";     // this should be the path to the database
 
             connection = DriverManager.getConnection(url);
             logger.info("Database connection is established");
@@ -28,11 +28,11 @@ public class DatabaseModel {
     public void createUsersTable() {
         String createSQL =
                 "CREATE TABLE IF NOT EXISTS users (" +
-                "id BIGINT PRIMARY KEY AUTO_INCREMENT, " +
-                "username VARCHAR(50) NOT NULL, " +
-                "password VARCHAR(255) NOT NULL, " +
-                "permission_level ENUM('admin', 'editor', 'viewer') NOT NULL DEFAULT 'viewer'"  +
-                ")";
+                        "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                        "username VARCHAR(50) NOT NULL, " +
+                        "password VARCHAR(255) NOT NULL, " +
+                        "permission_level TEXT NOT NULL DEFAULT 'viewer' CHECK(permission_level IN ('admin', 'editor', 'viewer'))" +
+                        ")";
         try (Statement statement = connection.createStatement()) {
             statement.executeUpdate(createSQL);
             logger.info("Users table created (or already exists).");
@@ -79,7 +79,8 @@ public class DatabaseModel {
                         "id BIGINT, " +
                         "exit_date VARCHAR(50), " +
                         "pages_viewed INT, " +
-                        "conversion VARCHAR(20)";
+                        "conversion VARCHAR(20)" +
+                        ")";
 
         try(Statement statement = connection.createStatement()) {
             statement.executeUpdate(createSQL);
