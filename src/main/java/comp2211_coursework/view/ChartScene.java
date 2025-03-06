@@ -1,5 +1,8 @@
 package comp2211_coursework.view;
 
+import comp2211_coursework.CSVExporter;
+import java.util.ArrayList;
+import java.util.Random;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
@@ -16,6 +19,8 @@ public class ChartScene extends BaseScene{
   private static final Logger logger = LogManager.getLogger(ChartScene.class);
 
   private Button settingsButton, returnButton, exportDataButton, exportChartsButton;
+
+  private CSVExporter csvExporter;
 
   public ChartScene(ProgramWindow programWindow){
     super(programWindow);
@@ -76,6 +81,21 @@ public class ChartScene extends BaseScene{
   public void initialise() {
     logger.info("Initialising " + this.getClass().getName());
     // Initialise all listeners here
+
+    ArrayList<ArrayList<Integer>> data = new ArrayList<>();
+    ArrayList<Integer> data1;
+    Random random = new Random();
+
+    for (int i = 0; i < 7; i++){
+      data1 = new ArrayList<>();
+      for (int j = 0; j < 100; j++){
+        data1.add(random.nextInt(100, 10000));
+      }
+      data.add(data1);
+    }
+
+    csvExporter = new CSVExporter("default.txt", data);
+    csvExporter.exportFile();
   }
 
   public void initialiseButtonListeners(){
@@ -87,11 +107,6 @@ public class ChartScene extends BaseScene{
 
       }
     });
-    exportDataButton.setOnAction(new EventHandler<ActionEvent>() {
-      @Override
-      public void handle(ActionEvent event) {
-
-      }
-    });
+    exportDataButton.setOnAction(event -> csvExporter.exportFile());
   }
 }
