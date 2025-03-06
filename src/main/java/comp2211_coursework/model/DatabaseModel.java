@@ -14,6 +14,11 @@ public class DatabaseModel {
 
             connection = DriverManager.getConnection(url);
             logger.info("Database connection is established");
+            
+            createImpressionsTable();
+            createClickTable();
+            createServerTable();
+            createUsersTable();
             //add creation of tables for startup after this or add in main
         } catch (SQLException e) {
             logger.error("Error establishing database connection");
