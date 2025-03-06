@@ -1,14 +1,11 @@
 package comp2211_coursework.view;
 
-import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
-import javafx.geometry.Insets;
-import javafx.scene.Scene;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
-import javafx.stage.Stage;
+import javafx.scene.layout.VBox;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -31,7 +28,7 @@ public class StartScene extends BaseScene{
         var screen = new BorderPane();
         screen.setMaxWidth(640);
         screen.setMaxHeight(480);
-        screen.getStyleClass().add("start-screen");
+        screen.getStyleClass().add("screen");
         root.getChildren().add(screen);
 
         var title = new Label("Start Screen");
@@ -50,9 +47,9 @@ public class StartScene extends BaseScene{
         logInButton = new Button("Log In");
         logInButton.getStyleClass().add("button");
 
-        var screenCenter = new BorderPane();
-        screenCenter.setTop(signUpButton);
-        screenCenter.setCenter(logInButton);
+        var screenCenter = new VBox(20);
+        screenCenter.setAlignment(Pos.CENTER);
+        screenCenter.getChildren().addAll(signUpButton, logInButton);
 
         screen.setTop(screenTop);
         screen.setCenter(screenCenter);
