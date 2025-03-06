@@ -20,6 +20,9 @@ public class Controller {
     public Controller() {
         this.databaseModel = new DatabaseModel();
         this.connection = databaseModel.getConnection();
+        databaseModel.createImpressionsTable();
+        databaseModel.createClickTable();
+        databaseModel.createServerTable();
     }
 
     public void parseImpression(String path) {
