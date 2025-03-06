@@ -74,15 +74,11 @@ public class LogInScene extends BaseScene{
     screen.setCenter(vBox);
     screen.setBottom(screenBottom);
 
-    initialiseButtonListeners();
+    initialise();
   }
 
   public void initialise() {
     logger.info("Initialising " + this.getClass().getName());
-    // Initialise all listeners here
-  }
-
-  public void initialiseButtonListeners(){
     returnButton.setOnAction(event -> programWindow.startScene());
     checkCredentialsButton.setOnAction(event -> {
       usernameField.clear();
@@ -90,4 +86,5 @@ public class LogInScene extends BaseScene{
       programWindow.dashboardScene();
     });
   }
+
 }
