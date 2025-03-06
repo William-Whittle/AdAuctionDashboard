@@ -25,8 +25,6 @@ public class DashboardScene extends BaseScene{
 
 	private Button returnButton, chartPageButton;
 
-	private ComboBox<String> periodDropdown;
-
 	private final List<String> metricNames = List.of(
 		"Impressions", "Clicks", "Uniques",
 		"Bounces", "Conversions", "Total Cost",
@@ -161,7 +159,7 @@ public class DashboardScene extends BaseScene{
 
 		//Dropdown menu for period
 		Label periodLabel = new Label("Period:");
-		periodDropdown = new ComboBox<>();
+		var periodDropdown = new ComboBox<>();
 		periodDropdown.getItems().addAll("Years", "Months", "Weeks", "Days", "Hours", "Minutes", "Seconds");
 		periodDropdown.setValue("Days"); // Default selection
 
@@ -181,15 +179,12 @@ public class DashboardScene extends BaseScene{
 
 		screen.setCenter(mainVBox);
 
-		initialiseButtonListeners();
+		initialise();
 	}
 
 	@Override
 	public void initialise() {
 		logger.info("Initialising " + this.getClass().getName());
-	}
-
-	public void initialiseButtonListeners(){
 		returnButton.setOnAction(event -> programWindow.startScene());
 		chartPageButton.setOnAction(event -> programWindow.chartScene());
 	}
