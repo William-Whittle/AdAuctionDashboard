@@ -104,8 +104,8 @@ public class DashboardScene extends BaseScene{
 		screen.getStyleClass().add("Dashboard");
 		root.getChildren().add(screen);
 
-		var title = new Label("Dashboard");
-		title.getStyleClass().add("label");
+		var title = new Label("Campaign Overview");
+		title.getStyleClass().add("title");
 
 		var closeButton = new Button("X");
 		closeButton.getStyleClass().add("button");
