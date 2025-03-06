@@ -10,7 +10,7 @@ public class DatabaseModel {
     private Connection connection;
     public DatabaseModel(){
         try {
-            String url = "jdbc:sqlite:C:\\Users\\user\\Desktop\\comp2211_cw\\identifier.sqlite";     // this should be the path to the database
+            String url = "jdbc:sqlite:/Users/anujrudra/Comp2211_CW/identifier.sqlite";     // this should be the path to the database
 
             connection = DriverManager.getConnection(url);
             logger.info("Database connection is established");
@@ -87,7 +87,8 @@ public class DatabaseModel {
             logger.error("SQL Exception while creating server_logs table");
         }
     }
-    /*public static void main(String[] args) {
+    /*
+    public static void main(String[] args) {
         DatabaseModel db = new DatabaseModel();
         db.createClickTable();
         db.createServerTable();
