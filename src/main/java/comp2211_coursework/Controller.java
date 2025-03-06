@@ -56,24 +56,6 @@ public class Controller {
             logger.error("IO Exception");
         }
     }
-    public void createImpressionsTable(){
-        String createSQL =
-                "CREATE TABLE IF NOT EXISTS impressions (" +
-                "date VARCHAR(50), " +
-                "id BIGINT, " +
-                "gender VARCHAR(20), " +
-                "age_group VARCHAR(20), " +
-                "income VARCHAR(20), " +
-                "context VARCHAR(50), " +
-                "impression_cost DOUBLE)";
-
-        try(Statement statement = connection.createStatement()) {
-            statement.executeUpdate(createSQL);
-            logger.info("Impressions table created (or already exists)");
-        } catch (SQLException e) {
-            logger.error("SQL Exception while creating impressions table");
-        }
-    }
     /*
     public void retrieveImpressions(){
         String query = "SELECT * FROM impressions";
@@ -133,20 +115,6 @@ public class Controller {
             logger.error("IO Exception");
         }
     }
-    public void createClickTable(){
-        String createSQL =
-                "CREATE TABLE IF NOT EXISTS click (" +
-                        "date VARCHAR(50), " +
-                        "id BIGINT, " +
-                        "click_cost DOUBLE)";
-
-        try(Statement statement = connection.createStatement()) {
-            statement.executeUpdate(createSQL);
-            logger.info("Click table created (or already exists)");
-        } catch (SQLException e) {
-            logger.error("SQL Exception while creating click table");
-        }
-    }
     /*
     public void retrieveClick(){
         String query = "SELECT * FROM click";
@@ -199,22 +167,6 @@ public class Controller {
             logger.error("SQL Exception");
         } catch (IOException e) {
             logger.error("IO Exception");
-        }
-    }
-    public void createServerTable(){
-        String createSQL =
-                "CREATE TABLE IF NOT EXISTS server_logs (" +
-                        "entry_date VARCHAR(50), " +
-                        "id BIGINT, " +
-                        "exit_date VARCHAR(50), " +
-                        "pages_viewed INT, " +
-                        "conversion VARCHAR(20)";
-
-        try(Statement statement = connection.createStatement()) {
-            statement.executeUpdate(createSQL);
-            logger.info("Server logs table created (or already exists)");
-        } catch (SQLException e) {
-            logger.error("SQL Exception while creating server_logs table");
         }
     }
 }
