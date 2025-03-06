@@ -80,12 +80,7 @@ public class ChartScene extends BaseScene{
 
   public void initialiseButtonListeners(){
     returnButton.setOnAction(event -> programWindow.startScene());
-    settingsButton.setOnAction(new EventHandler<ActionEvent>() {
-      @Override
-      public void handle(ActionEvent event) {
-
-      }
-    });
+    settingsButton.setOnAction(event -> programWindow.settingsScene());
     exportChartsButton.setOnAction(new EventHandler<ActionEvent>() {
       @Override
       public void handle(ActionEvent event) {

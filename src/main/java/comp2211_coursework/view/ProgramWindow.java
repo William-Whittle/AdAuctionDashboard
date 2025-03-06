@@ -75,6 +75,10 @@ public class ProgramWindow {
         loadScene(new ChartScene(this));
     }
 
+    public void settingsScene(){
+        loadScene(new SettingsScene(this));
+    }
+
     public void setupTestScene() {
         var testScene =  new TestScene(this);
         loadScene(testScene);

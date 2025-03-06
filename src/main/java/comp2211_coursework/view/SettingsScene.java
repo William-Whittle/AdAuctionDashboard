@@ -1,0 +1,112 @@
+package comp2211_coursework.view;
+
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.ColorPicker;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class SettingsScene extends BaseScene{
+
+  private static final Logger logger = LogManager.getLogger(SettingsScene.class);
+
+  private Button returnButton;
+
+  private ComboBox<String> timeGranularityBox, bounceRegisteringBox;
+
+  private TextField fontSizeField;
+
+  private ColorPicker colorPicker1, colorPicker2, colorPicker3;
+
+  public SettingsScene(ProgramWindow programWindow){
+    super(programWindow);
+    logger.info("Setting up scene");
+  }
+
+  public void build() {
+    logger.info("Building " + this.getClass().getName());
+
+    root = new StackPane();
+
+    var screen = new BorderPane();
+    screen.setMaxWidth(640);
+    screen.setMaxHeight(480);
+    screen.getStyleClass().add("screen");
+    root.getChildren().add(screen);
+
+    var title = new Label("Settings");
+    title.getStyleClass().add("label");
+
+    returnButton = new Button("X");
+    returnButton.getStyleClass().add("button");
+
+    var screenTop = new BorderPane();
+    screenTop.setCenter(title);
+    screenTop.setRight(returnButton);
+
+    var label1 = new Label("Set Time Granularity");
+    label1.getStyleClass().add("label");
+
+    var label2 = new Label("Bounce Registering");
+    label2.getStyleClass().add("label");
+
+    var label3 = new Label("Font Size");
+    label3.getStyleClass().add("label");
+
+    var label4 = new Label("Colour Scheme");
+    label4.getStyleClass().add("label");
+
+    timeGranularityBox = new ComboBox<>();
+    timeGranularityBox.getItems().addAll("Years", "Months", "Weeks", "Days", "Hours", "Minutes", "Seconds");
+    timeGranularityBox.setValue("Years");
+
+    bounceRegisteringBox = new ComboBox<>();
+    bounceRegisteringBox.getItems().addAll("Time", "Page", "Both");
+    bounceRegisteringBox.setValue("Time");
+
+    fontSizeField = new TextField();
+    fontSizeField.setPromptText("Enter Font Size");
+    fontSizeField.getStyleClass().add("text-field");
+
+    colorPicker1 = new ColorPicker();
+    colorPicker1.setValue(Color.GREEN);
+
+    colorPicker2 = new ColorPicker();
+    colorPicker2.setValue(Color.BLUE);
+
+    colorPicker3 = new ColorPicker();
+    colorPicker3.setValue(Color.RED);
+
+    var hBox = new HBox(20);
+    hBox.setAlignment(Pos.CENTER);
+    hBox.getChildren().addAll(colorPicker1, colorPicker2, colorPicker3);
+
+    var vBox = new VBox(20);
+    vBox.setAlignment(Pos.CENTER);
+    vBox.getChildren().addAll(label1, timeGranularityBox, label2, bounceRegisteringBox, label3, fontSizeField, label4, hBox);
+
+    screen.setTop(screenTop);
+    screen.setCenter(vBox);
+
+    initialiseButtonListeners();
+  }
+
+  public void initialise(){
+    logger.info("Initialising " + this.getClass().getName());
+    // Initialise all listeners here
+  }
+
+  public void initialiseButtonListeners(){
+    returnButton.setOnAction(event -> programWindow.chartScene());
+  }
+}
