@@ -5,6 +5,8 @@ import comp2211_coursework.Controller;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -23,7 +25,7 @@ public class DashboardScene extends BaseScene{
 
 	private static final Logger logger = LogManager.getLogger(DashboardScene.class);
 
-	private Button returnButton, chartPageButton;
+	private Button returnButton, chartPageButton, settingsButton;
 
 	private final List<String> metricNames = List.of(
 		"Impressions", "Clicks", "Uniques",
@@ -148,9 +150,15 @@ public class DashboardScene extends BaseScene{
 		returnButton = new Button("X");
 		returnButton.getStyleClass().add("button");
 
+		settingsButton = new Button("*");
+		settingsButton.getStyleClass().add("button");
+
+		var hBox = new HBox(10);
+		hBox.getChildren().addAll(settingsButton, returnButton);
+
 		var screenTop = new BorderPane();
 		screenTop.setCenter(title);
-		screenTop.setRight(returnButton);
+		screenTop.setRight(hBox);
 
 		ScrollPane scrollPane = createScrollableGrid();
 
@@ -188,5 +196,6 @@ public class DashboardScene extends BaseScene{
 		logger.info("Initialising " + this.getClass().getName());
 		returnButton.setOnAction(event -> programWindow.startScene());
 		chartPageButton.setOnAction(event -> programWindow.chartScene());
+		settingsButton.setOnAction(event -> programWindow.settingsScene());
 	}
 }

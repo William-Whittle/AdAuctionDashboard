@@ -21,7 +21,7 @@ public class CSVExporter {
       for (int i = 0; i < data.get(0).size(); i++){
         for (int j = 0; j < data.size(); j++){
           fileWriter.write(String.valueOf(data.get(j).get(i)));
-          if (j != data.size()){
+          if (j != data.size() - 1){
             fileWriter.write(",");
           }
         }
