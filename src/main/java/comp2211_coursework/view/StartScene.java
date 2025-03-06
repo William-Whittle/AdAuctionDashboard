@@ -1,5 +1,6 @@
 package comp2211_coursework.view;
 
+import comp2211_coursework.LoginController;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;

@@ -13,7 +13,7 @@ public class MetricsCalculatorModel {
     Connection connection;
     private static final Logger logger = LogManager.getLogger(MetricsCalculatorModel.class);
 
-    MetricsCalculatorModel(Connection connection) {
+    public MetricsCalculatorModel(Connection connection) {
         this.connection = connection;
     }
 

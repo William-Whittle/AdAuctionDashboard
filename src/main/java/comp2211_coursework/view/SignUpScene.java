@@ -1,5 +1,6 @@
 package comp2211_coursework.view;
 
+import comp2211_coursework.LoginController;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
@@ -16,12 +17,15 @@ public class SignUpScene extends BaseScene{
 
   private static final Logger logger = LogManager.getLogger(SignUpScene.class);
 
+  private final LoginController loginController;
+
   private TextField usernameField, passwordField;
 
   private Button createAccountButton, returnButton;
 
   public SignUpScene(ProgramWindow programWindow){
     super(programWindow);
+    loginController = new LoginController();
     logger.info("Setting up scene");
   }
 
@@ -86,10 +90,13 @@ public class SignUpScene extends BaseScene{
     returnButton.setOnAction(event -> programWindow.startScene());
     createAccountButton.setOnAction(new EventHandler<ActionEvent>() {
       @Override
-      public void handle(ActionEvent event) {
+      public void handle(ActionEvent e) {
+        loginController.addNewUser(usernameField.getText(), passwordField.getText());
         usernameField.clear();
         passwordField.clear();
       }
     });
+    //createAccountButton.setOnAction(event -> loginController.addNewUser(usernameField.getText(), passwordField.getText()));
+
   }
 }
