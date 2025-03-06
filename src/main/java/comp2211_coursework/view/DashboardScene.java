@@ -35,8 +35,9 @@ public class DashboardScene extends BaseScene{
 
 	private Controller controller;
 
-	public DashboardScene(ProgramWindow programWindow) {
-		super(programWindow);
+	public DashboardScene(ProgramWindow pWindow) {
+		super(pWindow);
+		controller = new Controller();
 		logger.info("Setting up page");
 	}
 
