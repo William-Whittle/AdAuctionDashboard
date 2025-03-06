@@ -101,7 +101,7 @@ public class DatabaseModel {
     }*/
 
     public void addUser(String username, String password) {
-        String sql = "INSERT INTO users (id, username, password, permission_level) VALUES (NULL, ?, ?, 'viewer')";
+        String sql = "INSERT INTO users (username, password) VALUES (?, ?)";
         try {
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, username);
