@@ -14,6 +14,11 @@ public class DatabaseModel {
 
             connection = DriverManager.getConnection(url);
             logger.info("Database connection is established");
+            
+            createImpressionsTable();
+            createClickTable();
+            createServerTable();
+            createUsersTable();
             //add creation of tables for startup after this or add in main
         } catch (SQLException e) {
             logger.error("Error establishing database connection");
@@ -102,7 +107,7 @@ public class DatabaseModel {
     }*/
 
     public void addUser(String username, String password) {
-        String sql = "INSERT INTO users (id, username, password, permission_level) VALUES (NULL, ?, ?, 'viewer')";
+        String sql = "INSERT INTO users (username, password) VALUES (?, ?)";
         try {
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, username);
