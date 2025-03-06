@@ -1,6 +1,8 @@
 package comp2211_coursework;
 import comp2211_coursework.model.DatabaseModel;
 import java.sql.Statement;
+
+import comp2211_coursework.model.MetricsCalculatorModel;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import java.io.BufferedReader;
@@ -16,6 +18,7 @@ public class Controller {
 
     private final DatabaseModel databaseModel;
     private final Connection connection;
+    private final MetricsCalculatorModel metricsCalculatorModel;
 
     public Controller() {
         this.databaseModel = new DatabaseModel();
@@ -23,6 +26,7 @@ public class Controller {
         databaseModel.createImpressionsTable();
         databaseModel.createClickTable();
         databaseModel.createServerTable();
+        this.metricsCalculatorModel = new MetricsCalculatorModel(connection);
     }
 
     public void parseImpression(String path) {
@@ -171,5 +175,57 @@ public class Controller {
         } catch (IOException e) {
             logger.error("IO Exception");
         }
+    }
+
+    public int getImpressions() {
+        return metricsCalculatorModel.calculateImpressions();
+    }
+
+    public int getClicks() {
+        return metricsCalculatorModel.calculateClicks();
+    }
+
+    public int getUniques() {
+        return metricsCalculatorModel.calculateUniques();
+    }
+
+    public int getBouncesByPage() {
+        return metricsCalculatorModel.bounceByPage();
+    }
+
+    public int getBouncesByTime() {
+        return metricsCalculatorModel.bounceByTime();
+    }
+
+    public int getConversions() {
+        return metricsCalculatorModel.calculateConversions();
+    }
+
+    public double getCost() {
+        return metricsCalculatorModel.calculateCost();
+    }
+
+    public double getCTR() {
+        return metricsCalculatorModel.calculateCTR();
+    }
+
+    public double getCPA() {
+        return metricsCalculatorModel.calculateCPA();
+    }
+
+    public double getCPC() {
+        return metricsCalculatorModel.calculateCPC();
+    }
+
+    public double getCPM() {
+        return metricsCalculatorModel.calculateCPM();
+    }
+
+    public double getBounceRateByPage() {
+        return metricsCalculatorModel.calculateBounceRateByPages();
+    }
+
+    public double getBounceRateByTime() {
+        return metricsCalculatorModel.calculateBounceRateByTime();
     }
 }
