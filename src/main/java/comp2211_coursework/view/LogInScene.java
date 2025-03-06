@@ -14,7 +14,7 @@ import org.apache.logging.log4j.Logger;
 
 public class LogInScene extends BaseScene{
 
-  private static final Logger logger = LogManager.getLogger(SignUpScene.class);
+  private static final Logger logger = LogManager.getLogger(LogInScene.class);
 
   private TextField usernameField, passwordField;
 
@@ -84,12 +84,10 @@ public class LogInScene extends BaseScene{
 
   public void initialiseButtonListeners(){
     returnButton.setOnAction(event -> programWindow.startScene());
-    checkCredentialsButton.setOnAction(new EventHandler<ActionEvent>() {
-      @Override
-      public void handle(ActionEvent event) {
-        usernameField.clear();
-        passwordField.clear();
-      }
+    checkCredentialsButton.setOnAction(event -> {
+      usernameField.clear();
+      passwordField.clear();
+      programWindow.chartScene();
     });
   }
 }
