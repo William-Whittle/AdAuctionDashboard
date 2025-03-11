@@ -1,10 +1,16 @@
 package comp2211_coursework.view;
 
+import comp2211_coursework.CSVExporter;
+import comp2211_coursework.PDFExporter;
+import java.util.ArrayList;
+import java.util.Random;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
@@ -16,6 +22,9 @@ public class ChartScene extends BaseScene{
   private static final Logger logger = LogManager.getLogger(ChartScene.class);
 
   private Button settingsButton, returnButton, exportDataButton, exportChartsButton;
+
+  private CSVExporter csvExporter;
+  private PDFExporter pdfExporter;
 
   public ChartScene(ProgramWindow programWindow){
     super(programWindow);
@@ -36,7 +45,14 @@ public class ChartScene extends BaseScene{
     var title = new Label("Charts");
     title.getStyleClass().add("label");
 
-    settingsButton = new Button("*");
+    Image image = new Image("/Images/Cog.jpg");
+    ImageView imageView = new ImageView(image);
+    imageView.setFitWidth(20);
+    imageView.setFitHeight(20);
+    imageView.setPreserveRatio(true);
+
+    settingsButton = new Button();
+    settingsButton.setGraphic(imageView);
     settingsButton.getStyleClass().add("button");
 
     returnButton = new Button("X");
@@ -56,8 +72,12 @@ public class ChartScene extends BaseScene{
 
 
      */
+    Image image1 = new Image("/Images/Metric_Visualisation.png");
+    ImageView imageView2 = new ImageView(image1);
+    imageView2.setFitWidth(500);
+    imageView2.setPreserveRatio(true);
 
-    exportChartsButton = new Button("Export CHarts");
+    exportChartsButton = new Button("Export Charts");
     exportChartsButton.getStyleClass().add("button");
 
     exportDataButton = new Button("Export Data");
@@ -68,6 +88,7 @@ public class ChartScene extends BaseScene{
     hBox1.getChildren().addAll(exportChartsButton, exportDataButton);
 
     screen.setTop(screenTop);
+    screen.setCenter(imageView2);
     screen.setBottom(hBox1);
 
     initialiseButtonListeners();
@@ -76,22 +97,31 @@ public class ChartScene extends BaseScene{
   public void initialise() {
     logger.info("Initialising " + this.getClass().getName());
     // Initialise all listeners here
+
+    ArrayList<ArrayList<Integer>> data = new ArrayList<>();
+    ArrayList<Integer> data1;
+    Random random = new Random();
+
+    for (int i = 0; i < 7; i++){
+      data1 = new ArrayList<>();
+      for (int j = 0; j < 100; j++){
+        data1.add(random.nextInt(100, 1000000));
+      }
+      data.add(data1);
+    }
+
+    csvExporter = new CSVExporter("default.txt", data);
+
+    ArrayList<String> path = new ArrayList<>();
+    path.add("/Images/Metric_Visualisation.png");
+
+    pdfExporter = new PDFExporter("default.pdf", path);
   }
 
   public void initialiseButtonListeners(){
-    returnButton.setOnAction(event -> programWindow.startScene());
+    returnButton.setOnAction(event -> programWindow.dashboardScene());
     settingsButton.setOnAction(event -> programWindow.settingsScene());
-    exportChartsButton.setOnAction(new EventHandler<ActionEvent>() {
-      @Override
-      public void handle(ActionEvent event) {
-
-      }
-    });
-    exportDataButton.setOnAction(new EventHandler<ActionEvent>() {
-      @Override
-      public void handle(ActionEvent event) {
-
-      }
-    });
+    exportChartsButton.setOnAction(event -> pdfExporter.exportFile());
+    exportDataButton.setOnAction(event -> csvExporter.exportFile());
   }
 }
