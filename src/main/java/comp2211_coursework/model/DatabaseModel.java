@@ -95,10 +95,6 @@ public class DatabaseModel {
     /*
     public static void main(String[] args) {
         DatabaseModel db = new DatabaseModel();
-        db.createClickTable();
-        db.createServerTable();
-        db.createImpressionsTable();
-        db.createUsersTable();
         if(db.getConnection() != null) {
             System.out.println("Success time for bed!!!");
         } else {
