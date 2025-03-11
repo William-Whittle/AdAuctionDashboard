@@ -26,7 +26,7 @@ public class DatabaseModelTest {
     public static void setUpDB() {
         db = new DatabaseModel();
         connection = db.getConnection();
-        assertNotNull("Database connection has been established", connection);
+        assertNotNull("Database connection has not been established", connection);
     }
 
     /**
@@ -37,7 +37,7 @@ public class DatabaseModelTest {
     public void testImpressionsTables() throws SQLException{
         //Assume creation methods are in the constructor
         try (ResultSet rs = connection.createStatement().executeQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='impressions'")) {
-            assertTrue("Impressions table exists", rs.next());
+            assertTrue("Impressions table does not exists", rs.next());
         }
     }
 
@@ -49,7 +49,7 @@ public class DatabaseModelTest {
     public void testUserTables() throws SQLException{
         //Assume creation methods are in the constructor
         try (ResultSet rs = connection.createStatement().executeQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='users'")) {
-            assertTrue("Users table exists", rs.next());
+            assertTrue("Users table does not exists", rs.next());
         }
     }
 
@@ -61,7 +61,7 @@ public class DatabaseModelTest {
     public void testClickTables() throws SQLException{
         //Assume creation methods are in the constructor
         try (ResultSet rs = connection.createStatement().executeQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='click'")) {
-            assertTrue("Clicks table exists", rs.next());
+            assertTrue("Clicks table does not exists", rs.next());
         }
     }
 
@@ -73,7 +73,7 @@ public class DatabaseModelTest {
     public void testServerTables() throws SQLException{
         //Assume creation methods are in the constructor
         try (ResultSet rs = connection.createStatement().executeQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='server_logs'")) {
-            assertTrue("Server table exists", rs.next());
+            assertTrue("Server table does not exists", rs.next());
         }
     }
 
