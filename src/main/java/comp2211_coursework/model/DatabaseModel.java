@@ -115,6 +115,13 @@ public class DatabaseModel {
     }
 
     public boolean validateUser(String username, String password) {
-        return true;
+        String sqlStatement = "SELECT id FROM users WHERE username='"+username+"' AND password='"+password+"'";
+        try {
+            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
+            return rs.next();
+        } catch (SQLException e) {
+            logger.error("SQL exception");
+        }
+        return false;
     }
 }
