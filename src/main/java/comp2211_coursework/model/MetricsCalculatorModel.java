@@ -1,7 +1,8 @@
 package comp2211_coursework.model;
 
-import comp2211_coursework.Controller;
 import java.util.ArrayList;
+
+import javafx.util.Pair;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -11,7 +12,33 @@ import java.sql.SQLException;
 
 public class MetricsCalculatorModel {
 
-    Connection connection;
+    // Time granularity
+    public static String DAYS = "'%Y-%m-%d'";
+    public static String WEEKS = "'%Y-%m-%d'";
+    public static String MONTHS = "'%Y-%m'";
+    public static String YEARS = "'%Y'";
+
+    // Metrics
+    public static String IMPRESSIONS =
+            "SELECT strftime(#time, date) AS time_granularity, "
+            + "COUNT(*) AS impression "
+            + "FROM impressions "
+            + "GROUP BY time_granularity "
+            + "ORDER BY time_granularity;";
+    public static String CLICKS = "";
+    public static String UNIQUES = "";
+    public static String BOUNCE_BY_PAGE = "";
+    public static String BOUNCE_BY_TIME = "";
+    public static String CONVERSIONS = "";
+    public static String COST = "";
+    public static String CTR = "";
+    public static String CPA = "";
+    public static String CPC = "";
+    public static String CPM = "";
+
+
+
+    private Connection connection;
     private static final Logger logger = LogManager.getLogger(MetricsCalculatorModel.class);
 
     public MetricsCalculatorModel(Connection connection) {
@@ -126,7 +153,7 @@ public class MetricsCalculatorModel {
 
     // ------ Metrics Over Time --------------
 
-    public ArrayList<Double> impressionInterval(){
+    /*public ArrayList<Double> impressionInterval(){
         String sqlStatement = "SELECT EXTRACT(DAY FROM date) AS day,"
             + "SUM(impression_cost),"
             + "FROM impressions,"
@@ -146,5 +173,33 @@ public class MetricsCalculatorModel {
             logger.error("SQL Exception");
         }
         return new ArrayList<>();
+    }*/
+
+    public ArrayList<Pair<String,Double>> getMetricsOverTime(String timeGranularity, String metric) {
+        String sqlStatement = metric.replaceAll("#time", timeGranularity);
+        ArrayList<Pair<String,Double>> results = new ArrayList<>();
+        try {
+            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
+
+            while (rs.next()){
+                results.add(new Pair<>(rs.getString(1), Double.parseDouble(rs.getString(2))));
+            }
+            return results;
+
+        }
+        catch (SQLException e){
+            logger.error("SQL Exception");
+        }
+        return results;
+    }
+
+    public static void main(String[] args) {
+        DatabaseModel dm = new DatabaseModel();
+        MetricsCalculatorModel mc = new MetricsCalculatorModel(dm.getConnection());
+        ArrayList<Pair<String, Double>> results = mc.getMetricsOverTime(MetricsCalculatorModel.WEEKS, MetricsCalculatorModel.IMPRESSIONS);
+        for (Pair<String, Double> pair : results) {
+            System.out.println(pair.toString());
+        }
+
     }
 }
