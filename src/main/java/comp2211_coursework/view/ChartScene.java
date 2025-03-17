@@ -8,6 +8,7 @@ import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -22,6 +23,7 @@ public class ChartScene extends BaseScene{
   private static final Logger logger = LogManager.getLogger(ChartScene.class);
 
   private Button settingsButton, returnButton, exportDataButton, exportChartsButton;
+  private ComboBox<String> timeBox;
 
   private CSVExporter csvExporter;
   private PDFExporter pdfExporter;
@@ -65,6 +67,17 @@ public class ChartScene extends BaseScene{
     screenTop.setCenter(title);
     screenTop.setRight(hBox);
 
+    timeBox = new ComboBox<>();
+    timeBox.getItems().addAll("Year", "Month", "Week", "Day", "Hour", "Minute", "Second");
+    timeBox.setValue("Year");
+
+    var timeInterval = new Label("Time Interval:");
+    timeInterval.getStyleClass().add("label");
+
+    var hBox1 = new HBox(10);
+    hBox1.setAlignment(Pos.CENTER);
+    hBox1.getChildren().addAll(timeInterval, timeBox);
+
     /*
 
 
@@ -77,19 +90,25 @@ public class ChartScene extends BaseScene{
     imageView2.setFitWidth(500);
     imageView2.setPreserveRatio(true);
 
+    //--------------------------------------------------------
+
+    var pane = new BorderPane();
+    pane.setCenter(imageView2);
+    pane.setTop(hBox1);
+
     exportChartsButton = new Button("Export Charts");
     exportChartsButton.getStyleClass().add("button");
 
     exportDataButton = new Button("Export Data");
     exportDataButton.getStyleClass().add("button");
 
-    var hBox1 = new HBox(10);
-    hBox1.setAlignment(Pos.CENTER);
-    hBox1.getChildren().addAll(exportChartsButton, exportDataButton);
+    var hBox2 = new HBox(10);
+    hBox2.setAlignment(Pos.CENTER);
+    hBox2.getChildren().addAll(exportChartsButton, exportDataButton);
 
     screen.setTop(screenTop);
-    screen.setCenter(imageView2);
-    screen.setBottom(hBox1);
+    screen.setCenter(pane);
+    screen.setBottom(hBox2);
 
     initialiseButtonListeners();
   }
