@@ -66,7 +66,7 @@ public class DatabaseModelTest {
     }
 
     /**
-     * Test ensuring that the clicks table was made upon the creation of database model object
+     * Test ensuring that the server_logs table was made upon the creation of database model object
      * @throws SQLException
      */
     @Test
@@ -74,6 +74,18 @@ public class DatabaseModelTest {
         //Assume creation methods are in the constructor
         try (ResultSet rs = connection.createStatement().executeQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='server_logs'")) {
             assertTrue("Server table does not exists", rs.next());
+        }
+    }
+
+    /**
+     * Test ensuring that the saved_filters table was made upon the creation of database model object
+     * @throws SQLException
+     */
+    @Test
+    public void testSavedFiltersTable() throws SQLException{
+        //Assume creation methods are in the constructor
+        try (ResultSet rs = connection.createStatement().executeQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='saved_filters'")) {
+            assertTrue("Saved filters table does not exists", rs.next());
         }
     }
 
@@ -87,6 +99,4 @@ public class DatabaseModelTest {
             connection.close();
         }
     }
-
-
 }
