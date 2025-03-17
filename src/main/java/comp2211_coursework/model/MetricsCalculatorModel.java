@@ -12,33 +12,83 @@ import java.sql.SQLException;
 
 public class MetricsCalculatorModel {
 
-    // Time granularity
+    // Time granularity constants
+
     public static String DAYS = "'%Y-%m-%d'";
-    public static String WEEKS = "'%Y-%m-%d'";
+
+    public static String WEEKS = "'%Y-%W'";
+
     public static String MONTHS = "'%Y-%m'";
+
     public static String YEARS = "'%Y'";
 
-    // Metrics
+
+    // Metrics query constants
+
     public static String IMPRESSIONS =
             "SELECT strftime(#time, date) AS time_granularity, "
             + "COUNT(*) AS impression "
             + "FROM impressions "
             + "GROUP BY time_granularity "
             + "ORDER BY time_granularity;";
-    public static String CLICKS = "";
-    public static String UNIQUES = "";
-    public static String BOUNCE_BY_PAGE = "";
-    public static String BOUNCE_BY_TIME = "";
-    public static String CONVERSIONS = "";
-    public static String COST = "";
+
+    public static String CLICKS =
+            "SELECT strftime(#time, date) AS time_granularity, "
+            + "COUNT(*) AS click "
+            + "FROM click "
+            + "GROUP BY time_granularity "
+            + "ORDER BY time_granularity;";
+
+    public static String UNIQUES =
+            "SELECT strftime(#time, date) AS time_granularity, "
+            + "COUNT(DISTINCT id) AS click "
+            + "FROM click "
+            + "GROUP BY time_granularity "
+            + "ORDER BY time_granularity;";
+
+    public static String BOUNCE_BY_PAGE =
+            "SELECT strftime(#time, entry_date) AS time_granularity, "
+            + "COUNT(*) AS bounce "
+            + "FROM server_logs "
+            + "WHERE pages_viewed = 1 "
+            + "GROUP BY time_granularity "
+            + "ORDER BY time_granularity;";
+
+    public static String BOUNCE_BY_TIME =
+            "SELECT strftime(#time, entry_date) AS time_granularity,"
+            + "COUNT(CASE WHEN (strftime('%s', exit_date) - strftime('%s', entry_date)) <= 2 THEN 1 END) AS bounce "
+            + "FROM server_logs "
+            + "GROUP BY time_granularity "
+            + "ORDER BY time_granularity;";
+
+    public static String CONVERSIONS =
+            "SELECT strftime(#time, entry_date) AS time_granularity, "
+            + "COUNT(*) AS conversions "
+            + "FROM server_logs "
+            + "WHERE conversion = 'Yes' "
+            + "GROUP BY time_granularity "
+            + "ORDER BY time_granularity;";
+
+    public static String COST =
+            "SELECT strftime(#time, date) AS time_granularity, "
+            + "SUM(click_cost) "
+            + "FROM click "
+            + "GROUP BY time_granularity "
+            + "ORDER BY time_granularity;";
+
     public static String CTR = "";
+
     public static String CPA = "";
+
     public static String CPC = "";
+
     public static String CPM = "";
 
+    public static String BOUNCE_RATE_BY_PAGES = "";
 
+    public static String BOUNCE_RATE_BY_TIME = "";
 
-    private Connection connection;
+    private final Connection connection;
     private static final Logger logger = LogManager.getLogger(MetricsCalculatorModel.class);
 
     public MetricsCalculatorModel(Connection connection) {
@@ -85,7 +135,7 @@ public class MetricsCalculatorModel {
     }
 
     public int bounceByPage() {
-        String sqlStatement = "SELECT COUNT(*) FROM server_logs WHERE pages_viewed == 1";
+        String sqlStatement = "SELECT COUNT(*) FROM server_logs WHERE pages_viewed = 1";
         try {
             ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
             if (rs.next()) {
@@ -98,11 +148,20 @@ public class MetricsCalculatorModel {
     }
 
     public int bounceByTime() {
+        String sqlStatement = "SELECT COUNT(CASE WHEN (strftime('%s', exit_date) - strftime('%s', entry_date)) <= 2 THEN 1 END) AS bounce FROM server_logs ";
+        try {
+            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            logger.error("SQL exception");
+        }
         return -1;
     }
 
     public int calculateConversions() {
-        String sqlStatement = "SELECT COUNT(*) FROM server_logs WHERE conversion == 'YES'";
+        String sqlStatement = "SELECT COUNT(*) FROM server_logs WHERE conversion = 'Yes'";
         try {
             ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
             if (rs.next()) {
@@ -196,7 +255,7 @@ public class MetricsCalculatorModel {
     public static void main(String[] args) {
         DatabaseModel dm = new DatabaseModel();
         MetricsCalculatorModel mc = new MetricsCalculatorModel(dm.getConnection());
-        ArrayList<Pair<String, Double>> results = mc.getMetricsOverTime(MetricsCalculatorModel.WEEKS, MetricsCalculatorModel.IMPRESSIONS);
+        ArrayList<Pair<String, Double>> results = mc.getMetricsOverTime(MetricsCalculatorModel.WEEKS, MetricsCalculatorModel.COST);
         for (Pair<String, Double> pair : results) {
             System.out.println(pair.toString());
         }
