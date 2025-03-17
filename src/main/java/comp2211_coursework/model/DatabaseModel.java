@@ -144,7 +144,35 @@ public class DatabaseModel {
             statement.executeUpdate(createSQL);
             logger.info("Saved filters table created (or already exists).");
         } catch (SQLException e) {
-            logger.error("SQL Exception while creating saved filters table: " + e.getMessage() +"\n" +e);
+            logger.error("SQL Exception while creating saved filters table: " + e.getMessage(), e);
+        }
+    }
+
+    /** this method allows for saving the configuration to the saved_filters table
+     * it should insert a unique configuration related to the user and would have it set in the table
+     * if there is already one configuration made in the table then it would be replaced by the new
+     * configuration
+     *
+     * @param userId
+     * @param config
+     * @return boolean
+     */
+    public boolean saveFilterConfig(int userId, String config) {
+        String sql = "INSERT OR REPLACE INTO saved_filters (user_id, configuration) VALUES (?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, userId);
+            statement.setString(2, config);
+            int rowsAffected = statement.executeUpdate();
+            if (rowsAffected > 0) {
+                logger.info("Filter configuration saved for user id: " + userId);
+                return true;
+            } else {
+                logger.warn("No rows affected when saving filter configuration for user id: " + userId);
+                return false;
+            }
+        } catch (SQLException e) {
+            logger.error("SQL Exception while saving filter configuration: " + e.getMessage(), e);
+            return false;
         }
     }
 }
