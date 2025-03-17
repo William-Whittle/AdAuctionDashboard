@@ -19,6 +19,7 @@ public class DatabaseModel {
             createClickTable();
             createServerTable();
             createUsersTable();
+            createSavedFiltersTable();
             //add creation of tables for startup after this or add in main
         } catch (SQLException e) {
             logger.error("Error establishing database connection");
@@ -92,7 +93,7 @@ public class DatabaseModel {
             logger.error("SQL Exception while creating server_logs table");
         }
     }
-    /*
+/*
     public static void main(String[] args) {
         DatabaseModel db = new DatabaseModel();
         if(db.getConnection() != null) {
@@ -123,5 +124,27 @@ public class DatabaseModel {
             logger.error("SQL exception");
         }
         return false;
+    }
+
+    /**
+     * this is the creation of saved filter for users and links the users id to the id in this table, so it is
+     * appropriately connected and can be used to reference it from each of the databases
+     *
+     * if you want to have multiple saved filters for a user then the table needs to change to include that and would
+     * include some filter_id columns so that a given user can check for any filter_id related to that user
+     */
+    public void createSavedFiltersTable() {
+        String createSQL =
+                "CREATE TABLE IF NOT EXISTS saved_filters (" +
+                        "user_id INTEGER PRIMARY KEY, " +
+                        "configuration TEXT NOT NULL, " +
+                        "FOREIGN KEY(user_id) REFERENCES users(id)" +
+                        ")";
+        try (Statement statement = connection.createStatement()) {
+            statement.executeUpdate(createSQL);
+            logger.info("Saved filters table created (or already exists).");
+        } catch (SQLException e) {
+            logger.error("SQL Exception while creating saved filters table: " + e.getMessage() +"\n" +e);
+        }
     }
 }
