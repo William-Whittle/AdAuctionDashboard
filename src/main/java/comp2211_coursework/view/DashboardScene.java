@@ -13,6 +13,9 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
@@ -28,6 +31,14 @@ public class DashboardScene extends BaseScene{
 	private static final Logger logger = LogManager.getLogger(DashboardScene.class);
 
 	private Button returnButton, chartPageButton, settingsButton;
+
+	private TextField startDate, endDate;
+
+	private ComboBox<String> gender;
+
+	private ToggleButton age1, age2, age3, age4, age5, age6, context1, context2, context3, context4, context5, context6;
+
+	private ToggleGroup ageGroup, contextGroup;
 
 	private final List<String> metricNames = List.of(
 		"Impressions", "Clicks", "Uniques",
@@ -196,6 +207,141 @@ public class DashboardScene extends BaseScene{
 		mainVBox.getChildren().addAll(toolBar, scrollPane);
 
 		screen.setCenter(mainVBox);
+
+		//----- SideBar ------------------
+
+		var sDate = new Label("Start Date:");
+		sDate.getStyleClass().add("label");
+
+		startDate = new TextField();
+		startDate.setPromptText("");
+		startDate.getStyleClass().add("text-field");
+
+		var eDate = new Label("End Date");
+		eDate.getStyleClass().add("label");
+
+		endDate = new TextField();
+		endDate.setPromptText("");
+		endDate.getStyleClass().add("text-field");
+
+		var gen = new Label("Gender");
+		gen.getStyleClass().add("label");
+
+		gender = new ComboBox<>();
+		gender.getItems().addAll("Male", "Female");
+		gender.setValue("Male");
+
+		var age = new Label("label");
+		age.getStyleClass().add("label");
+
+		ageGroup = new ToggleGroup();
+
+		age1 = new ToggleButton("<25");
+		age1.setToggleGroup(ageGroup);
+		age1.getStyleClass().add("button");
+
+		age2 = new ToggleButton("25-34");
+		age2.setToggleGroup(ageGroup);
+		age2.getStyleClass().add("button");
+
+		age3 = new ToggleButton("35-44");
+		age3.setToggleGroup(ageGroup);
+		age3.getStyleClass().add("button");
+
+		age4 = new ToggleButton("45-54");
+		age4.setToggleGroup(ageGroup);
+		age4.getStyleClass().add("button");
+
+		age5 = new ToggleButton("55-64");
+		age5.setToggleGroup(ageGroup);
+		age5.getStyleClass().add("button");
+
+		age6 = new ToggleButton(">65");
+		age6.setToggleGroup(ageGroup);
+		age6.getStyleClass().add("button");
+
+		var hBox1 = new HBox(5);
+		hBox1.setAlignment(Pos.CENTER);
+		hBox1.getChildren().addAll(age1, age2);
+
+		var hBox2 = new HBox(5);
+		hBox2.setAlignment(Pos.CENTER);
+		hBox2.getChildren().addAll(age3, age4);
+
+		var hBox3 = new HBox(5);
+		hBox3.setAlignment(Pos.CENTER);
+		hBox3.getChildren().addAll(age5, age6);
+
+		var vBox = new VBox(5);
+		vBox.setAlignment(Pos.CENTER);
+		vBox.getChildren().addAll(hBox1, hBox2, hBox3);
+
+		var context = new Label("Context:");
+		context.getStyleClass().add("label");
+
+		contextGroup = new ToggleGroup();
+
+		context1 = new ToggleButton("News");
+		context1.setToggleGroup(contextGroup);
+		context1.getStyleClass().add("button");
+
+		context2 = new ToggleButton("Shopping");
+		context2.setToggleGroup(contextGroup);
+		context2.getStyleClass().add("button");
+
+		context3 = new ToggleButton("Social Media");
+		context3.setToggleGroup(contextGroup);
+		context3.getStyleClass().add("button");
+
+		context4 = new ToggleButton("Blog");
+		context4.setToggleGroup(contextGroup);
+		context4.getStyleClass().add("button");
+
+		context5 = new ToggleButton("Hobbies");
+		context5.setToggleGroup(contextGroup);
+		context5.getStyleClass().add("button");
+
+		context6 = new ToggleButton("Travel");
+		context6.setToggleGroup(contextGroup);
+		context6.getStyleClass().add("button");
+
+		var hBox4 = new HBox(5);
+		hBox4.setAlignment(Pos.CENTER);
+		hBox4.getChildren().addAll(context1, context2);
+
+		var hBox5 = new HBox(5);
+		hBox5.setAlignment(Pos.CENTER);
+		hBox5.getChildren().addAll(context3, context4);
+
+		var hBox6 = new HBox(5);
+		hBox6.setAlignment(Pos.CENTER);
+		hBox6.getChildren().addAll(context5, context6);
+
+		var vBox2 = new VBox(5);
+		vBox2.setAlignment(Pos.CENTER);
+		vBox2.getChildren().addAll(hBox4, hBox5, hBox6);
+
+		var vBox3 = new VBox(5);
+		vBox3.setAlignment(Pos.CENTER);
+		vBox3.getChildren().addAll(sDate, startDate, eDate, endDate);
+
+		var vBox4 = new VBox(5);
+		vBox4.setAlignment(Pos.CENTER);
+		vBox4.getChildren().addAll(gen, gender);
+
+		var vBox5 = new VBox(5);
+		vBox5.setAlignment(Pos.CENTER);
+		vBox5.getChildren().addAll(age, vBox);
+
+		var vBox6 = new VBox(5);
+		vBox6.setAlignment(Pos.CENTER);
+		vBox6.getChildren().addAll(context, vBox2);
+
+		var vBox7 = new VBox(15);
+		vBox7.setAlignment(Pos.CENTER);
+		vBox7.getChildren().addAll(vBox3, vBox4, vBox5, vBox6);
+
+		//--------------------------------
 
 		initialise();
 	}
