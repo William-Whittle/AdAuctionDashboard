@@ -27,8 +27,6 @@ public class StartScene extends BaseScene{
         root = new StackPane();
 
         var screen = new BorderPane();
-        screen.setMaxWidth(640);
-        screen.setMaxHeight(480);
         screen.getStyleClass().add("screen");
         root.getChildren().add(screen);
 
