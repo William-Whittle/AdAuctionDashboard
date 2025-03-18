@@ -133,14 +133,12 @@ public class ChartScene extends BaseScene{
 
     ArrayList<String> path = new ArrayList<>();
     path.add("/Images/Metric_Visualisation.png");
-
-    pdfExporter = new PDFExporter("default.pdf", path);
   }
 
   public void initialiseButtonListeners(){
     returnButton.setOnAction(event -> programWindow.dashboardScene());
     settingsButton.setOnAction(event -> programWindow.settingsScene());
-    exportChartsButton.setOnAction(event -> pdfExporter.exportFile());
+    exportChartsButton.setOnAction(event -> PDFExporter.exportFile(programWindow.getStage(), root));
     exportDataButton.setOnAction(event -> csvExporter.exportFile());
   }
 }

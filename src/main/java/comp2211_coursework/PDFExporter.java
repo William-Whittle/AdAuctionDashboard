@@ -4,34 +4,24 @@ import com.itextpdf.text.Document;
 import com.itextpdf.text.Image;
 import com.itextpdf.text.PageSize;
 import com.itextpdf.text.pdf.PdfWriter;
+import javafx.print.PrinterJob;
+import javafx.scene.Node;
+import javafx.stage.Stage;
+
 import java.io.FileOutputStream;
 import java.util.ArrayList;
 
 public class PDFExporter {
 
-  private String fileName;
-  private ArrayList<String> images = new ArrayList<>();
-  Image image;
-
-  public PDFExporter(String fileName, ArrayList<String> images){
-    this.fileName = fileName;
-    this.images = images;
-  }
-
-  public void exportFile(){
-    try{
-      Document document = new Document(PageSize.A4);
-      PdfWriter.getInstance(document, new FileOutputStream(fileName));
-      document.open();
-
-      for (String path : images){
-        image = Image.getInstance(path);
-        document.add(image);
+  public static void exportFile(Stage mainStage, Node node){
+    PrinterJob job = PrinterJob.createPrinterJob();
+    if (job != null) {
+      job.showPrintDialog(mainStage);
+      boolean success = job.printPage(node);
+      if (success) {
+        job.endJob();
       }
-
-      document.close();
     }
-    catch (Exception e){}
   }
 
 }

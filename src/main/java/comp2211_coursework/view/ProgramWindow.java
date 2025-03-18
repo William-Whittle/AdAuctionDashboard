@@ -101,4 +101,8 @@ public class ProgramWindow {
     public int getHeight() {
         return this.height;
     }
+
+    public Stage getStage() {
+        return stage;
+    }
 }
