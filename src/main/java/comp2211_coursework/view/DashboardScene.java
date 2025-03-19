@@ -359,7 +359,7 @@ public class DashboardScene extends BaseScene{
 		vBox7.getChildren().addAll(filters, vBox3, vBox4, vBox5, vBox6, saveButton);
 
 		var filterScroll = new ScrollPane();
-		filterScroll.setMinWidth(programWindow.getWidth()/3.74);
+		filterScroll.setMinWidth(programWindow.getWidth()/3.0);
 		filterScroll.setContent(vBox7);
 
 		screen.setLeft(filterScroll);

@@ -33,7 +33,7 @@ public class App extends Application
         this.stage = stage;
 
         stage.setTitle("Program");
-        var programWindow = new ProgramWindow(stage, 640, 480);
+        var programWindow = new ProgramWindow(stage, 820, 480);
 
         stage.show();
     }
