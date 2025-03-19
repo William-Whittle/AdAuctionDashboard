@@ -9,6 +9,7 @@ Image used as the Icon for this scene is from: https://www.iconduck.com/icons/29
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ColorPicker;
 import javafx.scene.control.ComboBox;
@@ -42,9 +43,11 @@ public class SettingsScene extends BaseScene{
   public void build() {
     logger.info("Building " + this.getClass().getName());
 
-    root = new StackPane();
+    root = new ScalarPane(programWindow.getWidth(), programWindow.getHeight());
 
     var screen = new BorderPane();
+    screen.setMaxWidth(programWindow.getWidth());
+    screen.setMaxHeight(programWindow.getHeight());
     screen.getStyleClass().add("screen");
     root.getChildren().add(screen);
 

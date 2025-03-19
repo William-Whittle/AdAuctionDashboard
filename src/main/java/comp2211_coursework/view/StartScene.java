@@ -24,26 +24,34 @@ public class StartScene extends BaseScene{
     public void build(){
         logger.info("Building " + this.getClass().getName());
 
-        root = new StackPane();
+        root = new ScalarPane(programWindow.getWidth(), programWindow.getHeight());
 
         var screen = new BorderPane();
+        screen.setMaxWidth(programWindow.getWidth());
+        screen.setMaxHeight(programWindow.getHeight());
         screen.getStyleClass().add("screen");
         root.getChildren().add(screen);
 
         var title = new Label("Start Screen");
         title.getStyleClass().add("label");
 
+        var vBox = new VBox(10);
+        vBox.setAlignment(Pos.CENTER);
+        vBox.getChildren().add(title);
+
         closeButton = new Button("X");
         closeButton.getStyleClass().add("button");
 
         var screenTop = new BorderPane();
-        screenTop.setCenter(title);
+        screenTop.setCenter(vBox);
         screenTop.setRight(closeButton);
 
         signUpButton = new Button("Sign Up");
+        signUpButton.setMinWidth(programWindow.getWidth()/3.0);
         signUpButton.getStyleClass().add("button");
 
         logInButton = new Button("Log In");
+        logInButton.setMinWidth(programWindow.getWidth()/3.0);
         logInButton.getStyleClass().add("button");
 
         var screenCenter = new VBox(20);

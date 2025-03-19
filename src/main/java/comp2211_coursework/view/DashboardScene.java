@@ -149,9 +149,13 @@ public class DashboardScene extends BaseScene{
 	public void build() {
 		logger.info("Building " + this.getClass().getName());
 
-		root = new StackPane();
+		root = new ScalarPane(programWindow.getWidth(), programWindow.getHeight());
+
+		//Can fix resizing issue by setting max width and height of components relative to screen size
 
 		var screen = new BorderPane();
+		screen.setMaxWidth(programWindow.getWidth());
+		screen.setMaxHeight(programWindow.getHeight());
 		screen.getStyleClass().add("Dashboard");
 		root.getChildren().add(screen);
 

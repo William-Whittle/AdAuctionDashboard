@@ -36,9 +36,11 @@ public class ChartScene extends BaseScene{
   public void build() {
     logger.info("Building " + this.getClass().getName());
 
-    root = new StackPane();
+    root = new ScalarPane(programWindow.getWidth(), programWindow.getHeight());
 
     var screen = new BorderPane();
+    screen.setMaxWidth(programWindow.getWidth());
+    screen.setMaxHeight(programWindow.getHeight());
     screen.getStyleClass().add("screen");
     root.getChildren().add(screen);
 
@@ -127,7 +129,7 @@ public class ChartScene extends BaseScene{
       data.add(data1);
     }
 
-    csvExporter = new CSVExporter("default.txt", data);
+    csvExporter = new CSVExporter("default.txt", data, new ArrayList<>());
 
     ArrayList<String> path = new ArrayList<>();
     path.add("/Images/Metric_Visualisation.png");
