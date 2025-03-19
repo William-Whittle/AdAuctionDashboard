@@ -1,5 +1,6 @@
 package comp2211_coursework.view;
 
+import comp2211_coursework.LoginController;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
@@ -16,6 +17,8 @@ public class LogInScene extends BaseScene{
 
   private static final Logger logger = LogManager.getLogger(LogInScene.class);
 
+  private final LoginController loginController;
+
   private TextField usernameField, passwordField;
 
   private Button checkCredentialsButton, returnButton;
@@ -23,6 +26,7 @@ public class LogInScene extends BaseScene{
   public LogInScene(ProgramWindow programWindow){
     super(programWindow);
     logger.info("Setting up scene");
+    this.loginController = new LoginController();
   }
 
   public void build() {
@@ -81,9 +85,11 @@ public class LogInScene extends BaseScene{
     logger.info("Initialising " + this.getClass().getName());
     returnButton.setOnAction(event -> programWindow.startScene());
     checkCredentialsButton.setOnAction(event -> {
+      if (this.loginController.validateUser(usernameField.getText(), passwordField.getText())) {
+        programWindow.dashboardScene();
+      }
       usernameField.clear();
       passwordField.clear();
-      programWindow.dashboardScene();
     });
   }
 
