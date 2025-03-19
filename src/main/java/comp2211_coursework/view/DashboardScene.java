@@ -30,7 +30,7 @@ public class DashboardScene extends BaseScene{
 
 	private static final Logger logger = LogManager.getLogger(DashboardScene.class);
 
-	private Button returnButton, chartPageButton, settingsButton;
+	private Button returnButton, chartPageButton, settingsButton, saveButton;
 
 	private TextField startDate, endDate;
 
@@ -152,8 +152,6 @@ public class DashboardScene extends BaseScene{
 		root = new StackPane();
 
 		var screen = new BorderPane();
-		screen.setMaxWidth(640);
-		screen.setMaxHeight(480);
 		screen.getStyleClass().add("Dashboard");
 		root.getChildren().add(screen);
 
@@ -209,6 +207,9 @@ public class DashboardScene extends BaseScene{
 		screen.setCenter(mainVBox);
 
 		//----- SideBar ------------------
+
+		var filters = new Label("Filters:");
+		filters.getStyleClass().add("label");
 
 		var sDate = new Label("Start Date:");
 		sDate.getStyleClass().add("label");
@@ -321,6 +322,9 @@ public class DashboardScene extends BaseScene{
 		vBox2.setAlignment(Pos.CENTER);
 		vBox2.getChildren().addAll(hBox4, hBox5, hBox6);
 
+		saveButton = new Button("Save");
+		saveButton.getStyleClass().add("button");
+
 		var vBox3 = new VBox(5);
 		vBox3.setAlignment(Pos.CENTER);
 		vBox3.getChildren().addAll(sDate, startDate, eDate, endDate);
@@ -339,7 +343,9 @@ public class DashboardScene extends BaseScene{
 
 		var vBox7 = new VBox(15);
 		vBox7.setAlignment(Pos.CENTER);
-		vBox7.getChildren().addAll(vBox3, vBox4, vBox5, vBox6);
+		vBox7.getChildren().addAll(filters, vBox3, vBox4, vBox5, vBox6, saveButton);
+
+		screen.setLeft(vBox7);
 
 		//--------------------------------
 
