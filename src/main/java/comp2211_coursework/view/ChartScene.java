@@ -15,6 +15,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -45,12 +46,16 @@ public class ChartScene extends BaseScene{
     root.getChildren().add(screen);
 
     var title = new Label("Charts");
-    title.getStyleClass().add("label");
+    title.getStyleClass().add("title");
+
+    var vBoxTitle = new VBox(10);
+    vBoxTitle.setAlignment(Pos.CENTER);
+    vBoxTitle.getChildren().add(title);
 
     Image image = new Image("/Images/Cog.jpg");
     ImageView imageView = new ImageView(image);
-    imageView.setFitWidth(20);
-    imageView.setFitHeight(20);
+    imageView.setFitWidth(programWindow.getWidth()/17.0);
+    imageView.setFitHeight(programWindow.getHeight()/17.0);
     imageView.setPreserveRatio(true);
 
     settingsButton = new Button();
@@ -64,12 +69,13 @@ public class ChartScene extends BaseScene{
     hBox.getChildren().addAll(settingsButton, returnButton);
 
     var screenTop = new BorderPane();
-    screenTop.setCenter(title);
+    screenTop.setCenter(vBoxTitle);
     screenTop.setRight(hBox);
 
     timeBox = new ComboBox<>();
     timeBox.getItems().addAll("Year", "Month", "Week", "Day", "Hour", "Minute", "Second");
     timeBox.setValue("Year");
+    timeBox.getStyleClass().add("combo-box");
 
     var timeInterval = new Label("Time Interval:");
     timeInterval.getStyleClass().add("label");

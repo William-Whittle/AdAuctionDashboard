@@ -167,8 +167,8 @@ public class DashboardScene extends BaseScene{
 
 		Image image = new Image("/Images/Cog.jpg");
 		ImageView imageView = new ImageView(image);
-		imageView.setFitWidth(20);
-		imageView.setFitHeight(20);
+		imageView.setFitWidth(programWindow.getWidth()/17.0);
+		imageView.setFitHeight(programWindow.getHeight()/17.0);
 		imageView.setPreserveRatio(true);
 
 		settingsButton = new Button();
@@ -176,7 +176,12 @@ public class DashboardScene extends BaseScene{
 		settingsButton.getStyleClass().add("button");
 
 		var hBox = new HBox(10);
+		hBox.setAlignment(Pos.TOP_RIGHT);
 		hBox.getChildren().addAll(settingsButton, returnButton);
+
+		//var hBoxTitle = new HBox(70);
+		//hBoxTitle.setAlignment(Pos.CENTER);
+		//hBoxTitle.getChildren().addAll(title, hBox);
 
 		var screenTop = new BorderPane();
 		screenTop.setCenter(title);
@@ -184,7 +189,7 @@ public class DashboardScene extends BaseScene{
 
 		ScrollPane scrollPane = createScrollableGrid();
 
-		screen.setTop(screenTop);
+		//screen.setTop(screenTop);
 
 		var toolBar = new HBox();
 
@@ -206,20 +211,21 @@ public class DashboardScene extends BaseScene{
 		toolBar.setAlignment(Pos.CENTER);
 
 		var mainVBox = new VBox();
-		mainVBox.getChildren().addAll(toolBar, scrollPane);
+		mainVBox.getChildren().addAll(screenTop, toolBar, scrollPane);
 
 		screen.setCenter(mainVBox);
 
 		//----- SideBar ------------------
 
 		var filters = new Label("Filters:");
-		filters.getStyleClass().add("label");
+		filters.getStyleClass().add("title");
 
 		var sDate = new Label("Start Date:");
 		sDate.getStyleClass().add("label");
 
 		startDate = new TextField();
 		startDate.setPromptText("");
+		startDate.setMaxWidth(programWindow.getWidth()/5.0);
 		startDate.getStyleClass().add("text-field");
 
 		var eDate = new Label("End Date");
@@ -227,6 +233,7 @@ public class DashboardScene extends BaseScene{
 
 		endDate = new TextField();
 		endDate.setPromptText("");
+		endDate.setMaxWidth(programWindow.getWidth()/5.0);
 		endDate.getStyleClass().add("text-field");
 
 		var gen = new Label("Gender");
@@ -331,6 +338,7 @@ public class DashboardScene extends BaseScene{
 
 		var vBox3 = new VBox(5);
 		vBox3.setAlignment(Pos.CENTER);
+		vBox3.setMaxHeight(programWindow.getHeight()/10.0);
 		vBox3.getChildren().addAll(sDate, startDate, eDate, endDate);
 
 		var vBox4 = new VBox(5);
@@ -347,9 +355,14 @@ public class DashboardScene extends BaseScene{
 
 		var vBox7 = new VBox(15);
 		vBox7.setAlignment(Pos.CENTER);
+		vBox7.setMaxHeight(programWindow.getHeight()/1.1);
 		vBox7.getChildren().addAll(filters, vBox3, vBox4, vBox5, vBox6, saveButton);
 
-		screen.setLeft(vBox7);
+		var filterScroll = new ScrollPane();
+		filterScroll.setMinWidth(programWindow.getWidth()/3.74);
+		filterScroll.setContent(vBox7);
+
+		screen.setLeft(filterScroll);
 
 		//--------------------------------
 

@@ -33,7 +33,7 @@ public class StartScene extends BaseScene{
         root.getChildren().add(screen);
 
         var title = new Label("Start Screen");
-        title.getStyleClass().add("label");
+        title.getStyleClass().add("title");
 
         var vBox = new VBox(10);
         vBox.setAlignment(Pos.CENTER);
@@ -48,13 +48,15 @@ public class StartScene extends BaseScene{
 
         signUpButton = new Button("Sign Up");
         signUpButton.setMinWidth(programWindow.getWidth()/3.0);
+        signUpButton.setMinHeight(programWindow.getHeight()/12.0);
         signUpButton.getStyleClass().add("button");
 
         logInButton = new Button("Log In");
         logInButton.setMinWidth(programWindow.getWidth()/3.0);
+        logInButton.setMinHeight(programWindow.getHeight()/12.0);
         logInButton.getStyleClass().add("button");
 
-        var screenCenter = new VBox(20);
+        var screenCenter = new VBox(30);
         screenCenter.setAlignment(Pos.CENTER);
         screenCenter.getChildren().addAll(signUpButton, logInButton);
 

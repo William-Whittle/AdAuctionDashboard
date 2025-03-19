@@ -41,13 +41,17 @@ public class SignUpScene extends BaseScene{
     root.getChildren().add(screen);
 
     var title = new Label("Sign Up");
-    title.getStyleClass().add("label");
+    title.getStyleClass().add("title");
+
+    var titleBox = new VBox(10);
+    titleBox.setAlignment(Pos.CENTER);
+    titleBox.getChildren().add(title);
 
     returnButton = new Button("X");
     returnButton.getStyleClass().add("button");
 
     var screenTop = new BorderPane();
-    screenTop.setCenter(title);
+    screenTop.setCenter(titleBox);
     screenTop.setRight(returnButton);
 
     var label1 = new Label("Username: ");
@@ -58,10 +62,12 @@ public class SignUpScene extends BaseScene{
 
     usernameField = new TextField();
     usernameField.setPromptText("Enter Username");
+    usernameField.setMaxWidth(programWindow.getWidth()/1.5);
     usernameField.getStyleClass().add("text-field");
 
     passwordField = new TextField();
     passwordField.setPromptText("Enter Password");
+    passwordField.setMaxWidth(programWindow.getWidth()/1.5);
     passwordField.getStyleClass().add("text-field");
 
     var vBox = new VBox(40);
@@ -69,6 +75,8 @@ public class SignUpScene extends BaseScene{
     vBox.getChildren().addAll(label1, usernameField, label2, passwordField);
 
     createAccountButton = new Button("Create Account");
+    createAccountButton.setMinWidth(programWindow.getWidth()/3.0);
+    createAccountButton.setMinHeight(programWindow.getHeight()/12.0);
     createAccountButton.getStyleClass().add("button");
 
     var screenBottom = new BorderPane();

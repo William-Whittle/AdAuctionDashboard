@@ -41,13 +41,17 @@ public class LogInScene extends BaseScene{
     root.getChildren().add(screen);
 
     var title = new Label("Log In");
-    title.getStyleClass().add("label");
+    title.getStyleClass().add("title");
+
+    var vBoxTitle = new VBox(10);
+    vBoxTitle.setAlignment(Pos.CENTER);
+    vBoxTitle.getChildren().add(title);
 
     returnButton = new Button("X");
     returnButton.getStyleClass().add("button");
 
     var screenTop = new BorderPane();
-    screenTop.setCenter(title);
+    screenTop.setCenter(vBoxTitle);
     screenTop.setRight(returnButton);
 
     var label1 = new Label("Username: ");
@@ -58,10 +62,12 @@ public class LogInScene extends BaseScene{
 
     usernameField = new TextField();
     usernameField.setPromptText("Enter Username");
+    usernameField.setMaxWidth(programWindow.getWidth()/1.5);
     usernameField.getStyleClass().add("text-field");
 
     passwordField = new TextField();
     passwordField.setPromptText("Enter Password");
+    passwordField.setMaxWidth(programWindow.getWidth()/1.5);
     passwordField.getStyleClass().add("text-field");
 
     var vBox = new VBox(40);
@@ -69,6 +75,8 @@ public class LogInScene extends BaseScene{
     vBox.getChildren().addAll(label1, usernameField, label2, passwordField);
 
     checkCredentialsButton = new Button("Check Credentials");
+    checkCredentialsButton.setMinWidth(programWindow.getWidth()/3.0);
+    checkCredentialsButton.setMinHeight(programWindow.getHeight()/12.0);
     checkCredentialsButton.getStyleClass().add("button");
 
     var screenBottom = new BorderPane();

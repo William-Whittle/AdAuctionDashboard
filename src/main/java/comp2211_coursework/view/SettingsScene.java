@@ -52,7 +52,7 @@ public class SettingsScene extends BaseScene{
     root.getChildren().add(screen);
 
     var title = new Label("Settings");
-    title.getStyleClass().add("label");
+    title.getStyleClass().add("title");
 
     returnButton = new Button("X");
     returnButton.getStyleClass().add("button");
@@ -76,13 +76,16 @@ public class SettingsScene extends BaseScene{
     timeGranularityBox = new ComboBox<>();
     timeGranularityBox.getItems().addAll("Years", "Months", "Weeks", "Days", "Hours", "Minutes", "Seconds");
     timeGranularityBox.setValue("Years");
+    timeGranularityBox.getStyleClass().add("combo-box");
 
     bounceRegisteringBox = new ComboBox<>();
     bounceRegisteringBox.getItems().addAll("Time", "Page", "Both");
     bounceRegisteringBox.setValue("Time");
+    bounceRegisteringBox.getStyleClass().add("combo-box");
 
     fontSizeField = new TextField();
     fontSizeField.setPromptText("Enter Font Size");
+    fontSizeField.setMaxWidth(programWindow.getWidth()/1.5);
     fontSizeField.getStyleClass().add("text-field");
 
     colorPicker1 = new ColorPicker();
@@ -100,6 +103,7 @@ public class SettingsScene extends BaseScene{
 
     var vBox = new VBox(20);
     vBox.setAlignment(Pos.CENTER);
+    vBox.setMaxHeight(programWindow.getHeight()/1.1);
     vBox.getChildren().addAll(label1, timeGranularityBox, label2, bounceRegisteringBox, label3, fontSizeField, label4, hBox);
 
     screen.setTop(screenTop);
