@@ -21,9 +21,9 @@ public class LoginController {
         connection = databaseModel.getConnection();
     }
 
-    public void addNewUser(String username, String password) {
+    public boolean addNewUser(String username, String password) {
         logger.info("Adding new user");
-        databaseModel.addUser(username, password);
+        return databaseModel.addUser(username, password);
     }
 
     public boolean validateUser(String username, String password) {

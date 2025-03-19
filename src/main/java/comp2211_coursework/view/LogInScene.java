@@ -86,6 +86,7 @@ public class LogInScene extends BaseScene{
       if (this.loginController.validateUser(usernameField.getText(), passwordField.getText())) {
         programWindow.dashboardScene();
       }
+      // Show username or password incorrect message
       usernameField.clear();
       passwordField.clear();
     });

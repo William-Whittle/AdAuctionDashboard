@@ -82,6 +82,17 @@ public class SignUpScene extends BaseScene{
   public void initialise() {
     logger.info("Initialising " + this.getClass().getName());
     // Initialise all listeners here
+    createAccountButton.setOnAction(event -> {
+      if (this.loginController.addNewUser(usernameField.getText(),passwordField.getText())) {
+        usernameField.clear();
+        passwordField.clear();
+        // Show account creation successful message
+      } else {
+        usernameField.clear();
+        passwordField.clear();
+        // Show user already exists or something went wrong message
+      }
+    });
   }
 
   public void initialiseButtonListeners(){

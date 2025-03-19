@@ -10,7 +10,7 @@ public class DatabaseModel {
     private Connection connection;
     public DatabaseModel(){
         try {
-            String url = "jdbc:sqlite:/Users/anujrudra/Comp2211_CW/identifier.sqlite";     // this should be the path to the database
+            String url = "jdbc:sqlite:identifier.sqlite";     // this should be the path to the database
 
             connection = DriverManager.getConnection(url);
             logger.info("Database connection is established");
@@ -103,17 +103,23 @@ public class DatabaseModel {
         }
     }*/
 
-    public void addUser(String username, String password) {
-        String sql = "INSERT INTO users (username, password) VALUES (?, ?)";
-        try {
-            PreparedStatement statement = connection.prepareStatement(sql);
+    public boolean addUser(String username, String password) {
+        String sql = "INSERT INTO users (username, password) SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM users WHERE username = ?)";
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+
             statement.setString(1, username);
             statement.setString(2, password);
-            statement.executeUpdate();
+            statement.setString(3, username);
+            if (0 != statement.executeUpdate()) {
+                return true;
+            }
         } catch (SQLException e) {
-            logger.error("Failed to insert new user");
+            logger.error("Failed to insert new user: " + e.getMessage(), e);
         }
+        return false;
     }
+
 
     public boolean validateUser(String username, String password) {
         String sqlStatement = "SELECT id FROM users WHERE username='"+username+"' AND password='"+password+"'";
