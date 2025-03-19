@@ -9,15 +9,25 @@ public class CSVExporter {
   private FileWriter fileWriter;
 
   private ArrayList<ArrayList<Integer>> data;
+  private ArrayList<String> headers;
 
-  public CSVExporter(String fileName, ArrayList<ArrayList<Integer>> data){
+  public CSVExporter(String fileName, ArrayList<ArrayList<Integer>> data, ArrayList<String> headers){
     this.fileName = fileName;
     this.data = data;
+    this.headers = headers;
   }
 
   public void exportFile(){
     try{
       fileWriter = new FileWriter(fileName);
+      for(int i = 0; i < headers.size(); i++) {
+        fileWriter.write(headers.get(i));
+        if(i < headers.size() - 1) {
+          fileWriter.write(",");
+        }
+      }
+      fileWriter.write("\n");
+
       for (int i = 0; i < data.get(0).size(); i++){
         for (int j = 0; j < data.size(); j++){
           fileWriter.write(String.valueOf(data.get(j).get(i)));
