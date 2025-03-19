@@ -3,6 +3,7 @@ package comp2211_coursework.view;
 import comp2211_coursework.LoginController;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -70,7 +71,7 @@ public class LogInScene extends BaseScene{
     passwordField.setMaxWidth(programWindow.getWidth()/1.5);
     passwordField.getStyleClass().add("text-field");
 
-    var vBox = new VBox(40);
+    var vBox = new VBox(30);
     vBox.setAlignment(Pos.CENTER);
     vBox.getChildren().addAll(label1, usernameField, label2, passwordField);
 

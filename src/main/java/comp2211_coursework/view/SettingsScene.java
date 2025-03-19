@@ -14,6 +14,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ColorPicker;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -29,9 +30,7 @@ public class SettingsScene extends BaseScene{
 
   private Button returnButton;
 
-  private ComboBox<String> timeGranularityBox, bounceRegisteringBox;
-
-  private TextField fontSizeField;
+  private ComboBox<String> timeGranularityBox, bounceRegisteringBox, fontSizeField;
 
   private ColorPicker colorPicker1, colorPicker2, colorPicker3;
 
@@ -83,18 +82,21 @@ public class SettingsScene extends BaseScene{
     bounceRegisteringBox.setValue("Time");
     bounceRegisteringBox.getStyleClass().add("combo-box");
 
-    fontSizeField = new TextField();
-    fontSizeField.setPromptText("Enter Font Size");
-    fontSizeField.setMaxWidth(programWindow.getWidth()/1.5);
-    fontSizeField.getStyleClass().add("text-field");
+    fontSizeField = new ComboBox<>();
+    fontSizeField.getItems().addAll("11", "12", "14", "16", "18", "20", "24");
+    fontSizeField.setValue("24");
+    fontSizeField.getStyleClass().add("combo-box");
 
     colorPicker1 = new ColorPicker();
+    colorPicker1.setMinHeight(programWindow.getHeight()/8.0);
     colorPicker1.setValue(Color.GREEN);
 
     colorPicker2 = new ColorPicker();
+    colorPicker2.setMinHeight(programWindow.getHeight()/8.0);
     colorPicker2.setValue(Color.BLUE);
 
     colorPicker3 = new ColorPicker();
+    colorPicker3.setMinHeight(programWindow.getHeight()/8.0);
     colorPicker3.setValue(Color.RED);
 
     var hBox = new HBox(20);
@@ -106,8 +108,11 @@ public class SettingsScene extends BaseScene{
     vBox.setMaxHeight(programWindow.getHeight()/1.1);
     vBox.getChildren().addAll(label1, timeGranularityBox, label2, bounceRegisteringBox, label3, fontSizeField, label4, hBox);
 
+    var scrollPane = new ScrollPane();
+    scrollPane.setContent(vBox);
+
     screen.setTop(screenTop);
-    screen.setCenter(vBox);
+    screen.setCenter(scrollPane);
 
     initialiseButtonListeners();
   }

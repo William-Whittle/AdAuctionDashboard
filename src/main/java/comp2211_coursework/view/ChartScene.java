@@ -10,6 +10,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
@@ -96,11 +97,10 @@ public class ChartScene extends BaseScene{
     imageView2.setFitWidth(500);
     imageView2.setPreserveRatio(true);
 
-    //--------------------------------------------------------
+    var scrollPane = new ScrollPane();
+    scrollPane.setContent(imageView2);
 
-    var pane = new BorderPane();
-    pane.setCenter(imageView2);
-    pane.setTop(hBox1);
+    //--------------------------------------------------------
 
     exportChartsButton = new Button("Export Charts");
     exportChartsButton.getStyleClass().add("button");
@@ -112,9 +112,11 @@ public class ChartScene extends BaseScene{
     hBox2.setAlignment(Pos.CENTER);
     hBox2.getChildren().addAll(exportChartsButton, exportDataButton);
 
+    var pane = new VBox(10);
+    pane.getChildren().addAll(hBox1, scrollPane, hBox2);
+
     screen.setTop(screenTop);
     screen.setCenter(pane);
-    screen.setBottom(hBox2);
 
     initialiseButtonListeners();
   }
