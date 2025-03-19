@@ -121,22 +121,6 @@ public class ChartScene extends BaseScene{
 
   public void initialise() {
     logger.info("Initialising " + this.getClass().getName());
-    // Initialise all listeners here
-
-    ArrayList<ArrayList<Integer>> data = new ArrayList<>();
-    ArrayList<Integer> data1;
-    Random random = new Random();
-
-    for (int i = 0; i < 7; i++){
-      data1 = new ArrayList<>();
-      for (int j = 0; j < 100; j++){
-        data1.add(random.nextInt(100, 1000000));
-      }
-      data.add(data1);
-    }
-
-    csvExporter = new CSVExporter("default.txt", data, new ArrayList<>());
-
     ArrayList<String> path = new ArrayList<>();
     path.add("/Images/Metric_Visualisation.png");
   }
@@ -145,6 +129,25 @@ public class ChartScene extends BaseScene{
     returnButton.setOnAction(event -> programWindow.dashboardScene());
     settingsButton.setOnAction(event -> programWindow.settingsScene());
     exportChartsButton.setOnAction(event -> PDFExporter.exportFile(programWindow.getStage(), root));
-    exportDataButton.setOnAction(event -> csvExporter.exportFile());
+    exportDataButton.setOnAction(event -> {
+      String uniqueFileName = timeBox.getValue() + "_" + "Column2" + ".csv";
+      ArrayList<String> headers = new ArrayList<>();
+      headers.add(timeBox.getValue());               //this should get the updated timeBox value
+      headers.add("Column2");                        //this should be applied with whatever the filter is set too
+      //this is for sample data just for testing
+      ArrayList<ArrayList<Integer>> data = new ArrayList<>();
+      ArrayList<Integer> data1;
+      Random random = new Random();
+
+      for (int i = 0; i < 2; i++) {
+        data1 = new ArrayList<>();
+        for (int j = 0; j < 100; j++) {
+          data1.add(random.nextInt(100, 1000000));
+        }
+        data.add(data1);
+      }
+      csvExporter = new CSVExporter(uniqueFileName, data, headers);
+      csvExporter.exportFile();
+    });
   }
 }
