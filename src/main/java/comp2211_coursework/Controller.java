@@ -199,27 +199,27 @@ public class Controller {
     }
 
     public double getCost() {
-        return metricsCalculatorModel.calculateCost();
+        return Math.floor(metricsCalculatorModel.calculateCost()*10000)/10000;
     }
 
     public double getCTR() {
-        return metricsCalculatorModel.calculateCTR();
+        return Math.floor(metricsCalculatorModel.calculateCTR()*10000)/10000;
     }
 
     public double getCPA() {
-        return metricsCalculatorModel.calculateCPA();
+        return Math.floor(metricsCalculatorModel.calculateCPA()*10000)/10000;
     }
 
     public double getCPC() {
-        return metricsCalculatorModel.calculateCPC();
+        return Math.floor(metricsCalculatorModel.calculateCPC()*10000)/10000;
     }
 
     public double getCPM() {
-        return metricsCalculatorModel.calculateCPM();
+        return Math.floor(metricsCalculatorModel.calculateCPM()*10000)/10000;
     }
 
     public double getBounceRateByPage() {
-        return metricsCalculatorModel.calculateBounceRateByPages();
+        return Math.floor(metricsCalculatorModel.calculateBounceRateByPages()*10000)/10000;
     }
 
     public double getBounceRateByTime() {
