@@ -449,10 +449,20 @@ public class DashboardScene extends BaseScene{
 					new FileChooser.ExtensionFilter("CSV Files", "*.csv"),
 					new FileChooser.ExtensionFilter("All Files", "*.*")
 			);
-
 			File selectedFile = fileChooser.showOpenDialog(programWindow.getStage());
+			String path = selectedFile.getAbsolutePath();
 			if (selectedFile != null) {
 				logger.info("Imported file: " + selectedFile.getAbsolutePath());
+				String fileName = selectedFile.getName().toLowerCase();
+				if (fileName.equals("impression_log.csv")) {
+					dashboardController.parseImpression(path);
+				} else if (fileName.equals("click_log.csv")) {
+					dashboardController.parseClick(path);
+				} else if (fileName.equals("server_logs.csv")) {
+					dashboardController.parseServer(path);
+				} else {
+					logger.warn("Selected file does not match any expected log files.");
+				}
 			} else {
 				logger.warn("File selection cancelled.");
 			}
