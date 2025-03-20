@@ -55,9 +55,12 @@ public class DashboardScene extends BaseScene{
 
 	private boolean admin;
 
-	public DashboardScene(ProgramWindow pWindow, boolean admin) {
+	private String username;
+
+	public DashboardScene(ProgramWindow pWindow, boolean admin, String username) {
 		super(pWindow);
 		this.admin = admin;
+		this.username = username;
 		controller = new Controller();
 		dashboardController = new DashboardController();
 		logger.info("Setting up page");
@@ -391,8 +394,8 @@ public class DashboardScene extends BaseScene{
 		logger.info("Initialising " + this.getClass().getName());
 		updateMetrics();
 		returnButton.setOnAction(event -> programWindow.startScene(admin));
-		chartPageButton.setOnAction(event -> programWindow.chartScene(admin));
-		settingsButton.setOnAction(event -> programWindow.settingsScene(admin));
+		chartPageButton.setOnAction(event -> programWindow.chartScene(admin, username));
+		settingsButton.setOnAction(event -> programWindow.settingsScene(admin, username));
 		saveButton.setOnAction(event -> {
 			String selectedGender = gender.getValue();
 			String selectedAge = "";

@@ -28,7 +28,9 @@ public class SettingsScene extends BaseScene{
 
   private static final Logger logger = LogManager.getLogger(SettingsScene.class);
 
-  private Button returnButton;
+  private Button returnButton, updateUser;
+
+  private TextField userId;
 
   private ComboBox<String> timeGranularityBox, bounceRegisteringBox, fontSizeField;
 
@@ -36,9 +38,12 @@ public class SettingsScene extends BaseScene{
 
   private boolean admin;
 
-  public SettingsScene(ProgramWindow programWindow, boolean admin){
+  private String username;
+
+  public SettingsScene(ProgramWindow programWindow, boolean admin, String username){
     super(programWindow);
     this.admin = admin;
+    this.username = username;
     logger.info("Setting up scene");
   }
 
@@ -111,6 +116,33 @@ public class SettingsScene extends BaseScene{
     vBox.setMaxHeight(programWindow.getHeight()/1.1);
     vBox.getChildren().addAll(label1, timeGranularityBox, label2, bounceRegisteringBox, label3, fontSizeField, label4, hBox);
 
+    if (admin) {
+      userId = new TextField();
+      userId.setPromptText("Enter Username");
+      userId.setMaxWidth(programWindow.getWidth()/1.5);
+      userId.getStyleClass().add("text-field");
+
+      updateUser = new Button("Remove");
+      updateUser.setMinWidth(programWindow.getWidth()/3.0);
+      updateUser.setMinHeight(programWindow.getHeight()/12.0);
+      updateUser.getStyleClass().add("button");
+
+      vBox.getChildren().addAll(userId, updateUser);
+    }
+    else {
+      userId = new TextField();
+      userId.setPromptText("Enter Company Code");
+      userId.setMaxWidth(programWindow.getWidth()/1.5);
+      userId.getStyleClass().add("text-field");
+
+      updateUser = new Button("Verify");
+      updateUser.setMinWidth(programWindow.getWidth()/3.0);
+      updateUser.setMinHeight(programWindow.getHeight()/12.0);
+      updateUser.getStyleClass().add("button");
+
+      vBox.getChildren().addAll(userId, updateUser);
+    }
+
     var scrollPane = new ScrollPane();
     scrollPane.setContent(vBox);
 
@@ -128,6 +160,18 @@ public class SettingsScene extends BaseScene{
   //todo: make returnButton lead to the page previously on
 
   public void initialiseButtonListeners(){
-    returnButton.setOnAction(event -> programWindow.dashboardScene(admin));
+    returnButton.setOnAction(event -> programWindow.dashboardScene(admin, username));
+
+    updateUser.setOnAction(new EventHandler<ActionEvent>() {
+      @Override
+      public void handle(ActionEvent event) {
+        if (admin) {
+
+        }
+        else {
+
+        }
+      }
+    });
   }
 }
