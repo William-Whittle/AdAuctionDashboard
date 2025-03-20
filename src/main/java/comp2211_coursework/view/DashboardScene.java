@@ -2,6 +2,8 @@ package comp2211_coursework.view;
 
 
 import comp2211_coursework.Controller;
+
+import java.io.File;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +27,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -418,6 +421,37 @@ public class DashboardScene extends BaseScene{
 				logger.info("Filter configuration has been saved Successfully");
 			} else {
 				logger.warn("Failed to save filter configuration");
+			}
+		});
+
+		importButton.setOnAction(event -> {
+			FileChooser fileChooser = new FileChooser();
+			fileChooser.setTitle("Choose a file to import");
+
+			fileChooser.setInitialDirectory(new File(System.getProperty("user.home")));
+
+			String osName = System.getProperty("os.name").toLowerCase();
+			if (osName.contains("win")) {
+				//for windows
+				File[] roots = File.listRoots();
+				if (roots != null && roots.length > 0) {
+					fileChooser.setInitialDirectory(roots[0]);
+				}
+			} else {
+				// others use this
+				fileChooser.setInitialDirectory(new File("/"));
+			}
+
+			fileChooser.getExtensionFilters().addAll(
+					new FileChooser.ExtensionFilter("CSV Files", "*.csv"),
+					new FileChooser.ExtensionFilter("All Files", "*.*")
+			);
+
+			File selectedFile = fileChooser.showOpenDialog(programWindow.getStage());
+			if (selectedFile != null) {
+				logger.info("Imported file: " + selectedFile.getAbsolutePath());
+			} else {
+				logger.warn("File selection cancelled.");
 			}
 		});
 	}
