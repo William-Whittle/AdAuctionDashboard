@@ -10,7 +10,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-public class DashboardController {
+public class DashboardController extends Controller{
     private static final Logger logger = LogManager.getLogger(DashboardController.class);
     DatabaseModel databaseModel;
     Connection connection;
