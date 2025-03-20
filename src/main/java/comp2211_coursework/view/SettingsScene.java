@@ -34,8 +34,11 @@ public class SettingsScene extends BaseScene{
 
   private ColorPicker colorPicker1, colorPicker2, colorPicker3;
 
-  public SettingsScene(ProgramWindow programWindow){
+  private boolean admin;
+
+  public SettingsScene(ProgramWindow programWindow, boolean admin){
     super(programWindow);
+    this.admin = admin;
     logger.info("Setting up scene");
   }
 
@@ -125,6 +128,6 @@ public class SettingsScene extends BaseScene{
   //todo: make returnButton lead to the page previously on
 
   public void initialiseButtonListeners(){
-    returnButton.setOnAction(event -> programWindow.dashboardScene());
+    returnButton.setOnAction(event -> programWindow.dashboardScene(admin));
   }
 }

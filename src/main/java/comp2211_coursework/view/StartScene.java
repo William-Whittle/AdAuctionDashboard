@@ -16,8 +16,11 @@ public class StartScene extends BaseScene{
 
     private Button closeButton, signUpButton, logInButton;
 
-    public StartScene(ProgramWindow programWindow){
+    private boolean admin;
+
+    public StartScene(ProgramWindow programWindow, boolean admin){
         super(programWindow);
+        this.admin = admin;
         logger.info("Setting up scene");
     }
 
@@ -73,7 +76,7 @@ public class StartScene extends BaseScene{
 
     public void initialiseButtonListeners(){
         closeButton.setOnAction(event -> System.exit(0));
-        signUpButton.setOnAction(event -> programWindow.signUpScene());
-        logInButton.setOnAction(event -> programWindow.logInScene());
+        signUpButton.setOnAction(event -> programWindow.signUpScene(admin));
+        logInButton.setOnAction(event -> programWindow.logInScene(admin));
     }
 }

@@ -31,7 +31,7 @@ public class ProgramWindow {
         //Setup default scene
         setupDefaultScene();
 
-        startScene();
+        startScene(false);
     }
 
     public void setupStage() {
@@ -59,28 +59,28 @@ public class ProgramWindow {
         stage.setScene(this.scene);
     }
 
-    public void startScene() {
-        loadScene(new StartScene(this));
+    public void startScene(boolean admin) {
+        loadScene(new StartScene(this, admin));
     }
 
-    public void signUpScene() {
-        loadScene(new SignUpScene(this));
+    public void signUpScene(boolean admin) {
+        loadScene(new SignUpScene(this, admin));
     }
 
-    public void logInScene() {
-        loadScene(new LogInScene(this));
+    public void logInScene(boolean admin) {
+        loadScene(new LogInScene(this, admin));
     }
 
-    public void chartScene(){
-        loadScene(new ChartScene(this));
+    public void chartScene(boolean admin){
+        loadScene(new ChartScene(this, admin));
     }
 
-    public void settingsScene(){
-        loadScene(new SettingsScene(this));
+    public void settingsScene(boolean admin){
+        loadScene(new SettingsScene(this, admin));
     }
 
-    public void dashboardScene() {
-        loadScene(new DashboardScene(this));
+    public void dashboardScene(boolean admin) {
+        loadScene(new DashboardScene(this, admin));
     }
 
     public void setupTestScene() {

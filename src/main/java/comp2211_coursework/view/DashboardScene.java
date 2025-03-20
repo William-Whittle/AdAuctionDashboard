@@ -50,8 +50,11 @@ public class DashboardScene extends BaseScene{
 
 	private Controller controller;
 
-	public DashboardScene(ProgramWindow pWindow) {
+	private boolean admin;
+
+	public DashboardScene(ProgramWindow pWindow, boolean admin) {
 		super(pWindow);
+		this.admin = admin;
 		controller = new Controller();
 		logger.info("Setting up page");
 	}
@@ -373,8 +376,8 @@ public class DashboardScene extends BaseScene{
 	public void initialise() {
 		logger.info("Initialising " + this.getClass().getName());
 		updateMetrics();
-		returnButton.setOnAction(event -> programWindow.startScene());
-		chartPageButton.setOnAction(event -> programWindow.chartScene());
-		settingsButton.setOnAction(event -> programWindow.settingsScene());
+		returnButton.setOnAction(event -> programWindow.startScene(admin));
+		chartPageButton.setOnAction(event -> programWindow.chartScene(admin));
+		settingsButton.setOnAction(event -> programWindow.settingsScene(admin));
 	}
 }

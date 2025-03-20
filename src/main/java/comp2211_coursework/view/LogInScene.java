@@ -27,8 +27,11 @@ public class LogInScene extends BaseScene{
 
   private Popup logInPopup;
 
-  public LogInScene(ProgramWindow programWindow){
+  private boolean admin;
+
+  public LogInScene(ProgramWindow programWindow, boolean admin){
     super(programWindow);
+    this.admin = admin;
     logger.info("Setting up scene");
     this.loginController = new LoginController();
   }
@@ -101,10 +104,10 @@ public class LogInScene extends BaseScene{
 
   public void initialise() {
     logger.info("Initialising " + this.getClass().getName());
-    returnButton.setOnAction(event -> programWindow.startScene());
+    returnButton.setOnAction(event -> programWindow.startScene(false));
     checkCredentialsButton.setOnAction(event -> {
       if (this.loginController.validateUser(usernameField.getText(), passwordField.getText())) {
-        programWindow.dashboardScene();
+        programWindow.dashboardScene(admin);
       }
       else {
         logInPopup.show(programWindow.getStage());

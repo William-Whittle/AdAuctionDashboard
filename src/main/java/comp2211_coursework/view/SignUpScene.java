@@ -26,8 +26,11 @@ public class SignUpScene extends BaseScene{
 
   private Popup successPopup, failPopup;
 
-  public SignUpScene(ProgramWindow programWindow){
+  private boolean admin;
+
+  public SignUpScene(ProgramWindow programWindow, boolean admin){
     super(programWindow);
+    this.admin = admin;
     loginController = new LoginController();
     logger.info("Setting up scene");
   }
@@ -121,7 +124,7 @@ public class SignUpScene extends BaseScene{
   }
 
   public void initialiseButtonListeners(){
-    returnButton.setOnAction(event -> programWindow.startScene());
+    returnButton.setOnAction(event -> programWindow.startScene(false));
     createAccountButton.setOnAction(new EventHandler<ActionEvent>() {
       @Override
       public void handle(ActionEvent e) {
