@@ -193,17 +193,17 @@ public class MetricsCalculatorModel {
         for (Filter filter : filters) {
             switch (filter.getFilterType()) {
                 case "date_start":
-                    return sql.append("AND time_stamp >= ").append(filter.getFilterValue()).append(" ").toString();
+                    return sql.append("AND time_stamp >= '").append(filter.getFilterValue()).append("' ").toString();
                 case "date_end":
-                    return sql.append("AND time_stamp <= ").append(filter.getFilterValue()).append(" ").toString();
+                    return sql.append("AND time_stamp <= '").append(filter.getFilterValue()).append("' ").toString();
                 case "gender":
-                    return sql.append("AND i.gender = ").append(filter.getFilterValue()).append(" ").toString();
+                    return sql.append("AND i.gender = '").append(filter.getFilterValue()).append("' ").toString();
                 case "age":
-                    return sql.append("AND i.age_group = ").append(filter.getFilterValue()).append(" ").toString();
+                    return sql.append("AND i.age_group = '").append(filter.getFilterValue()).append("' ").toString();
                 case "income":
-                    return sql.append("AND i.income = ").append(filter.getFilterValue()).append(" ").toString();
+                    return sql.append("AND i.income = '").append(filter.getFilterValue()).append("' ").toString();
                 case "context":
-                    return sql.append("AND i.context = ").append(filter.getFilterValue()).append(" ").toString();
+                    return sql.append("AND i.context = '").append(filter.getFilterValue()).append(" ").toString();
             }
         }
         return "";
@@ -235,17 +235,5 @@ public class MetricsCalculatorModel {
             logger.error("SQL Exception");
         }
         return results;
-    }
-
-    public static void main(String[] args) {
-        DatabaseModel dm = new DatabaseModel();
-        MetricsCalculatorModel mc = new MetricsCalculatorModel(dm.getConnection());
-        ArrayList<Filter> filters = new ArrayList<>();
-        filters.add(new Filter("age", "'25-34'"));
-        ArrayList<Pair<String, Double>> results = mc.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "ctr", filters);
-        for (Pair<String, Double> pair : results) {
-            System.out.println(pair.toString());
-        }
-
     }
 }

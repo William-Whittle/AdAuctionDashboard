@@ -2,6 +2,8 @@ package comp2211_coursework.view;
 
 
 import comp2211_coursework.Controller;
+
+import java.io.File;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +27,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -55,9 +58,12 @@ public class DashboardScene extends BaseScene{
 
 	private boolean admin;
 
-	public DashboardScene(ProgramWindow pWindow, boolean admin) {
+	private String username;
+
+	public DashboardScene(ProgramWindow pWindow, boolean admin, String username) {
 		super(pWindow);
 		this.admin = admin;
+		this.username = username;
 		controller = new Controller();
 		dashboardController = new DashboardController();
 		logger.info("Setting up page");
@@ -391,8 +397,8 @@ public class DashboardScene extends BaseScene{
 		logger.info("Initialising " + this.getClass().getName());
 		updateMetrics();
 		returnButton.setOnAction(event -> programWindow.startScene(admin));
-		chartPageButton.setOnAction(event -> programWindow.chartScene(admin));
-		settingsButton.setOnAction(event -> programWindow.settingsScene(admin));
+		chartPageButton.setOnAction(event -> programWindow.chartScene(admin, username));
+		settingsButton.setOnAction(event -> programWindow.settingsScene(admin, username));
 		saveButton.setOnAction(event -> {
 			String selectedGender = gender.getValue();
 			String selectedAge = "";
@@ -418,6 +424,47 @@ public class DashboardScene extends BaseScene{
 				logger.info("Filter configuration has been saved Successfully");
 			} else {
 				logger.warn("Failed to save filter configuration");
+			}
+		});
+
+		importButton.setOnAction(event -> {
+			FileChooser fileChooser = new FileChooser();
+			fileChooser.setTitle("Choose a file to import");
+
+			fileChooser.setInitialDirectory(new File(System.getProperty("user.home")));
+
+			String osName = System.getProperty("os.name").toLowerCase();
+			if (osName.contains("win")) {
+				//for windows
+				File[] roots = File.listRoots();
+				if (roots != null && roots.length > 0) {
+					fileChooser.setInitialDirectory(roots[0]);
+				}
+			} else {
+				// others use this
+				fileChooser.setInitialDirectory(new File("/"));
+			}
+
+			fileChooser.getExtensionFilters().addAll(
+					new FileChooser.ExtensionFilter("CSV Files", "*.csv"),
+					new FileChooser.ExtensionFilter("All Files", "*.*")
+			);
+			File selectedFile = fileChooser.showOpenDialog(programWindow.getStage());
+			String path = selectedFile.getAbsolutePath();
+			if (selectedFile != null) {
+				logger.info("Imported file: " + selectedFile.getAbsolutePath());
+				String fileName = selectedFile.getName().toLowerCase();
+				if (fileName.equals("impression_log.csv")) {
+					dashboardController.parseImpression(path);
+				} else if (fileName.equals("click_log.csv")) {
+					dashboardController.parseClick(path);
+				} else if (fileName.equals("server_logs.csv")) {
+					dashboardController.parseServer(path);
+				} else {
+					logger.warn("Selected file does not match any expected log files.");
+				}
+			} else {
+				logger.warn("File selection cancelled.");
 			}
 		});
 	}
