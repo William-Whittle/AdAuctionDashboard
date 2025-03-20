@@ -8,6 +8,7 @@ import org.apache.logging.log4j.Logger;
 public class DatabaseModel {
     private static final Logger logger = LogManager.getLogger(DatabaseModel.class);
     private Connection connection;
+    public User currentUser;
     public DatabaseModel(){
         try {
             String url = "jdbc:sqlite:identifier.sqlite";     // this should be the path to the database
@@ -121,6 +122,12 @@ public class DatabaseModel {
         String sqlStatement = "SELECT id FROM users WHERE username='"+username+"' AND password='"+password+"'";
         try {
             ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
+            if(rs.next()) {
+                currentUser = new User(rs.getInt("id"), username, rs.getString("permission_level"));
+                logger.info("User Validated and currentUser set: " + username);
+            } else {
+                logger.warn("User validation failed for: " + username);
+            }
             return rs.next();
         } catch (SQLException e) {
             logger.error("SQL exception");
