@@ -8,6 +8,7 @@ import org.apache.logging.log4j.Logger;
 public class DatabaseModel {
     private static final Logger logger = LogManager.getLogger(DatabaseModel.class);
     private Connection connection;
+    public User currentUser;
     public DatabaseModel(){
         try {
             String url = "jdbc:sqlite:identifier.sqlite";     // this should be the path to the database
@@ -103,29 +104,43 @@ public class DatabaseModel {
         }
     }*/
 
-    public boolean addUser(String username, String password) {
-        String sql = "INSERT INTO users (username, password) SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM users WHERE username = ?)";
-
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-
+    public Boolean addUser(String username, String password) {
+        String sql = "INSERT INTO users (username, password) VALUES (?, ?)";
+        try {
+            PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, username);
             statement.setString(2, password);
-            statement.setString(3, username);
-            if (0 != statement.executeUpdate()) {
+            statement.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            logger.error("Failed to insert new user");
+            return false;
+        }
+    }
+
+    public boolean validateUser(String username, String password) {
+        String sqlStatement = "SELECT id, permission_level FROM users WHERE username='"+username+"' AND password='"+password+"'";
+        try {
+            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
+            if(rs.next()) {
+                currentUser = new User(rs.getInt("id"), username, rs.getString("permission_level"));
+                logger.info("User Validated and currentUser set: " + username);
                 return true;
+            } else {
+                logger.warn("User validation failed for: " + username);
+                return false;
             }
         } catch (SQLException e) {
-            logger.error("Failed to insert new user: " + e.getMessage(), e);
+            logger.error("SQL exception");
         }
         return false;
     }
 
-
-    public boolean validateUser(String username, String password) {
-        String sqlStatement = "SELECT id FROM users WHERE username='"+username+"' AND password='"+password+"'";
+    public boolean removeUser(String username) {
+        String sqlStatement = "DELETE * FROM users WHERE username='"+username+"'";
         try {
             ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
-            return rs.next();
+            return  rs.next();
         } catch (SQLException e) {
             logger.error("SQL exception");
         }

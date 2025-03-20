@@ -10,6 +10,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Popup;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -23,8 +24,13 @@ public class SignUpScene extends BaseScene{
 
   private Button createAccountButton, returnButton;
 
-  public SignUpScene(ProgramWindow programWindow){
+  private Popup successPopup, failPopup;
+
+  private boolean admin;
+
+  public SignUpScene(ProgramWindow programWindow, boolean admin){
     super(programWindow);
+    this.admin = admin;
     loginController = new LoginController();
     logger.info("Setting up scene");
   }
@@ -32,20 +38,26 @@ public class SignUpScene extends BaseScene{
   public void build() {
     logger.info("Building " + this.getClass().getName());
 
-    root = new StackPane();
+    root = new ScalarPane(programWindow.getWidth(), programWindow.getHeight());
 
     var screen = new BorderPane();
+    screen.setMaxWidth(programWindow.getWidth());
+    screen.setMaxHeight(programWindow.getHeight());
     screen.getStyleClass().add("screen");
     root.getChildren().add(screen);
 
     var title = new Label("Sign Up");
-    title.getStyleClass().add("label");
+    title.getStyleClass().add("title");
+
+    var titleBox = new VBox(10);
+    titleBox.setAlignment(Pos.CENTER);
+    titleBox.getChildren().add(title);
 
     returnButton = new Button("X");
     returnButton.getStyleClass().add("button");
 
     var screenTop = new BorderPane();
-    screenTop.setCenter(title);
+    screenTop.setCenter(titleBox);
     screenTop.setRight(returnButton);
 
     var label1 = new Label("Username: ");
@@ -56,10 +68,12 @@ public class SignUpScene extends BaseScene{
 
     usernameField = new TextField();
     usernameField.setPromptText("Enter Username");
+    usernameField.setMaxWidth(programWindow.getWidth()/1.5);
     usernameField.getStyleClass().add("text-field");
 
     passwordField = new TextField();
     passwordField.setPromptText("Enter Password");
+    passwordField.setMaxWidth(programWindow.getWidth()/1.5);
     passwordField.getStyleClass().add("text-field");
 
     var vBox = new VBox(40);
@@ -67,6 +81,8 @@ public class SignUpScene extends BaseScene{
     vBox.getChildren().addAll(label1, usernameField, label2, passwordField);
 
     createAccountButton = new Button("Create Account");
+    createAccountButton.setMinWidth(programWindow.getWidth()/3.0);
+    createAccountButton.setMinHeight(programWindow.getHeight()/12.0);
     createAccountButton.getStyleClass().add("button");
 
     var screenBottom = new BorderPane();
@@ -75,6 +91,18 @@ public class SignUpScene extends BaseScene{
     screen.setTop(screenTop);
     screen.setCenter(vBox);
     screen.setBottom(screenBottom);
+
+    successPopup = new Popup();
+    successPopup.setAutoHide(true);
+    successPopup.setX(programWindow.getWidth()/2.0);
+    successPopup.setY(programWindow.getHeight()/2.0);
+    successPopup.getContent().add(new Label("Account Creation Successful"));
+
+    failPopup = new Popup();
+    failPopup.setAutoHide(true);
+    failPopup.setX(programWindow.getWidth()/2.0);
+    failPopup.setY(programWindow.getHeight()/2.0);
+    failPopup.getContent().add(new Label("Something Went Wrong"));
 
     initialiseButtonListeners();
   }
@@ -86,17 +114,17 @@ public class SignUpScene extends BaseScene{
       if (this.loginController.addNewUser(usernameField.getText(),passwordField.getText())) {
         usernameField.clear();
         passwordField.clear();
-        // Show account creation successful message
+        successPopup.show(programWindow.getStage());
       } else {
         usernameField.clear();
         passwordField.clear();
-        // Show user already exists or something went wrong message
+        failPopup.show(programWindow.getStage());
       }
     });
   }
 
   public void initialiseButtonListeners(){
-    returnButton.setOnAction(event -> programWindow.startScene());
+    returnButton.setOnAction(event -> programWindow.startScene(false));
     createAccountButton.setOnAction(new EventHandler<ActionEvent>() {
       @Override
       public void handle(ActionEvent e) {

@@ -5,6 +5,8 @@ import comp2211_coursework.Controller;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import comp2211_coursework.DashboardController;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
@@ -29,6 +31,7 @@ import org.apache.logging.log4j.Logger;
 public class DashboardScene extends BaseScene{
 
 	private static final Logger logger = LogManager.getLogger(DashboardScene.class);
+	private final DashboardController dashboardController;
 
 	private Button returnButton, chartPageButton, settingsButton, saveButton;
 
@@ -50,9 +53,13 @@ public class DashboardScene extends BaseScene{
 
 	private Controller controller;
 
-	public DashboardScene(ProgramWindow pWindow) {
+	private boolean admin;
+
+	public DashboardScene(ProgramWindow pWindow, boolean admin) {
 		super(pWindow);
+		this.admin = admin;
 		controller = new Controller();
+		dashboardController = new DashboardController();
 		logger.info("Setting up page");
 	}
 
@@ -149,9 +156,13 @@ public class DashboardScene extends BaseScene{
 	public void build() {
 		logger.info("Building " + this.getClass().getName());
 
-		root = new StackPane();
+		root = new ScalarPane(programWindow.getWidth(), programWindow.getHeight());
+
+		//Can fix resizing issue by setting max width and height of components relative to screen size
 
 		var screen = new BorderPane();
+		screen.setMaxWidth(programWindow.getWidth());
+		screen.setMaxHeight(programWindow.getHeight());
 		screen.getStyleClass().add("Dashboard");
 		root.getChildren().add(screen);
 
@@ -163,8 +174,8 @@ public class DashboardScene extends BaseScene{
 
 		Image image = new Image("/Images/Cog.jpg");
 		ImageView imageView = new ImageView(image);
-		imageView.setFitWidth(20);
-		imageView.setFitHeight(20);
+		imageView.setFitWidth(programWindow.getWidth()/17.0);
+		imageView.setFitHeight(programWindow.getHeight()/17.0);
 		imageView.setPreserveRatio(true);
 
 		settingsButton = new Button();
@@ -172,7 +183,12 @@ public class DashboardScene extends BaseScene{
 		settingsButton.getStyleClass().add("button");
 
 		var hBox = new HBox(10);
+		hBox.setAlignment(Pos.TOP_RIGHT);
 		hBox.getChildren().addAll(settingsButton, returnButton);
+
+		//var hBoxTitle = new HBox(70);
+		//hBoxTitle.setAlignment(Pos.CENTER);
+		//hBoxTitle.getChildren().addAll(title, hBox);
 
 		var screenTop = new BorderPane();
 		screenTop.setCenter(title);
@@ -180,7 +196,7 @@ public class DashboardScene extends BaseScene{
 
 		ScrollPane scrollPane = createScrollableGrid();
 
-		screen.setTop(screenTop);
+		//screen.setTop(screenTop);
 
 		var toolBar = new HBox();
 
@@ -202,20 +218,21 @@ public class DashboardScene extends BaseScene{
 		toolBar.setAlignment(Pos.CENTER);
 
 		var mainVBox = new VBox();
-		mainVBox.getChildren().addAll(toolBar, scrollPane);
+		mainVBox.getChildren().addAll(screenTop, toolBar, scrollPane);
 
 		screen.setCenter(mainVBox);
 
 		//----- SideBar ------------------
 
 		var filters = new Label("Filters:");
-		filters.getStyleClass().add("label");
+		filters.getStyleClass().add("title");
 
 		var sDate = new Label("Start Date:");
 		sDate.getStyleClass().add("label");
 
 		startDate = new TextField();
 		startDate.setPromptText("");
+		startDate.setMaxWidth(programWindow.getWidth()/5.0);
 		startDate.getStyleClass().add("text-field");
 
 		var eDate = new Label("End Date");
@@ -223,6 +240,7 @@ public class DashboardScene extends BaseScene{
 
 		endDate = new TextField();
 		endDate.setPromptText("");
+		endDate.setMaxWidth(programWindow.getWidth()/5.0);
 		endDate.getStyleClass().add("text-field");
 
 		var gen = new Label("Gender");
@@ -327,6 +345,7 @@ public class DashboardScene extends BaseScene{
 
 		var vBox3 = new VBox(5);
 		vBox3.setAlignment(Pos.CENTER);
+		vBox3.setMaxHeight(programWindow.getHeight()/10.0);
 		vBox3.getChildren().addAll(sDate, startDate, eDate, endDate);
 
 		var vBox4 = new VBox(5);
@@ -343,9 +362,14 @@ public class DashboardScene extends BaseScene{
 
 		var vBox7 = new VBox(15);
 		vBox7.setAlignment(Pos.CENTER);
+		vBox7.setMaxHeight(programWindow.getHeight()/1.1);
 		vBox7.getChildren().addAll(filters, vBox3, vBox4, vBox5, vBox6, saveButton);
 
-		screen.setLeft(vBox7);
+		var filterScroll = new ScrollPane();
+		filterScroll.setMinWidth(programWindow.getWidth()/3.2);
+		filterScroll.setContent(vBox7);
+
+		screen.setLeft(filterScroll);
 
 		//--------------------------------
 
@@ -356,8 +380,35 @@ public class DashboardScene extends BaseScene{
 	public void initialise() {
 		logger.info("Initialising " + this.getClass().getName());
 		updateMetrics();
-		returnButton.setOnAction(event -> programWindow.startScene());
-		chartPageButton.setOnAction(event -> programWindow.chartScene());
-		settingsButton.setOnAction(event -> programWindow.settingsScene());
+		returnButton.setOnAction(event -> programWindow.startScene(admin));
+		chartPageButton.setOnAction(event -> programWindow.chartScene(admin));
+		settingsButton.setOnAction(event -> programWindow.settingsScene(admin));
+		saveButton.setOnAction(event -> {
+			String selectedGender = gender.getValue();
+			String selectedAge = "";
+			if(ageGroup.getSelectedToggle() != null) {
+				selectedAge = ((ToggleButton) ageGroup.getSelectedToggle()).getText();
+			}
+			String selectedContext = "";
+			if(contextGroup.getSelectedToggle() != null) {
+				selectedContext = ((ToggleButton) contextGroup.getSelectedToggle()).getText();
+			}
+
+			String startDateText = startDate.getText();
+			String endDateText = endDate.getText();
+
+			String config = "Gender: " + selectedGender +
+							", Age: " + selectedAge +
+							", Context: " + selectedContext +
+							", Start Date: " + startDateText +
+							", End Date: " + endDateText;
+
+			boolean saved = dashboardController.saveFilterConfiguration(config);
+			if (saved) {
+				logger.info("Filter configuration has been saved Successfully");
+			} else {
+				logger.warn("Failed to save filter configuration");
+			}
+		});
 	}
 }

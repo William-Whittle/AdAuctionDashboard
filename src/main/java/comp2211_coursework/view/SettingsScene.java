@@ -9,10 +9,12 @@ Image used as the Icon for this scene is from: https://www.iconduck.com/icons/29
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ColorPicker;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -28,28 +30,31 @@ public class SettingsScene extends BaseScene{
 
   private Button returnButton;
 
-  private ComboBox<String> timeGranularityBox, bounceRegisteringBox;
-
-  private TextField fontSizeField;
+  private ComboBox<String> timeGranularityBox, bounceRegisteringBox, fontSizeField;
 
   private ColorPicker colorPicker1, colorPicker2, colorPicker3;
 
-  public SettingsScene(ProgramWindow programWindow){
+  private boolean admin;
+
+  public SettingsScene(ProgramWindow programWindow, boolean admin){
     super(programWindow);
+    this.admin = admin;
     logger.info("Setting up scene");
   }
 
   public void build() {
     logger.info("Building " + this.getClass().getName());
 
-    root = new StackPane();
+    root = new ScalarPane(programWindow.getWidth(), programWindow.getHeight());
 
     var screen = new BorderPane();
+    screen.setMaxWidth(programWindow.getWidth());
+    screen.setMaxHeight(programWindow.getHeight());
     screen.getStyleClass().add("screen");
     root.getChildren().add(screen);
 
     var title = new Label("Settings");
-    title.getStyleClass().add("label");
+    title.getStyleClass().add("title");
 
     returnButton = new Button("X");
     returnButton.getStyleClass().add("button");
@@ -73,22 +78,28 @@ public class SettingsScene extends BaseScene{
     timeGranularityBox = new ComboBox<>();
     timeGranularityBox.getItems().addAll("Years", "Months", "Weeks", "Days", "Hours", "Minutes", "Seconds");
     timeGranularityBox.setValue("Years");
+    timeGranularityBox.getStyleClass().add("combo-box");
 
     bounceRegisteringBox = new ComboBox<>();
     bounceRegisteringBox.getItems().addAll("Time", "Page", "Both");
     bounceRegisteringBox.setValue("Time");
+    bounceRegisteringBox.getStyleClass().add("combo-box");
 
-    fontSizeField = new TextField();
-    fontSizeField.setPromptText("Enter Font Size");
-    fontSizeField.getStyleClass().add("text-field");
+    fontSizeField = new ComboBox<>();
+    fontSizeField.getItems().addAll("11", "12", "14", "16", "18", "20", "24");
+    fontSizeField.setValue("24");
+    fontSizeField.getStyleClass().add("combo-box");
 
     colorPicker1 = new ColorPicker();
+    colorPicker1.setMinHeight(programWindow.getHeight()/8.0);
     colorPicker1.setValue(Color.GREEN);
 
     colorPicker2 = new ColorPicker();
+    colorPicker2.setMinHeight(programWindow.getHeight()/8.0);
     colorPicker2.setValue(Color.BLUE);
 
     colorPicker3 = new ColorPicker();
+    colorPicker3.setMinHeight(programWindow.getHeight()/8.0);
     colorPicker3.setValue(Color.RED);
 
     var hBox = new HBox(20);
@@ -97,10 +108,14 @@ public class SettingsScene extends BaseScene{
 
     var vBox = new VBox(20);
     vBox.setAlignment(Pos.CENTER);
+    vBox.setMaxHeight(programWindow.getHeight()/1.1);
     vBox.getChildren().addAll(label1, timeGranularityBox, label2, bounceRegisteringBox, label3, fontSizeField, label4, hBox);
 
+    var scrollPane = new ScrollPane();
+    scrollPane.setContent(vBox);
+
     screen.setTop(screenTop);
-    screen.setCenter(vBox);
+    screen.setCenter(scrollPane);
 
     initialiseButtonListeners();
   }
@@ -113,6 +128,6 @@ public class SettingsScene extends BaseScene{
   //todo: make returnButton lead to the page previously on
 
   public void initialiseButtonListeners(){
-    returnButton.setOnAction(event -> programWindow.dashboardScene());
+    returnButton.setOnAction(event -> programWindow.dashboardScene(admin));
   }
 }

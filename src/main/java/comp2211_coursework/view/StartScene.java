@@ -16,37 +16,50 @@ public class StartScene extends BaseScene{
 
     private Button closeButton, signUpButton, logInButton;
 
-    public StartScene(ProgramWindow programWindow){
+    private boolean admin;
+
+    public StartScene(ProgramWindow programWindow, boolean admin){
         super(programWindow);
+        this.admin = admin;
         logger.info("Setting up scene");
     }
 
     public void build(){
         logger.info("Building " + this.getClass().getName());
 
-        root = new StackPane();
+        root = new ScalarPane(programWindow.getWidth(), programWindow.getHeight());
 
         var screen = new BorderPane();
+        screen.setMaxWidth(programWindow.getWidth());
+        screen.setMaxHeight(programWindow.getHeight());
         screen.getStyleClass().add("screen");
         root.getChildren().add(screen);
 
         var title = new Label("Start Screen");
-        title.getStyleClass().add("label");
+        title.getStyleClass().add("title");
+
+        var vBox = new VBox(10);
+        vBox.setAlignment(Pos.CENTER);
+        vBox.getChildren().add(title);
 
         closeButton = new Button("X");
         closeButton.getStyleClass().add("button");
 
         var screenTop = new BorderPane();
-        screenTop.setCenter(title);
+        screenTop.setCenter(vBox);
         screenTop.setRight(closeButton);
 
         signUpButton = new Button("Sign Up");
+        signUpButton.setMinWidth(programWindow.getWidth()/3.0);
+        signUpButton.setMinHeight(programWindow.getHeight()/12.0);
         signUpButton.getStyleClass().add("button");
 
         logInButton = new Button("Log In");
+        logInButton.setMinWidth(programWindow.getWidth()/3.0);
+        logInButton.setMinHeight(programWindow.getHeight()/12.0);
         logInButton.getStyleClass().add("button");
 
-        var screenCenter = new VBox(20);
+        var screenCenter = new VBox(30);
         screenCenter.setAlignment(Pos.CENTER);
         screenCenter.getChildren().addAll(signUpButton, logInButton);
 
@@ -63,7 +76,7 @@ public class StartScene extends BaseScene{
 
     public void initialiseButtonListeners(){
         closeButton.setOnAction(event -> System.exit(0));
-        signUpButton.setOnAction(event -> programWindow.signUpScene());
-        logInButton.setOnAction(event -> programWindow.logInScene());
+        signUpButton.setOnAction(event -> programWindow.signUpScene(admin));
+        logInButton.setOnAction(event -> programWindow.logInScene(admin));
     }
 }

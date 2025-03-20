@@ -10,11 +10,13 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -28,27 +30,36 @@ public class ChartScene extends BaseScene{
   private CSVExporter csvExporter;
   private PDFExporter pdfExporter;
 
-  public ChartScene(ProgramWindow programWindow){
+  private boolean admin;
+
+  public ChartScene(ProgramWindow programWindow, boolean admin){
     super(programWindow);
+    this.admin = admin;
     logger.info("Setting up scene");
   }
 
   public void build() {
     logger.info("Building " + this.getClass().getName());
 
-    root = new StackPane();
+    root = new ScalarPane(programWindow.getWidth(), programWindow.getHeight());
 
     var screen = new BorderPane();
+    screen.setMaxWidth(programWindow.getWidth());
+    screen.setMaxHeight(programWindow.getHeight());
     screen.getStyleClass().add("screen");
     root.getChildren().add(screen);
 
     var title = new Label("Charts");
-    title.getStyleClass().add("label");
+    title.getStyleClass().add("title");
+
+    var vBoxTitle = new VBox(10);
+    vBoxTitle.setAlignment(Pos.CENTER);
+    vBoxTitle.getChildren().add(title);
 
     Image image = new Image("/Images/Cog.jpg");
     ImageView imageView = new ImageView(image);
-    imageView.setFitWidth(20);
-    imageView.setFitHeight(20);
+    imageView.setFitWidth(programWindow.getWidth()/17.0);
+    imageView.setFitHeight(programWindow.getHeight()/17.0);
     imageView.setPreserveRatio(true);
 
     settingsButton = new Button();
@@ -62,12 +73,13 @@ public class ChartScene extends BaseScene{
     hBox.getChildren().addAll(settingsButton, returnButton);
 
     var screenTop = new BorderPane();
-    screenTop.setCenter(title);
+    screenTop.setCenter(vBoxTitle);
     screenTop.setRight(hBox);
 
     timeBox = new ComboBox<>();
     timeBox.getItems().addAll("Year", "Month", "Week", "Day", "Hour", "Minute", "Second");
     timeBox.setValue("Year");
+    timeBox.getStyleClass().add("combo-box");
 
     var timeInterval = new Label("Time Interval:");
     timeInterval.getStyleClass().add("label");
@@ -88,11 +100,10 @@ public class ChartScene extends BaseScene{
     imageView2.setFitWidth(500);
     imageView2.setPreserveRatio(true);
 
-    //--------------------------------------------------------
+    var scrollPane = new ScrollPane();
+    scrollPane.setContent(imageView2);
 
-    var pane = new BorderPane();
-    pane.setCenter(imageView2);
-    pane.setTop(hBox1);
+    //--------------------------------------------------------
 
     exportChartsButton = new Button("Export Charts");
     exportChartsButton.getStyleClass().add("button");
@@ -104,39 +115,44 @@ public class ChartScene extends BaseScene{
     hBox2.setAlignment(Pos.CENTER);
     hBox2.getChildren().addAll(exportChartsButton, exportDataButton);
 
+    var pane = new VBox(10);
+    pane.getChildren().addAll(hBox1, scrollPane, hBox2);
+
     screen.setTop(screenTop);
     screen.setCenter(pane);
-    screen.setBottom(hBox2);
 
     initialiseButtonListeners();
   }
 
   public void initialise() {
     logger.info("Initialising " + this.getClass().getName());
-    // Initialise all listeners here
-
-    ArrayList<ArrayList<Integer>> data = new ArrayList<>();
-    ArrayList<Integer> data1;
-    Random random = new Random();
-
-    for (int i = 0; i < 7; i++){
-      data1 = new ArrayList<>();
-      for (int j = 0; j < 100; j++){
-        data1.add(random.nextInt(100, 1000000));
-      }
-      data.add(data1);
-    }
-
-    csvExporter = new CSVExporter("default.txt", data);
-
     ArrayList<String> path = new ArrayList<>();
     path.add("/Images/Metric_Visualisation.png");
   }
 
   public void initialiseButtonListeners(){
-    returnButton.setOnAction(event -> programWindow.dashboardScene());
-    settingsButton.setOnAction(event -> programWindow.settingsScene());
+    returnButton.setOnAction(event -> programWindow.dashboardScene(admin));
+    settingsButton.setOnAction(event -> programWindow.settingsScene(admin));
     exportChartsButton.setOnAction(event -> PDFExporter.exportFile(programWindow.getStage(), root));
-    exportDataButton.setOnAction(event -> csvExporter.exportFile());
+    exportDataButton.setOnAction(event -> {
+      String uniqueFileName = timeBox.getValue() + "_" + "Column2" + ".csv";
+      ArrayList<String> headers = new ArrayList<>();
+      headers.add(timeBox.getValue());               //this should get the updated timeBox value
+      headers.add("Column2");                        //this should be applied with whatever the filter is set too
+      //this is for sample data just for testing
+      ArrayList<ArrayList<Integer>> data = new ArrayList<>();
+      ArrayList<Integer> data1;
+      Random random = new Random();
+
+      for (int i = 0; i < 2; i++) {
+        data1 = new ArrayList<>();
+        for (int j = 0; j < 100; j++) {
+          data1.add(random.nextInt(100, 1000000));
+        }
+        data.add(data1);
+      }
+      csvExporter = new CSVExporter(uniqueFileName, data, headers);
+      csvExporter.exportFile();
+    });
   }
 }
