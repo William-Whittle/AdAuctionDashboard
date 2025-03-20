@@ -3,7 +3,9 @@ package comp2211_coursework.view;
 
 import comp2211_coursework.Controller;
 
+import comp2211_coursework.model.Filter;
 import java.io.File;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,15 +38,11 @@ public class DashboardScene extends BaseScene{
 	private static final Logger logger = LogManager.getLogger(DashboardScene.class);
 	private final DashboardController dashboardController;
 
-	private Button returnButton, chartPageButton, settingsButton, saveButton, importButton;
+	private Button returnButton, chartPageButton, settingsButton, saveButton, importButton, applyFiltersButton;;
 
 	private TextField startDate, endDate;
 
-	private ComboBox<String> gender;
-
-	private ToggleButton age1, age2, age3, age4, age5, age6, context1, context2, context3, context4, context5, context6;
-
-	private ToggleGroup ageGroup, contextGroup;
+	private ComboBox<String> periodDropdown, genderDropdown, ageDropdown, incomeDropdown, contextDropdown;
 
 	private final List<String> metricNames = List.of(
 		"Impressions", "Clicks", "Uniques",
@@ -58,14 +56,19 @@ public class DashboardScene extends BaseScene{
 
 	private boolean admin;
 
-	private String username;
+	private String username, bounce;
 
-	public DashboardScene(ProgramWindow pWindow, boolean admin, String username) {
+	public DashboardScene(ProgramWindow pWindow, boolean admin, String username, String bounce) {
 		super(pWindow);
 		this.admin = admin;
 		this.username = username;
+		this.bounce = bounce;
 		controller = new Controller();
 		dashboardController = new DashboardController();
+
+		periodDropdown = new ComboBox<>();
+		periodDropdown.setValue("Days");
+
 		logger.info("Setting up page");
 	}
 
@@ -145,17 +148,44 @@ public class DashboardScene extends BaseScene{
 	}
 
 	public void updateMetrics() {
-		updateMetricVal("Impressions", String.valueOf(controller.getImpressions()));
-		updateMetricVal("Clicks", String.valueOf(controller.getClicks()));
-		updateMetricVal("Uniques", String.valueOf(controller.getClicks()));
-		updateMetricVal("Bounces", String.valueOf(controller.getBouncesByPage()));
-		updateMetricVal("Conversions", String.valueOf(controller.getConversions()));
-		updateMetricVal("Total Cost", String.valueOf(controller.getCost()));
-		updateMetricVal("CTR", String.valueOf(controller.getCTR()));
-		updateMetricVal("CPA", String.valueOf(controller.getCPA()));
-		updateMetricVal("CPC", String.valueOf(controller.getCPC()));
-		updateMetricVal("CPM", String.valueOf(controller.getCPM()));
-		updateMetricVal("Bounce Rate", String.valueOf(controller.getBounceRateByPage()));
+		ArrayList<Filter> filters = new ArrayList<>();
+		if (!startDate.getText().isEmpty()) {
+			filters.add(new Filter("date_start", startDate.getText()));
+		}
+		if (!endDate.getText().isEmpty()) {
+			filters.add(new Filter("date_end", endDate.getText()));
+		}
+		if (!genderDropdown.getValue().equals("None")) {
+			filters.add(new Filter("gender", genderDropdown.getValue()));
+		}
+		if (!ageDropdown.getValue().equals("None")) {
+			filters.add(new Filter("age", ageDropdown.getValue()));
+		}
+		if (!incomeDropdown.getValue().equals("None")) {
+			filters.add(new Filter("income", incomeDropdown.getValue()));
+		}
+		if (!contextDropdown.getValue().equals("None")) {
+			filters.add(new Filter("context", contextDropdown.getValue()));
+		}
+
+		String timeGranularity = periodDropdown.getValue();
+
+		updateMetricVal("Impressions", String.valueOf(controller.getImpressions(timeGranularity, filters)));
+		updateMetricVal("Clicks", String.valueOf(controller.getClicks(timeGranularity, filters)));
+		updateMetricVal("Uniques", String.valueOf(controller.getClicks(timeGranularity, filters)));
+		updateMetricVal("Bounces", String.valueOf(controller.getBouncesByPage(timeGranularity, filters)));
+		updateMetricVal("Conversions", String.valueOf(controller.getConversions(timeGranularity, filters)));
+		updateMetricVal("Total Cost", String.valueOf(controller.getCost(timeGranularity, filters)));
+		updateMetricVal("CTR", String.valueOf(controller.getCTR(timeGranularity, filters)));
+		updateMetricVal("CPA", String.valueOf(controller.getCPA(timeGranularity, filters)));
+		updateMetricVal("CPC", String.valueOf(controller.getCPC(timeGranularity, filters)));
+		updateMetricVal("CPM", String.valueOf(controller.getCPM(timeGranularity, filters)));
+		if (bounce.equals("page")) {
+			updateMetricVal("Bounce Rate", String.valueOf(controller.getBounceRateByPage(timeGranularity, filters)));
+		}
+		else {
+			updateMetricVal("Bounce Rate", String.valueOf(controller.getBounceRateByTime(timeGranularity, filters)));
+		}
 	}
 
 	@Override
@@ -209,8 +239,8 @@ public class DashboardScene extends BaseScene{
 		//Dropdown menu for period
 		Label periodLabel = new Label("Period:");
 		var periodDropdown = new ComboBox<>();
-		periodDropdown.getItems().addAll("Years", "Months", "Weeks", "Days", "Hours", "Minutes", "Seconds");
 		periodDropdown.setValue("Days"); // Default selection
+		periodDropdown.getItems().addAll("Years", "Months", "Weeks", "Days", "Hours", "Minutes", "Seconds");
 
 		HBox dropdownContainer = new HBox(10, periodLabel, periodDropdown); // Spacing of 10px
 		dropdownContainer.setPadding(new Insets(10));
@@ -252,99 +282,15 @@ public class DashboardScene extends BaseScene{
 		var gen = new Label("Gender");
 		gen.getStyleClass().add("label");
 
-		gender = new ComboBox<>();
-		gender.getItems().addAll("Male", "Female");
-		gender.setValue("Male");
+		genderDropdown = new ComboBox<>();
+		genderDropdown.getItems().addAll("Male", "Female");
+		genderDropdown.setValue("Male");
 
 		var age = new Label("label");
 		age.getStyleClass().add("label");
 
-		ageGroup = new ToggleGroup();
-
-		age1 = new ToggleButton("<25");
-		age1.setToggleGroup(ageGroup);
-		age1.getStyleClass().add("button");
-
-		age2 = new ToggleButton("25-34");
-		age2.setToggleGroup(ageGroup);
-		age2.getStyleClass().add("button");
-
-		age3 = new ToggleButton("35-44");
-		age3.setToggleGroup(ageGroup);
-		age3.getStyleClass().add("button");
-
-		age4 = new ToggleButton("45-54");
-		age4.setToggleGroup(ageGroup);
-		age4.getStyleClass().add("button");
-
-		age5 = new ToggleButton("55-64");
-		age5.setToggleGroup(ageGroup);
-		age5.getStyleClass().add("button");
-
-		age6 = new ToggleButton(">65");
-		age6.setToggleGroup(ageGroup);
-		age6.getStyleClass().add("button");
-
-		var hBox1 = new HBox(5);
-		hBox1.setAlignment(Pos.CENTER);
-		hBox1.getChildren().addAll(age1, age2);
-
-		var hBox2 = new HBox(5);
-		hBox2.setAlignment(Pos.CENTER);
-		hBox2.getChildren().addAll(age3, age4);
-
-		var hBox3 = new HBox(5);
-		hBox3.setAlignment(Pos.CENTER);
-		hBox3.getChildren().addAll(age5, age6);
-
-		var vBox = new VBox(5);
-		vBox.setAlignment(Pos.CENTER);
-		vBox.getChildren().addAll(hBox1, hBox2, hBox3);
-
 		var context = new Label("Context:");
 		context.getStyleClass().add("label");
-
-		contextGroup = new ToggleGroup();
-
-		context1 = new ToggleButton("News");
-		context1.setToggleGroup(contextGroup);
-		context1.getStyleClass().add("button");
-
-		context2 = new ToggleButton("Shopping");
-		context2.setToggleGroup(contextGroup);
-		context2.getStyleClass().add("button");
-
-		context3 = new ToggleButton("Social Media");
-		context3.setToggleGroup(contextGroup);
-		context3.getStyleClass().add("button");
-
-		context4 = new ToggleButton("Blog");
-		context4.setToggleGroup(contextGroup);
-		context4.getStyleClass().add("button");
-
-		context5 = new ToggleButton("Hobbies");
-		context5.setToggleGroup(contextGroup);
-		context5.getStyleClass().add("button");
-
-		context6 = new ToggleButton("Travel");
-		context6.setToggleGroup(contextGroup);
-		context6.getStyleClass().add("button");
-
-		var hBox4 = new HBox(5);
-		hBox4.setAlignment(Pos.CENTER);
-		hBox4.getChildren().addAll(context1, context2);
-
-		var hBox5 = new HBox(5);
-		hBox5.setAlignment(Pos.CENTER);
-		hBox5.getChildren().addAll(context3, context4);
-
-		var hBox6 = new HBox(5);
-		hBox6.setAlignment(Pos.CENTER);
-		hBox6.getChildren().addAll(context5, context6);
-
-		var vBox2 = new VBox(5);
-		vBox2.setAlignment(Pos.CENTER);
-		vBox2.getChildren().addAll(hBox4, hBox5, hBox6);
 
 		var other = new Label("Other:");
 		other.getStyleClass().add("label");
@@ -355,35 +301,86 @@ public class DashboardScene extends BaseScene{
 		importButton = new Button("Import");
 		importButton.getStyleClass().add("button");
 
+		var vBox4 = new VBox(5);
+		vBox4.setAlignment(Pos.CENTER);
+		vBox4.getChildren().addAll(gen, genderDropdown);
+
+		startDate = new TextField();
+		startDate.setPromptText("");
+		startDate.setMaxWidth(programWindow.getWidth()/5.0);
+		startDate.getStyleClass().add("text-field");
+
+		endDate = new TextField();
+		endDate.setPromptText("");
+		endDate.setMaxWidth(programWindow.getWidth()/5.0);
+		endDate.getStyleClass().add("text-field");
+
+		genderDropdown = new ComboBox<>();
+		genderDropdown.getItems().addAll("None", "Male", "Female");
+		genderDropdown.setValue("None");
+
+		var genderBox = new VBox(5);
+		genderBox.setAlignment(Pos.CENTER);
+		genderBox.getChildren().addAll(gen, genderDropdown);
+
+		ageDropdown = new ComboBox<>();
+		ageDropdown.getItems().addAll("None", "<25", "25-34", "35-44", "45-54", "55-64", ">65");
+		ageDropdown.setValue("None");
+
+		var ageBox = new VBox(5);
+		ageBox.setAlignment(Pos.CENTER);
+		ageBox.getChildren().addAll(age, ageDropdown);
+
+		var income = new Label("Income");
+		income.getStyleClass().add("label");
+
+		incomeDropdown = new ComboBox<>();
+		incomeDropdown.getItems().addAll("None", "Low", "Medium", "High");
+		incomeDropdown.setValue("None");
+
+		var incomeBox = new VBox(5);
+		incomeBox.setAlignment(Pos.CENTER);
+		incomeBox.getChildren().addAll(income, incomeDropdown);
+
+		contextDropdown = new ComboBox<>();
+		contextDropdown.getItems().addAll("None", "News", "Shopping", "Social Media", "Blog", "Hobbies", "Travel");
+		contextDropdown.setValue("None");
+
+		var contextBox = new VBox(5);
+		contextBox.setAlignment(Pos.CENTER);
+		contextBox.getChildren().addAll(context, contextDropdown);
+
+		saveButton = new Button("Save");
+		saveButton.getStyleClass().add("button");
+
+		applyFiltersButton = new Button("Apply");
+		applyFiltersButton.getStyleClass().add("button");
+
+		var hBox1 = new HBox(5);
+		hBox1.setAlignment(Pos.CENTER);
+		hBox1.getChildren().addAll(applyFiltersButton, saveButton);
+
+		var vBox1 = new VBox(5);
+		vBox1.setAlignment(Pos.CENTER);
+		vBox1.setMaxHeight(programWindow.getHeight()/8.0);
+		vBox1.getChildren().addAll(sDate, startDate, eDate, endDate);
+
+		var vBox2 = new VBox(5);
+		vBox2.setAlignment(Pos.CENTER);
+		vBox2.getChildren().addAll(genderBox, ageBox, incomeBox, contextBox);
+
 		var hBox7 = new HBox(10);
 		hBox7.setAlignment(Pos.CENTER);
-		hBox7.getChildren().addAll(saveButton, importButton);
+		hBox7.getChildren().addAll(saveButton, importButton, applyFiltersButton);
 
 		var vBox3 = new VBox(5);
 		vBox3.setAlignment(Pos.CENTER);
-		vBox3.setMaxHeight(programWindow.getHeight()/10.0);
-		vBox3.getChildren().addAll(sDate, startDate, eDate, endDate);
-
-		var vBox4 = new VBox(5);
-		vBox4.setAlignment(Pos.CENTER);
-		vBox4.getChildren().addAll(gen, gender);
-
-		var vBox5 = new VBox(5);
-		vBox5.setAlignment(Pos.CENTER);
-		vBox5.getChildren().addAll(age, vBox);
-
-		var vBox6 = new VBox(5);
-		vBox6.setAlignment(Pos.CENTER);
-		vBox6.getChildren().addAll(context, vBox2);
-
-		var vBox7 = new VBox(15);
-		vBox7.setAlignment(Pos.CENTER);
-		vBox7.setMaxHeight(programWindow.getHeight()/1.1);
-		vBox7.getChildren().addAll(filters, vBox3, vBox4, vBox5, vBox6, other, hBox7);
+		vBox3.setMaxHeight(programWindow.getHeight()/1.1);
+		vBox3.getChildren().addAll(vBox1, vBox2, hBox7);
 
 		var filterScroll = new ScrollPane();
 		filterScroll.setMinWidth(programWindow.getWidth()/3.2);
-		filterScroll.setContent(vBox7);
+		filterScroll.setContent(vBox3);
 
 		screen.setLeft(filterScroll);
 
@@ -397,27 +394,28 @@ public class DashboardScene extends BaseScene{
 		logger.info("Initialising " + this.getClass().getName());
 		updateMetrics();
 		returnButton.setOnAction(event -> programWindow.startScene(admin));
-		chartPageButton.setOnAction(event -> programWindow.chartScene(admin, username));
-		settingsButton.setOnAction(event -> programWindow.settingsScene(admin, username));
+		chartPageButton.setOnAction(event -> programWindow.chartScene(admin, username, bounce));
+		settingsButton.setOnAction(event -> programWindow.settingsScene(admin, username, bounce));
 		saveButton.setOnAction(event -> {
-			String selectedGender = gender.getValue();
-			String selectedAge = "";
-			if(ageGroup.getSelectedToggle() != null) {
-				selectedAge = ((ToggleButton) ageGroup.getSelectedToggle()).getText();
-			}
-			String selectedContext = "";
-			if(contextGroup.getSelectedToggle() != null) {
-				selectedContext = ((ToggleButton) contextGroup.getSelectedToggle()).getText();
-			}
+
+			String selectedGender = genderDropdown.getValue();
+
+			String selectedAge = ageDropdown.getValue();
+
+			String selectedIncome = incomeDropdown.getValue();
+
+			String selectedContext = contextDropdown.getValue();
+
 
 			String startDateText = startDate.getText();
 			String endDateText = endDate.getText();
 
-			String config = "Gender: " + selectedGender +
-							", Age: " + selectedAge +
-							", Context: " + selectedContext +
-							", Start Date: " + startDateText +
-							", End Date: " + endDateText;
+			String config = "Gender: "       + selectedGender +
+					", Age: "        + selectedAge +
+					", Income: "     + selectedIncome +
+					", Context: "    + selectedContext +
+					", Start Date: " + startDateText +
+					", End Date: "   + endDateText;
 
 			boolean saved = dashboardController.saveFilterConfiguration(config);
 			if (saved) {
@@ -426,46 +424,8 @@ public class DashboardScene extends BaseScene{
 				logger.warn("Failed to save filter configuration");
 			}
 		});
-
-		importButton.setOnAction(event -> {
-			FileChooser fileChooser = new FileChooser();
-			fileChooser.setTitle("Choose a file to import");
-
-			fileChooser.setInitialDirectory(new File(System.getProperty("user.home")));
-
-			String osName = System.getProperty("os.name").toLowerCase();
-			if (osName.contains("win")) {
-				//for windows
-				File[] roots = File.listRoots();
-				if (roots != null && roots.length > 0) {
-					fileChooser.setInitialDirectory(roots[0]);
-				}
-			} else {
-				// others use this
-				fileChooser.setInitialDirectory(new File("/"));
-			}
-
-			fileChooser.getExtensionFilters().addAll(
-					new FileChooser.ExtensionFilter("CSV Files", "*.csv"),
-					new FileChooser.ExtensionFilter("All Files", "*.*")
-			);
-			File selectedFile = fileChooser.showOpenDialog(programWindow.getStage());
-			String path = selectedFile.getAbsolutePath();
-			if (selectedFile != null) {
-				logger.info("Imported file: " + selectedFile.getAbsolutePath());
-				String fileName = selectedFile.getName().toLowerCase();
-				if (fileName.equals("impression_log.csv")) {
-					dashboardController.parseImpression(path);
-				} else if (fileName.equals("click_log.csv")) {
-					dashboardController.parseClick(path);
-				} else if (fileName.equals("server_logs.csv")) {
-					dashboardController.parseServer(path);
-				} else {
-					logger.warn("Selected file does not match any expected log files.");
-				}
-			} else {
-				logger.warn("File selection cancelled.");
-			}
+		applyFiltersButton.setOnAction(event -> {
+			updateMetrics();
 		});
 	}
 }

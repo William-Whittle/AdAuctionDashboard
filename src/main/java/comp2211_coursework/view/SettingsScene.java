@@ -40,16 +40,17 @@ public class SettingsScene extends BaseScene{
 
   private boolean admin;
 
-  private String username;
+  private String username, bounce;
 
   private final AdminController adminController;
 
   private Popup removeSuccess, removeFail, promoteSuccess, promoteFail;
 
-  public SettingsScene(ProgramWindow programWindow, boolean admin, String username){
+  public SettingsScene(ProgramWindow programWindow, boolean admin, String username, String bounce){
     super(programWindow);
     this.admin = admin;
     this.username = username;
+    this.bounce = bounce;
     this.adminController = new AdminController();
     logger.info("Setting up scene");
   }
@@ -195,7 +196,7 @@ public class SettingsScene extends BaseScene{
   //todo: make returnButton lead to the page previously on
 
   public void initialiseButtonListeners(){
-    returnButton.setOnAction(event -> programWindow.dashboardScene(admin, username));
+    returnButton.setOnAction(event -> programWindow.dashboardScene(admin, username, bounce));
 
     updateUser.setOnAction(event -> {
       if (admin) {

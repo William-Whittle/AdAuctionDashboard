@@ -32,12 +32,13 @@ public class ChartScene extends BaseScene{
 
   private boolean admin;
 
-  private String username;
+  private String username, bounce;
 
-  public ChartScene(ProgramWindow programWindow, boolean admin, String username){
+  public ChartScene(ProgramWindow programWindow, boolean admin, String username, String bounce){
     super(programWindow);
     this.admin = admin;
     this.username = username;
+    this.bounce = bounce;
     logger.info("Setting up scene");
   }
 
@@ -134,8 +135,8 @@ public class ChartScene extends BaseScene{
   }
 
   public void initialiseButtonListeners(){
-    returnButton.setOnAction(event -> programWindow.dashboardScene(admin, username));
-    settingsButton.setOnAction(event -> programWindow.settingsScene(admin, username));
+    returnButton.setOnAction(event -> programWindow.dashboardScene(admin, username, bounce));
+    settingsButton.setOnAction(event -> programWindow.settingsScene(admin, username, bounce));
     exportChartsButton.setOnAction(event -> PDFExporter.exportFile(programWindow.getStage(), root));
     exportDataButton.setOnAction(event -> {
       String uniqueFileName = timeBox.getValue() + "_" + "Column2" + ".csv";

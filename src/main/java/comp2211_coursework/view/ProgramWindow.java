@@ -71,16 +71,16 @@ public class ProgramWindow {
         loadScene(new LogInScene(this, admin));
     }
 
-    public void chartScene(boolean admin, String username){
-        loadScene(new ChartScene(this, admin, username));
+    public void chartScene(boolean admin, String username, String bounce){
+        loadScene(new ChartScene(this, admin, username, bounce));
     }
 
-    public void settingsScene(boolean admin, String username){
-        loadScene(new SettingsScene(this, admin, username));
+    public void settingsScene(boolean admin, String username, String bounce){
+        loadScene(new SettingsScene(this, admin, username, bounce));
     }
 
-    public void dashboardScene(boolean admin, String username) {
-        loadScene(new DashboardScene(this, admin, username));
+    public void dashboardScene(boolean admin, String username, String bounce) {
+        loadScene(new DashboardScene(this, admin, username, bounce));
     }
 
     public void setupTestScene() {
