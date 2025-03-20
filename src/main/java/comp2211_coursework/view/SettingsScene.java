@@ -6,6 +6,7 @@ Image used as the Icon for this scene is from: https://www.iconduck.com/icons/29
 
 */
 
+import comp2211_coursework.AdminController;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
@@ -21,6 +22,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.stage.Popup;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -28,7 +30,9 @@ public class SettingsScene extends BaseScene{
 
   private static final Logger logger = LogManager.getLogger(SettingsScene.class);
 
-  private Button returnButton;
+  private Button returnButton, updateUser;
+
+  private TextField userId;
 
   private ComboBox<String> timeGranularityBox, bounceRegisteringBox, fontSizeField;
 
@@ -36,9 +40,17 @@ public class SettingsScene extends BaseScene{
 
   private boolean admin;
 
-  public SettingsScene(ProgramWindow programWindow, boolean admin){
+  private String username;
+
+  private final AdminController adminController;
+
+  private Popup removeSuccess, removeFail, promoteSuccess, promoteFail;
+
+  public SettingsScene(ProgramWindow programWindow, boolean admin, String username){
     super(programWindow);
     this.admin = admin;
+    this.username = username;
+    this.adminController = new AdminController();
     logger.info("Setting up scene");
   }
 
@@ -111,11 +123,66 @@ public class SettingsScene extends BaseScene{
     vBox.setMaxHeight(programWindow.getHeight()/1.1);
     vBox.getChildren().addAll(label1, timeGranularityBox, label2, bounceRegisteringBox, label3, fontSizeField, label4, hBox);
 
+    var vBox1 = new VBox(10);
+    vBox1.setAlignment(Pos.CENTER);
+
+    if (admin) {
+      userId = new TextField();
+      userId.setPromptText("Enter Username");
+      userId.setMaxWidth(programWindow.getWidth()/1.5);
+      userId.getStyleClass().add("text-field");
+
+      updateUser = new Button("Remove");
+      updateUser.setMinWidth(programWindow.getWidth()/3.0);
+      updateUser.setMinHeight(programWindow.getHeight()/12.0);
+      updateUser.getStyleClass().add("button");
+
+      vBox1.getChildren().addAll(userId, updateUser);
+    }
+    else {
+      userId = new TextField();
+      userId.setPromptText("Enter Company Code");
+      userId.setMaxWidth(programWindow.getWidth()/1.5);
+      userId.getStyleClass().add("text-field");
+
+      updateUser = new Button("Verify");
+      updateUser.setMinWidth(programWindow.getWidth()/3.0);
+      updateUser.setMinHeight(programWindow.getHeight()/12.0);
+      updateUser.getStyleClass().add("button");
+
+      vBox1.getChildren().addAll(userId, updateUser);
+    }
+
     var scrollPane = new ScrollPane();
     scrollPane.setContent(vBox);
 
     screen.setTop(screenTop);
     screen.setCenter(scrollPane);
+    screen.setBottom(vBox1);
+
+    removeSuccess = new Popup();
+    removeSuccess.setAutoHide(true);
+    removeSuccess.setX(programWindow.getWidth()/2.0);
+    removeSuccess.setY(programWindow.getHeight()/2.0);
+    removeSuccess.getContent().add(new Label("Remove Successful"));
+
+    removeFail = new Popup();
+    removeFail.setAutoHide(true);
+    removeFail.setX(programWindow.getWidth()/2.0);
+    removeFail.setY(programWindow.getHeight()/2.0);
+    removeFail.getContent().add(new Label("Remove Successful"));
+
+    promoteSuccess = new Popup();
+    promoteSuccess.setAutoHide(true);
+    promoteSuccess.setX(programWindow.getWidth()/2.0);
+    promoteSuccess.setY(programWindow.getHeight()/2.0);
+    promoteSuccess.getContent().add(new Label("Remove Successful"));
+
+    promoteFail = new Popup();
+    promoteFail.setAutoHide(true);
+    promoteFail.setX(programWindow.getWidth()/2.0);
+    promoteFail.setY(programWindow.getHeight()/2.0);
+    promoteFail.getContent().add(new Label("Remove Successful"));
 
     initialiseButtonListeners();
   }
@@ -128,6 +195,22 @@ public class SettingsScene extends BaseScene{
   //todo: make returnButton lead to the page previously on
 
   public void initialiseButtonListeners(){
-    returnButton.setOnAction(event -> programWindow.dashboardScene(admin));
+    returnButton.setOnAction(event -> programWindow.dashboardScene(admin, username));
+
+    updateUser.setOnAction(event -> {
+      if (admin) {
+        if (adminController.removeUser(userId.getText())) {
+          removeSuccess.show(programWindow.getStage());
+        } else {
+          removeFail.show(programWindow.getStage());
+        }
+      } else {
+        if (adminController.promoteUser(username)) {
+          promoteSuccess.show(programWindow.getStage());
+        } else {
+          promoteSuccess.show(programWindow.getStage());
+        }
+      }
+    });
   }
 }

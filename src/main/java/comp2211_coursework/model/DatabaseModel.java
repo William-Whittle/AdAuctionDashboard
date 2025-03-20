@@ -147,6 +147,17 @@ public class DatabaseModel {
         return false;
     }
 
+    public boolean promoteToAdmin(String username) {
+        String sqlStatement = "UPDATE users SET permission_level='admin' WHERE username='"+username+"'";
+        try {
+            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
+            return rs.next();
+        } catch (SQLException e) {
+            logger.error("SQL exception");
+        }
+        return false;
+    }
+
     /**
      * this is the creation of saved filter for users and links the users id to the id in this table, so it is
      * appropriately connected and can be used to reference it from each of the databases
