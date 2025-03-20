@@ -6,6 +6,7 @@ Image used as the Icon for this scene is from: https://www.iconduck.com/icons/29
 
 */
 
+import comp2211_coursework.AdminController;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
@@ -21,6 +22,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.stage.Popup;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -40,10 +42,15 @@ public class SettingsScene extends BaseScene{
 
   private String username;
 
+  private final AdminController adminController;
+
+  private Popup removeSuccess, removeFail, promoteSuccess, promoteFail;
+
   public SettingsScene(ProgramWindow programWindow, boolean admin, String username){
     super(programWindow);
     this.admin = admin;
     this.username = username;
+    this.adminController = new AdminController();
     logger.info("Setting up scene");
   }
 
@@ -149,6 +156,30 @@ public class SettingsScene extends BaseScene{
     screen.setTop(screenTop);
     screen.setCenter(scrollPane);
 
+    removeSuccess = new Popup();
+    removeSuccess.setAutoHide(true);
+    removeSuccess.setX(programWindow.getWidth()/2.0);
+    removeSuccess.setY(programWindow.getHeight()/2.0);
+    removeSuccess.getContent().add(new Label("Remove Successful"));
+
+    removeFail = new Popup();
+    removeFail.setAutoHide(true);
+    removeFail.setX(programWindow.getWidth()/2.0);
+    removeFail.setY(programWindow.getHeight()/2.0);
+    removeFail.getContent().add(new Label("Remove Successful"));
+
+    promoteSuccess = new Popup();
+    promoteSuccess.setAutoHide(true);
+    promoteSuccess.setX(programWindow.getWidth()/2.0);
+    promoteSuccess.setY(programWindow.getHeight()/2.0);
+    promoteSuccess.getContent().add(new Label("Remove Successful"));
+
+    promoteFail = new Popup();
+    promoteFail.setAutoHide(true);
+    promoteFail.setX(programWindow.getWidth()/2.0);
+    promoteFail.setY(programWindow.getHeight()/2.0);
+    promoteFail.getContent().add(new Label("Remove Successful"));
+
     initialiseButtonListeners();
   }
 
@@ -162,14 +193,18 @@ public class SettingsScene extends BaseScene{
   public void initialiseButtonListeners(){
     returnButton.setOnAction(event -> programWindow.dashboardScene(admin, username));
 
-    updateUser.setOnAction(new EventHandler<ActionEvent>() {
-      @Override
-      public void handle(ActionEvent event) {
-        if (admin) {
-
+    updateUser.setOnAction(event -> {
+      if (admin) {
+        if (adminController.removeUser(userId.getText())) {
+          removeSuccess.show(programWindow.getStage());
+        } else {
+          removeFail.show(programWindow.getStage());
         }
-        else {
-
+      } else {
+        if (adminController.promoteUser(username)) {
+          promoteSuccess.show(programWindow.getStage());
+        } else {
+          promoteSuccess.show(programWindow.getStage());
         }
       }
     });
