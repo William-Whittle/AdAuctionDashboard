@@ -16,7 +16,7 @@ public class MetricsCalculatorModel {
     // Time granularity constants
 
 
-    public static String ALL = "'%j'";
+    public static String ALL = "all";
     public static String DAYS = "'%Y-%m-%d'";
 
     public static String WEEKS = "'%Y-%W'";
@@ -214,11 +214,11 @@ public class MetricsCalculatorModel {
         if (!timeGranularity.equals(MetricsCalculatorModel.ALL)) {
             sqlStatement = sqlStatement + "GROUP BY time_granularity ORDER BY time_granularity;";
         } else {
-            sqlStatement = sqlStatement + ";";
+            sqlStatement = sqlStatement.replaceAll("strftime.*AS time_granularity","'all'").replaceAll("WHERE strftime.*date\\)","") + ";";
         }
         ArrayList<Pair<String,Double>> results = new ArrayList<>();
         try {
-
+            System.out.println(sqlStatement);
             ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
 
             while (rs.next()){
@@ -239,7 +239,7 @@ public class MetricsCalculatorModel {
         MetricsCalculatorModel mc = new MetricsCalculatorModel(dm.getConnection());
         ArrayList<Filter> filters = new ArrayList<>();
         filters.add(new Filter("age", "'25-34'"));
-        ArrayList<Pair<String, Double>> results = mc.getFilteredMetricsOverTime(MetricsCalculatorModel.WEEKS, "bounceRateByTime", filters);
+        ArrayList<Pair<String, Double>> results = mc.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "ctr", filters);
         for (Pair<String, Double> pair : results) {
             System.out.println(pair.toString());
         }
