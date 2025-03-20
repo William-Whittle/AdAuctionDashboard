@@ -176,68 +176,66 @@ public class Controller {
         }
     }
 
-    public int getImpressions() {
-        ArrayList<Filter> filters = new ArrayList<>();
-        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "impressions", filters).get(0).getValue().intValue();
+    private String getTimeGranularity(String granularity) {
+        return switch (granularity) {
+            case "All" -> MetricsCalculatorModel.ALL;
+            case "Years" -> MetricsCalculatorModel.YEARS;
+            case "Months" -> MetricsCalculatorModel.MONTHS;
+            case "Weeks" -> MetricsCalculatorModel.WEEKS;
+            case "Days" -> MetricsCalculatorModel.DAYS;
+            default -> "";
+        };
     }
 
-    public int getClicks() {
-        ArrayList<Filter> filters = new ArrayList<>();
-        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "clicks", filters).get(0).getValue().intValue();
+    public int getImpressions(String timeGranularity, ArrayList<Filter> filters) {
+        return metricsCalculatorModel.getFilteredMetricsOverTime(getTimeGranularity(timeGranularity), "impressions", filters).get(0).getValue().intValue();
     }
 
-    public int getUniques() {
-        ArrayList<Filter> filters = new ArrayList<>();
-        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "uniques", filters).get(0).getValue().intValue();
+    public int getClicks(String timeGranularity, ArrayList<Filter> filters) {
+        return metricsCalculatorModel.getFilteredMetricsOverTime(getTimeGranularity(timeGranularity), "clicks", filters).get(0).getValue().intValue();
     }
 
-    public int getBouncesByPage() {
-        ArrayList<Filter> filters = new ArrayList<>();
-        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "bouncesByPage", filters).get(0).getValue().intValue();
+    public int getUniques(String timeGranularity, ArrayList<Filter> filters) {
+        return metricsCalculatorModel.getFilteredMetricsOverTime(getTimeGranularity(timeGranularity), "uniques", filters).get(0).getValue().intValue();
     }
 
-    public int getBouncesByTime() {
-        ArrayList<Filter> filters = new ArrayList<>();
-        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "bouncesByTime", filters).get(0).getValue().intValue();
+    public int getBouncesByPage(String timeGranularity, ArrayList<Filter> filters) {
+        return metricsCalculatorModel.getFilteredMetricsOverTime(getTimeGranularity(timeGranularity), "bouncesByPage", filters).get(0).getValue().intValue();
     }
 
-    public int getConversions() {
-        ArrayList<Filter> filters = new ArrayList<>();
-        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "conversions", filters).get(0).getValue().intValue();
+    public int getBouncesByTime(String timeGranularity, ArrayList<Filter> filters) {
+        return metricsCalculatorModel.getFilteredMetricsOverTime(getTimeGranularity(timeGranularity), "bouncesByTime", filters).get(0).getValue().intValue();
     }
 
-    public double getCost() {
-        ArrayList<Filter> filters = new ArrayList<>();
-        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "cost", filters).get(0).getValue().intValue();
+    public int getConversions(String timeGranularity, ArrayList<Filter> filters) {
+        return metricsCalculatorModel.getFilteredMetricsOverTime(getTimeGranularity(timeGranularity), "conversions", filters).get(0).getValue().intValue();
     }
 
-    public double getCTR() {
-        ArrayList<Filter> filters = new ArrayList<>();
-        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "ctr", filters).get(0).getValue().intValue();
+    public double getCost(String timeGranularity, ArrayList<Filter> filters) {
+        return metricsCalculatorModel.getFilteredMetricsOverTime(getTimeGranularity(timeGranularity), "cost", filters).get(0).getValue().intValue();
     }
 
-    public double getCPA() {
-        ArrayList<Filter> filters = new ArrayList<>();
-        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "cpa", filters).get(0).getValue().intValue();
+    public double getCTR(String timeGranularity, ArrayList<Filter> filters) {
+        return metricsCalculatorModel.getFilteredMetricsOverTime(getTimeGranularity(timeGranularity), "ctr", filters).get(0).getValue().intValue();
     }
 
-    public double getCPC() {
-        ArrayList<Filter> filters = new ArrayList<>();
-        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "cpc", filters).get(0).getValue().intValue();
+    public double getCPA(String timeGranularity, ArrayList<Filter> filters) {
+        return metricsCalculatorModel.getFilteredMetricsOverTime(getTimeGranularity(timeGranularity), "cpa", filters).get(0).getValue().intValue();
     }
 
-    public double getCPM() {
-        ArrayList<Filter> filters = new ArrayList<>();
-        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "cpm", filters).get(0).getValue().intValue();
+    public double getCPC(String timeGranularity, ArrayList<Filter> filters) {
+        return metricsCalculatorModel.getFilteredMetricsOverTime(getTimeGranularity(timeGranularity), "cpc", filters).get(0).getValue().intValue();
     }
 
-    public double getBounceRateByPage() {
-        ArrayList<Filter> filters = new ArrayList<>();
-        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "bounceRateByPage", filters).get(0).getValue().intValue();
+    public double getCPM(String timeGranularity, ArrayList<Filter> filters) {
+        return metricsCalculatorModel.getFilteredMetricsOverTime(getTimeGranularity(timeGranularity), "cpm", filters).get(0).getValue().intValue();
     }
 
-    public double getBounceRateByTime() {
-        ArrayList<Filter> filters = new ArrayList<>();
-        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "bounceRateByTime", filters).get(0).getValue().intValue();
+    public double getBounceRateByPage(String timeGranularity, ArrayList<Filter> filters) {
+        return metricsCalculatorModel.getFilteredMetricsOverTime(getTimeGranularity(timeGranularity), "bounceRateByPage", filters).get(0).getValue().intValue();
+    }
+
+    public double getBounceRateByTime(String timeGranularity, ArrayList<Filter> filters) {
+        return metricsCalculatorModel.getFilteredMetricsOverTime(getTimeGranularity(timeGranularity), "bounceRateByTime", filters).get(0).getValue().intValue();
     }
 }
