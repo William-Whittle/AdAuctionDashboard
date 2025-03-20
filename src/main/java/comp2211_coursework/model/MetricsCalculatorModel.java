@@ -214,14 +214,17 @@ public class MetricsCalculatorModel {
         if (!timeGranularity.equals(MetricsCalculatorModel.ALL)) {
             sqlStatement = sqlStatement + "GROUP BY time_granularity ORDER BY time_granularity;";
         } else {
-            sqlStatement = sqlStatement.replaceAll("strftime.*AS time_granularity","'all'").replaceAll("WHERE strftime.*date\\)","") + ";";
+            sqlStatement = sqlStatement.replaceAll("strftime.*AS time_granularity,|WHERE strftime.*date\\)","") + ";";
         }
         ArrayList<Pair<String,Double>> results = new ArrayList<>();
         try {
-            System.out.println(sqlStatement);
             ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
-
+            if (timeGranularity.equals(MetricsCalculatorModel.ALL) && rs.next()) {
+                results.add(new Pair<>("all", Double.parseDouble(rs.getString(1))));
+                return results;
+            }
             while (rs.next()){
+
                 results.add(new Pair<>(rs.getString(1), Double.parseDouble(rs.getString(2))));
             }
             return results;
