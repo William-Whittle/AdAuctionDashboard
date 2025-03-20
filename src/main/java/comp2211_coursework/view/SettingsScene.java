@@ -123,6 +123,9 @@ public class SettingsScene extends BaseScene{
     vBox.setMaxHeight(programWindow.getHeight()/1.1);
     vBox.getChildren().addAll(label1, timeGranularityBox, label2, bounceRegisteringBox, label3, fontSizeField, label4, hBox);
 
+    var vBox1 = new VBox(10);
+    vBox1.setAlignment(Pos.CENTER);
+
     if (admin) {
       userId = new TextField();
       userId.setPromptText("Enter Username");
@@ -134,7 +137,7 @@ public class SettingsScene extends BaseScene{
       updateUser.setMinHeight(programWindow.getHeight()/12.0);
       updateUser.getStyleClass().add("button");
 
-      vBox.getChildren().addAll(userId, updateUser);
+      vBox1.getChildren().addAll(userId, updateUser);
     }
     else {
       userId = new TextField();
@@ -147,7 +150,7 @@ public class SettingsScene extends BaseScene{
       updateUser.setMinHeight(programWindow.getHeight()/12.0);
       updateUser.getStyleClass().add("button");
 
-      vBox.getChildren().addAll(userId, updateUser);
+      vBox1.getChildren().addAll(userId, updateUser);
     }
 
     var scrollPane = new ScrollPane();
@@ -155,6 +158,7 @@ public class SettingsScene extends BaseScene{
 
     screen.setTop(screenTop);
     screen.setCenter(scrollPane);
+    screen.setBottom(vBox1);
 
     removeSuccess = new Popup();
     removeSuccess.setAutoHide(true);
