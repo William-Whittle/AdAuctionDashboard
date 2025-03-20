@@ -11,6 +11,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Popup;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -23,6 +24,8 @@ public class LogInScene extends BaseScene{
   private TextField usernameField, passwordField;
 
   private Button checkCredentialsButton, returnButton;
+
+  private Popup logInPopup;
 
   public LogInScene(ProgramWindow programWindow){
     super(programWindow);
@@ -87,6 +90,12 @@ public class LogInScene extends BaseScene{
     screen.setCenter(vBox);
     screen.setBottom(screenBottom);
 
+    logInPopup = new Popup();
+    logInPopup.setAutoHide(true);
+    logInPopup.setX(programWindow.getWidth()/2.0);
+    logInPopup.setY(programWindow.getHeight()/2.0);
+    logInPopup.getContent().add(new Label("Username or password is incorrect"));
+
     initialise();
   }
 
@@ -97,7 +106,9 @@ public class LogInScene extends BaseScene{
       if (this.loginController.validateUser(usernameField.getText(), passwordField.getText())) {
         programWindow.dashboardScene();
       }
-      // Show username or password incorrect message
+      else {
+        logInPopup.show(programWindow.getStage());
+      }
       usernameField.clear();
       passwordField.clear();
     });

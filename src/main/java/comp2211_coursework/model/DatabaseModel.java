@@ -103,23 +103,19 @@ public class DatabaseModel {
         }
     }*/
 
-    public boolean addUser(String username, String password) {
-        String sql = "INSERT INTO users (username, password) SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM users WHERE username = ?)";
-
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-
+    public Boolean addUser(String username, String password) {
+        String sql = "INSERT INTO users (username, password) VALUES (?, ?)";
+        try {
+            PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, username);
             statement.setString(2, password);
-            statement.setString(3, username);
-            if (0 != statement.executeUpdate()) {
-                return true;
-            }
+            statement.executeUpdate();
+            return true;
         } catch (SQLException e) {
-            logger.error("Failed to insert new user: " + e.getMessage(), e);
+            logger.error("Failed to insert new user");
+            return false;
         }
-        return false;
     }
-
 
     public boolean validateUser(String username, String password) {
         String sqlStatement = "SELECT id FROM users WHERE username='"+username+"' AND password='"+password+"'";

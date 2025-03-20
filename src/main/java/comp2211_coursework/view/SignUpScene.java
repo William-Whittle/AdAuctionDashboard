@@ -10,6 +10,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Popup;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -22,6 +23,8 @@ public class SignUpScene extends BaseScene{
   private TextField usernameField, passwordField;
 
   private Button createAccountButton, returnButton;
+
+  private Popup successPopup, failPopup;
 
   public SignUpScene(ProgramWindow programWindow){
     super(programWindow);
@@ -86,6 +89,18 @@ public class SignUpScene extends BaseScene{
     screen.setCenter(vBox);
     screen.setBottom(screenBottom);
 
+    successPopup = new Popup();
+    successPopup.setAutoHide(true);
+    successPopup.setX(programWindow.getWidth()/2.0);
+    successPopup.setY(programWindow.getHeight()/2.0);
+    successPopup.getContent().add(new Label("Account Creation Successful"));
+
+    failPopup = new Popup();
+    failPopup.setAutoHide(true);
+    failPopup.setX(programWindow.getWidth()/2.0);
+    failPopup.setY(programWindow.getHeight()/2.0);
+    failPopup.getContent().add(new Label("Something Went Wrong"));
+
     initialiseButtonListeners();
   }
 
@@ -96,11 +111,11 @@ public class SignUpScene extends BaseScene{
       if (this.loginController.addNewUser(usernameField.getText(),passwordField.getText())) {
         usernameField.clear();
         passwordField.clear();
-        // Show account creation successful message
+        successPopup.show(programWindow.getStage());
       } else {
         usernameField.clear();
         passwordField.clear();
-        // Show user already exists or something went wrong message
+        failPopup.show(programWindow.getStage());
       }
     });
   }
