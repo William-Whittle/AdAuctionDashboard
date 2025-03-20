@@ -119,16 +119,17 @@ public class DatabaseModel {
     }
 
     public boolean validateUser(String username, String password) {
-        String sqlStatement = "SELECT id FROM users WHERE username='"+username+"' AND password='"+password+"'";
+        String sqlStatement = "SELECT id, permission_level FROM users WHERE username='"+username+"' AND password='"+password+"'";
         try {
             ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
             if(rs.next()) {
                 currentUser = new User(rs.getInt("id"), username, rs.getString("permission_level"));
                 logger.info("User Validated and currentUser set: " + username);
+                return true;
             } else {
                 logger.warn("User validation failed for: " + username);
+                return false;
             }
-            return rs.next();
         } catch (SQLException e) {
             logger.error("SQL exception");
         }
