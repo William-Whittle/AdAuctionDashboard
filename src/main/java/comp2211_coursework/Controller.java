@@ -2,6 +2,7 @@ package comp2211_coursework;
 import comp2211_coursework.model.DatabaseModel;
 import java.sql.Statement;
 
+import comp2211_coursework.model.Filter;
 import comp2211_coursework.model.MetricsCalculatorModel;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -12,6 +13,7 @@ import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.util.ArrayList;
 
 public class Controller {
     private static final Logger logger = LogManager.getLogger(Controller.class);
@@ -175,54 +177,67 @@ public class Controller {
     }
 
     public int getImpressions() {
-        return metricsCalculatorModel.calculateImpressions();
+        ArrayList<Filter> filters = new ArrayList<>();
+        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "impressions", filters).get(0).getValue().intValue();
     }
 
     public int getClicks() {
-        return metricsCalculatorModel.calculateClicks();
+        ArrayList<Filter> filters = new ArrayList<>();
+        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "clicks", filters).get(0).getValue().intValue();
     }
 
     public int getUniques() {
-        return metricsCalculatorModel.calculateUniques();
+        ArrayList<Filter> filters = new ArrayList<>();
+        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "uniques", filters).get(0).getValue().intValue();
     }
 
     public int getBouncesByPage() {
-        return metricsCalculatorModel.bounceByPage();
+        ArrayList<Filter> filters = new ArrayList<>();
+        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "bouncesByPage", filters).get(0).getValue().intValue();
     }
 
     public int getBouncesByTime() {
-        return metricsCalculatorModel.bounceByTime();
+        ArrayList<Filter> filters = new ArrayList<>();
+        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "bouncesByTime", filters).get(0).getValue().intValue();
     }
 
     public int getConversions() {
-        return metricsCalculatorModel.calculateConversions();
+        ArrayList<Filter> filters = new ArrayList<>();
+        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "conversions", filters).get(0).getValue().intValue();
     }
 
     public double getCost() {
-        return metricsCalculatorModel.calculateCost();
+        ArrayList<Filter> filters = new ArrayList<>();
+        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "cost", filters).get(0).getValue().intValue();
     }
 
     public double getCTR() {
-        return metricsCalculatorModel.calculateCTR();
+        ArrayList<Filter> filters = new ArrayList<>();
+        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "ctr", filters).get(0).getValue().intValue();
     }
 
     public double getCPA() {
-        return metricsCalculatorModel.calculateCPA();
+        ArrayList<Filter> filters = new ArrayList<>();
+        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "cpa", filters).get(0).getValue().intValue();
     }
 
     public double getCPC() {
-        return metricsCalculatorModel.calculateCPC();
+        ArrayList<Filter> filters = new ArrayList<>();
+        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "cpc", filters).get(0).getValue().intValue();
     }
 
     public double getCPM() {
-        return metricsCalculatorModel.calculateCPM();
+        ArrayList<Filter> filters = new ArrayList<>();
+        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "cpm", filters).get(0).getValue().intValue();
     }
 
     public double getBounceRateByPage() {
-        return metricsCalculatorModel.calculateBounceRateByPages();
+        ArrayList<Filter> filters = new ArrayList<>();
+        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "bounceRateByPage", filters).get(0).getValue().intValue();
     }
 
     public double getBounceRateByTime() {
-        return metricsCalculatorModel.calculateBounceRateByTime();
+        ArrayList<Filter> filters = new ArrayList<>();
+        return metricsCalculatorModel.getFilteredMetricsOverTime(MetricsCalculatorModel.ALL, "bounceRateByTime", filters).get(0).getValue().intValue();
     }
 }

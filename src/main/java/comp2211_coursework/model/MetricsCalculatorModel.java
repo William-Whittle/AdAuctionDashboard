@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import javafx.util.Pair;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.util.StringBuilders;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -14,6 +15,8 @@ public class MetricsCalculatorModel {
 
     // Time granularity constants
 
+
+    public static String ALL = "'%j'";
     public static String DAYS = "'%Y-%m-%d'";
 
     public static String WEEKS = "'%Y-%W'";
@@ -26,67 +29,107 @@ public class MetricsCalculatorModel {
     // Metrics query constants
 
     public static String IMPRESSIONS =
-            "SELECT strftime(#time, date) AS time_granularity, "
-            + "COUNT(*) AS impression "
-            + "FROM impressions "
-            + "GROUP BY time_granularity "
-            + "ORDER BY time_granularity;";
+            "SELECT strftime(#time, i.date) AS time_granularity, "
+            + "COUNT(*) AS impression, "
+            + "i.date AS time_stamp "
+            + "FROM impressions i "
+            + "WHERE 1=1 #filters";
 
     public static String CLICKS =
-            "SELECT strftime(#time, date) AS time_granularity, "
-            + "COUNT(*) AS click "
-            + "FROM click "
-            + "GROUP BY time_granularity "
-            + "ORDER BY time_granularity;";
+            "SELECT strftime(#time, c.date) AS time_granularity, "
+            + "COUNT(*) AS click, "
+            + "c.date AS time_stamp "
+            + "FROM click c "
+            + "INNER JOIN impressions i ON c.id = i.id "
+            + "WHERE 1=1 #filters";
 
     public static String UNIQUES =
-            "SELECT strftime(#time, date) AS time_granularity, "
-            + "COUNT(DISTINCT id) AS click "
-            + "FROM click "
-            + "GROUP BY time_granularity "
-            + "ORDER BY time_granularity;";
+            "SELECT strftime(#time, c.date) AS time_granularity, "
+            + "COUNT(DISTINCT c.id) AS unique_click, "
+            + "c.date AS time_stamp "
+            + "FROM click c "
+            + "INNER JOIN impressions i ON c.id = i.id "
+            + "WHERE 1=1 #filters";
 
     public static String BOUNCE_BY_PAGE =
-            "SELECT strftime(#time, entry_date) AS time_granularity, "
-            + "COUNT(*) AS bounce "
-            + "FROM server_logs "
-            + "WHERE pages_viewed = 1 "
-            + "GROUP BY time_granularity "
-            + "ORDER BY time_granularity;";
+            "SELECT strftime(#time, sl.entry_date) AS time_granularity, "
+            + "COUNT(*) AS bounce, "
+            + "sl.entry_date AS time_stamp "
+            + "FROM server_logs sl "
+            + "INNER JOIN impressions i ON sl.id = i.id "
+            + "WHERE sl.pages_viewed = 1 #filters";
 
     public static String BOUNCE_BY_TIME =
-            "SELECT strftime(#time, entry_date) AS time_granularity,"
-            + "COUNT(CASE WHEN (strftime('%s', exit_date) - strftime('%s', entry_date)) <= 2 THEN 1 END) AS bounce "
-            + "FROM server_logs "
-            + "GROUP BY time_granularity "
-            + "ORDER BY time_granularity;";
+            "SELECT strftime(#time, sl.entry_date) AS time_granularity,"
+            + "COUNT(CASE WHEN (strftime('%s', sl.exit_date) - strftime('%s', sl.entry_date)) <= 2 THEN 1 END) AS bounce, "
+            + "sl.entry_date AS time_stamp "
+            + "FROM server_logs sl "
+            + "INNER JOIN impressions i ON sl.id = i.id "
+            + "WHERE 1=1 #filters";
 
     public static String CONVERSIONS =
-            "SELECT strftime(#time, entry_date) AS time_granularity, "
-            + "COUNT(*) AS conversions "
-            + "FROM server_logs "
-            + "WHERE conversion = 'Yes' "
-            + "GROUP BY time_granularity "
-            + "ORDER BY time_granularity;";
+            "SELECT strftime(#time, sl.entry_date) AS time_granularity, "
+            + "COUNT(*) AS conversions, "
+            + "sl.entry_date AS time_stamp "
+            + "FROM server_logs sl "
+            + "INNER JOIN impressions i ON sl.id = i.id "
+            + "WHERE sl.conversion = 'Yes' #filters";
 
     public static String COST =
-            "SELECT strftime(#time, date) AS time_granularity, "
-            + "SUM(click_cost) "
-            + "FROM click "
-            + "GROUP BY time_granularity "
-            + "ORDER BY time_granularity;";
+            "SELECT strftime(#time, c.date) AS time_granularity, "
+            + "SUM(c.click_cost), "
+            + "c.date AS time_stamp "
+            + "FROM click c "
+            + "INNER JOIN impressions i ON c.id = i.id "
+            + "WHERE 1=1 #filters";
 
-    public static String CTR = "";
+    public static String CTR =
+            "SELECT strftime(#time, c.date) AS time_granularity, "
+            + "COUNT(*) * 1.0 / (SELECT COUNT(*) FROM impressions i WHERE strftime(#time, i.date) = strftime(#time, c.date)) AS ctr, "
+            + "c.date AS time_stamp "
+            + "FROM click c "
+            + "INNER JOIN impressions i ON c.id = i.id "
+            + "WHERE 1=1 #filters";
 
-    public static String CPA = "";
+    public static String CPA =
+            "SELECT strftime(#time, c.date) AS time_granularity, "
+            + "SUM(c.click_cost) * 1.0 / COUNT(CASE WHEN sl.conversion = 'Yes' THEN 1 END), "
+            + "c.date AS time_stamp "
+            + "FROM click c "
+            + "INNER JOIN impressions i ON c.id = i.id "
+            + "INNER JOIN server_logs sl ON c.id = sl.id AND c.date = sl.entry_date "
+            + "WHERE 1=1 #filters";
 
-    public static String CPC = "";
+    public static String CPC =
+            "SELECT strftime(#time, c.date) AS time_granularity, "
+            + "SUM(c.click_cost) * 1.0 / COUNT(*), "
+            + "c.date AS time_stamp "
+            + "FROM click c "
+            + "INNER JOIN impressions i ON c.id = i.id "
+            + "WHERE 1=1 #filters";
 
-    public static String CPM = "";
+    public static String CPM =
+            "SELECT strftime(#time, i.date) AS time_granularity, "
+            + "SUM(i.impression_cost) * 0.001 AS cpm, "
+            + "i.date AS time_stamp "
+            + "FROM impressions i "
+            + "WHERE 1=1 #filters";
 
-    public static String BOUNCE_RATE_BY_PAGES = "";
+    public static String BOUNCE_RATE_BY_PAGES =
+            "SELECT strftime(#time, sl.entry_date) AS time_granularity, "
+            + "COUNT(CASE WHEN sl.pages_viewed = 1 THEN 1 END) * 1.0 / COUNT(*) AS bounce_rate, "
+            + "sl.entry_date AS time_stamp "
+            + "FROM server_logs sl "
+            + "INNER JOIN impressions i ON sl.id = i.id "
+            + "WHERE 1 = 1 #filters";
 
-    public static String BOUNCE_RATE_BY_TIME = "";
+    public static String BOUNCE_RATE_BY_TIME =
+            "SELECT strftime(#time, sl.entry_date) AS time_granularity,"
+            + "COUNT(CASE WHEN (strftime('%s', sl.exit_date) - strftime('%s', sl.entry_date)) <= 2 THEN 1 END) * 1.0 / COUNT(*) AS bounce_rate, "
+            + "sl.entry_date AS time_stamp "
+            + "FROM server_logs sl "
+            + "INNER JOIN impressions i ON sl.id = i.id "
+            + "WHERE 1=1 #filters";
 
     private final Connection connection;
     private static final Logger logger = LogManager.getLogger(MetricsCalculatorModel.class);
@@ -94,145 +137,6 @@ public class MetricsCalculatorModel {
     public MetricsCalculatorModel(Connection connection) {
         this.connection = connection;
     }
-
-    public int calculateImpressions() {
-        String sqlStatement = "SELECT COUNT(*) FROM impressions";
-        try {
-            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
-            if (rs.next()) {
-                return rs.getInt(1);
-            }
-        } catch (SQLException e) {
-            logger.error("SQL exception");
-        }
-        return -1;
-    }
-
-    public int calculateClicks() {
-        String sqlStatement = "SELECT COUNT(*) FROM click";
-        try {
-            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
-            if (rs.next()) {
-                return rs.getInt(1);
-            }
-        } catch (SQLException e) {
-            logger.error("SQL exception");
-        }
-        return -1;
-    }
-
-    public int calculateUniques() {
-        String sqlStatement = "SELECT COUNT(DISTINCT id) FROM click";
-        try {
-            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
-            if (rs.next()) {
-                return rs.getInt(1);
-            }
-        } catch (SQLException e) {
-            logger.error("SQL exception");
-        }
-        return -1;
-    }
-
-    public int bounceByPage() {
-        String sqlStatement = "SELECT COUNT(*) FROM server_logs WHERE pages_viewed = 1";
-        try {
-            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
-            if (rs.next()) {
-                return rs.getInt(1);
-            }
-        } catch (SQLException e) {
-            logger.error("SQL exception");
-        }
-        return -1;
-    }
-
-    public int bounceByTime() {
-        String sqlStatement = "SELECT COUNT(CASE WHEN (strftime('%s', exit_date) - strftime('%s', entry_date)) <= 2 THEN 1 END) AS bounce FROM server_logs ";
-        try {
-            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
-            if (rs.next()) {
-                return rs.getInt(1);
-            }
-        } catch (SQLException e) {
-            logger.error("SQL exception");
-        }
-        return -1;
-    }
-
-    public int calculateConversions() {
-        String sqlStatement = "SELECT COUNT(*) FROM server_logs WHERE conversion = 'Yes'";
-        try {
-            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
-            if (rs.next()) {
-                return rs.getInt(1);
-            }
-        } catch (SQLException e) {
-            logger.error("SQL exception");
-        }
-        return -1;
-    }
-
-    public int calculateCost() {
-        String sqlStatement = "SELECT SUM(click_cost) FROM click";
-        try {
-            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
-            if (rs.next()) {
-                return rs.getInt(1);
-            }
-        } catch (SQLException e) {
-            logger.error("SQL exception");
-        }
-        return -1;
-    }
-
-    public double calculateCTR() {
-        return (double) calculateClicks() / calculateImpressions();
-    }
-
-    public double calculateCPA() {
-        return (double) calculateCost() / calculateConversions();
-    }
-
-    public double calculateCPC() {
-        return (double) calculateCost() / calculateClicks();
-    }
-
-    public double calculateCPM() {
-        return (double) calculateCost() * 0.001 / calculateImpressions();
-    }
-
-    public double calculateBounceRateByPages() {
-        return (double) bounceByPage() / calculateClicks();
-    }
-
-    public double calculateBounceRateByTime() {
-        return (double) bounceByTime() / calculateClicks();
-    }
-
-    // ------ Metrics Over Time --------------
-
-    /*public ArrayList<Double> impressionInterval(){
-        String sqlStatement = "SELECT EXTRACT(DAY FROM date) AS day,"
-            + "SUM(impression_cost),"
-            + "FROM impressions,"
-            + "GROUP BY EXTRACT(DAY FROM date),"
-            + "ORDER BY day";
-        try {
-            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
-            ArrayList<Double> data = new ArrayList<>();
-            if (rs.next()){
-                while (rs.next()){
-                    data.add(rs.getDouble(0));
-                }
-                return data;
-            }
-        }
-        catch (SQLException e){
-            logger.error("SQL Exception");
-        }
-        return new ArrayList<>();
-    }*/
 
     public ArrayList<Pair<String,Double>> getMetricsOverTime(String timeGranularity, String metric) {
         String sqlStatement = metric.replaceAll("#time", timeGranularity);
@@ -252,10 +156,90 @@ public class MetricsCalculatorModel {
         return results;
     }
 
+    private String getBaseSql(String metric) {
+        switch (metric) {
+            case "impressions":
+                return MetricsCalculatorModel.IMPRESSIONS;
+            case "clicks":
+                return MetricsCalculatorModel.CLICKS;
+            case "uniques":
+                return MetricsCalculatorModel.UNIQUES;
+            case "bouncesByPage":
+                return MetricsCalculatorModel.BOUNCE_BY_PAGE;
+            case "bouncesByTime":
+                return MetricsCalculatorModel.BOUNCE_BY_TIME;
+            case "conversions":
+                return MetricsCalculatorModel.CONVERSIONS;
+            case "cost":
+                return MetricsCalculatorModel.COST;
+            case "ctr":
+                return MetricsCalculatorModel.CTR;
+            case "cpa":
+                return MetricsCalculatorModel.CPA;
+            case "cpc":
+                return MetricsCalculatorModel.CPC;
+            case "cpm":
+                return MetricsCalculatorModel.CPM;
+            case "bounceRateByPage":
+                return MetricsCalculatorModel.BOUNCE_RATE_BY_PAGES;
+            case "bounceRateByTime":
+                return MetricsCalculatorModel.BOUNCE_RATE_BY_TIME;
+        }
+        return "";
+    }
+
+    private String parseFilters(ArrayList<Filter> filters) {
+        StringBuilder sql = new StringBuilder();
+        for (Filter filter : filters) {
+            switch (filter.getFilterType()) {
+                case "date_start":
+                    return sql.append("AND time_stamp >= ").append(filter.getFilterValue()).append(" ").toString();
+                case "date_end":
+                    return sql.append("AND time_stamp <= ").append(filter.getFilterValue()).append(" ").toString();
+                case "gender":
+                    return sql.append("AND i.gender = ").append(filter.getFilterValue()).append(" ").toString();
+                case "age":
+                    return sql.append("AND i.age_group = ").append(filter.getFilterValue()).append(" ").toString();
+                case "income":
+                    return sql.append("AND i.income = ").append(filter.getFilterValue()).append(" ").toString();
+                case "context":
+                    return sql.append("AND i.context = ").append(filter.getFilterValue()).append(" ").toString();
+            }
+        }
+        return "";
+    }
+
+    public ArrayList<Pair<String,Double>> getFilteredMetricsOverTime(String timeGranularity, String metric, ArrayList<Filter> filters) {
+        String sqlStatement = getBaseSql(metric).replaceAll("#time", timeGranularity).replace("#filters", parseFilters(filters));
+        if (!timeGranularity.equals(MetricsCalculatorModel.ALL)) {
+            sqlStatement = sqlStatement + "GROUP BY time_granularity ORDER BY time_granularity;";
+        } else {
+            sqlStatement = sqlStatement + ";";
+        }
+        ArrayList<Pair<String,Double>> results = new ArrayList<>();
+        try {
+
+            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
+
+            while (rs.next()){
+                results.add(new Pair<>(rs.getString(1), Double.parseDouble(rs.getString(2))));
+            }
+            return results;
+
+        }
+        catch (SQLException e){
+
+            logger.error("SQL Exception");
+        }
+        return results;
+    }
+
     public static void main(String[] args) {
         DatabaseModel dm = new DatabaseModel();
         MetricsCalculatorModel mc = new MetricsCalculatorModel(dm.getConnection());
-        ArrayList<Pair<String, Double>> results = mc.getMetricsOverTime(MetricsCalculatorModel.WEEKS, MetricsCalculatorModel.COST);
+        ArrayList<Filter> filters = new ArrayList<>();
+        filters.add(new Filter("age", "'25-34'"));
+        ArrayList<Pair<String, Double>> results = mc.getFilteredMetricsOverTime(MetricsCalculatorModel.WEEKS, "bounceRateByTime", filters);
         for (Pair<String, Double> pair : results) {
             System.out.println(pair.toString());
         }
