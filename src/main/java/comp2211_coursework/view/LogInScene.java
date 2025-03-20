@@ -107,7 +107,7 @@ public class LogInScene extends BaseScene{
     returnButton.setOnAction(event -> programWindow.startScene(false));
     checkCredentialsButton.setOnAction(event -> {
       if (this.loginController.validateUser(usernameField.getText(), passwordField.getText())) {
-        programWindow.dashboardScene(admin);
+        programWindow.dashboardScene(admin, usernameField.getText());
       }
       else {
         logInPopup.show(programWindow.getStage());
