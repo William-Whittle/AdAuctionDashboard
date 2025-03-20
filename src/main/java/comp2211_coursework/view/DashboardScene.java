@@ -5,6 +5,8 @@ import comp2211_coursework.Controller;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import comp2211_coursework.DashboardController;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
@@ -29,6 +31,7 @@ import org.apache.logging.log4j.Logger;
 public class DashboardScene extends BaseScene{
 
 	private static final Logger logger = LogManager.getLogger(DashboardScene.class);
+	private final DashboardController dashboardController;
 
 	private Button returnButton, chartPageButton, settingsButton, saveButton;
 
@@ -56,6 +59,7 @@ public class DashboardScene extends BaseScene{
 		super(pWindow);
 		this.admin = admin;
 		controller = new Controller();
+		dashboardController = new DashboardController();
 		logger.info("Setting up page");
 	}
 
@@ -379,5 +383,32 @@ public class DashboardScene extends BaseScene{
 		returnButton.setOnAction(event -> programWindow.startScene(admin));
 		chartPageButton.setOnAction(event -> programWindow.chartScene(admin));
 		settingsButton.setOnAction(event -> programWindow.settingsScene(admin));
+		saveButton.setOnAction(event -> {
+			String selectedGender = gender.getValue();
+			String selectedAge = "";
+			if(ageGroup.getSelectedToggle() != null) {
+				selectedAge = ((ToggleButton) ageGroup.getSelectedToggle()).getText();
+			}
+			String selectedContext = "";
+			if(contextGroup.getSelectedToggle() != null) {
+				selectedContext = ((ToggleButton) contextGroup.getSelectedToggle()).getText();
+			}
+
+			String startDateText = startDate.getText();
+			String endDateText = endDate.getText();
+
+			String config = "Gender: " + selectedGender +
+							", Age: " + selectedAge +
+							", Context: " + selectedContext +
+							", Start Date: " + startDateText +
+							", End Date: " + endDateText;
+
+			boolean saved = dashboardController.saveFilterConfiguration(config);
+			if (saved) {
+				logger.info("Filter configuration has been saved Successfully");
+			} else {
+				logger.warn("Failed to save filter configuration");
+			}
+		});
 	}
 }
