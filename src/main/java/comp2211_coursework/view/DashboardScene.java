@@ -33,7 +33,7 @@ public class DashboardScene extends BaseScene{
 	private static final Logger logger = LogManager.getLogger(DashboardScene.class);
 	private final DashboardController dashboardController;
 
-	private Button returnButton, chartPageButton, settingsButton, saveButton;
+	private Button returnButton, chartPageButton, settingsButton, saveButton, importButton;
 
 	private TextField startDate, endDate;
 
@@ -340,8 +340,18 @@ public class DashboardScene extends BaseScene{
 		vBox2.setAlignment(Pos.CENTER);
 		vBox2.getChildren().addAll(hBox4, hBox5, hBox6);
 
+		var other = new Label("Other:");
+		other.getStyleClass().add("label");
+
 		saveButton = new Button("Save");
 		saveButton.getStyleClass().add("button");
+
+		importButton = new Button("Import");
+		importButton.getStyleClass().add("button");
+
+		var hBox7 = new HBox(10);
+		hBox7.setAlignment(Pos.CENTER);
+		hBox7.getChildren().addAll(saveButton, importButton);
 
 		var vBox3 = new VBox(5);
 		vBox3.setAlignment(Pos.CENTER);
@@ -363,7 +373,7 @@ public class DashboardScene extends BaseScene{
 		var vBox7 = new VBox(15);
 		vBox7.setAlignment(Pos.CENTER);
 		vBox7.setMaxHeight(programWindow.getHeight()/1.1);
-		vBox7.getChildren().addAll(filters, vBox3, vBox4, vBox5, vBox6, saveButton);
+		vBox7.getChildren().addAll(filters, vBox3, vBox4, vBox5, vBox6, other, hBox7);
 
 		var filterScroll = new ScrollPane();
 		filterScroll.setMinWidth(programWindow.getWidth()/3.2);
