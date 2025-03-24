@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 import comp2211_coursework.DashboardController;
+import comp2211_coursework.util.EmailSender;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
@@ -67,7 +68,7 @@ public class DashboardScene extends BaseScene{
 		dashboardController = new DashboardController();
 
 		periodDropdown = new ComboBox<>();
-		periodDropdown.setValue("Days");
+		periodDropdown.setValue("All");
 
 		logger.info("Setting up page");
 	}
@@ -168,23 +169,23 @@ public class DashboardScene extends BaseScene{
 			filters.add(new Filter("context", contextDropdown.getValue()));
 		}
 
-		String timeGranularity = periodDropdown.getValue();
+		String timeGranularity = "All";
 
 		updateMetricVal("Impressions", String.valueOf(controller.getImpressions(timeGranularity, filters)));
 		updateMetricVal("Clicks", String.valueOf(controller.getClicks(timeGranularity, filters)));
 		updateMetricVal("Uniques", String.valueOf(controller.getClicks(timeGranularity, filters)));
 		updateMetricVal("Bounces", String.valueOf(controller.getBouncesByPage(timeGranularity, filters)));
 		updateMetricVal("Conversions", String.valueOf(controller.getConversions(timeGranularity, filters)));
-		updateMetricVal("Total Cost", String.valueOf(controller.getCost(timeGranularity, filters)));
-		updateMetricVal("CTR", String.valueOf(controller.getCTR(timeGranularity, filters)));
-		updateMetricVal("CPA", String.valueOf(controller.getCPA(timeGranularity, filters)));
-		updateMetricVal("CPC", String.valueOf(controller.getCPC(timeGranularity, filters)));
-		updateMetricVal("CPM", String.valueOf(controller.getCPM(timeGranularity, filters)));
+		updateMetricVal("Total Cost", String.valueOf(Math.round(controller.getCost(timeGranularity, filters) * 1000.0) / 1000.0));
+		updateMetricVal("CTR", String.valueOf(Math.round(controller.getCTR(timeGranularity, filters) * 1000.0) / 1000.0));
+		updateMetricVal("CPA", String.valueOf(Math.round(controller.getCPA(timeGranularity, filters) * 1000.0) / 1000.0));
+		updateMetricVal("CPC", String.valueOf(Math.round(controller.getCPC(timeGranularity, filters) * 1000.0) / 1000.0));
+		updateMetricVal("CPM", String.valueOf(Math.round(controller.getCPM(timeGranularity, filters) * 1000.0) / 1000.0));
 		if (bounce.equals("page")) {
-			updateMetricVal("Bounce Rate", String.valueOf(controller.getBounceRateByPage(timeGranularity, filters)));
+			updateMetricVal("Bounce Rate", String.valueOf(Math.round(controller.getBounceRateByPage(timeGranularity, filters) * 1000.0) / 1000.0));
 		}
 		else {
-			updateMetricVal("Bounce Rate", String.valueOf(controller.getBounceRateByTime(timeGranularity, filters)));
+			updateMetricVal("Bounce Rate", String.valueOf(Math.round(controller.getBounceRateByTime(timeGranularity, filters) * 1000.0) / 1000.0));
 		}
 	}
 
@@ -239,8 +240,8 @@ public class DashboardScene extends BaseScene{
 		//Dropdown menu for period
 		Label periodLabel = new Label("Period:");
 		var periodDropdown = new ComboBox<>();
-		periodDropdown.setValue("Days"); // Default selection
-		periodDropdown.getItems().addAll("Years", "Months", "Weeks", "Days", "Hours", "Minutes", "Seconds");
+		periodDropdown.setValue("All"); // Default selection
+		periodDropdown.getItems().addAll("All", "Years", "Months", "Weeks", "Days");
 
 		HBox dropdownContainer = new HBox(10, periodLabel, periodDropdown); // Spacing of 10px
 		dropdownContainer.setPadding(new Insets(10));
@@ -279,14 +280,14 @@ public class DashboardScene extends BaseScene{
 		endDate.setMaxWidth(programWindow.getWidth()/5.0);
 		endDate.getStyleClass().add("text-field");
 
-		var gen = new Label("Gender");
+		var gen = new Label("Gender:");
 		gen.getStyleClass().add("label");
 
 		genderDropdown = new ComboBox<>();
 		genderDropdown.getItems().addAll("Male", "Female");
 		genderDropdown.setValue("Male");
 
-		var age = new Label("label");
+		var age = new Label("Age:");
 		age.getStyleClass().add("label");
 
 		var context = new Label("Context:");
@@ -426,6 +427,37 @@ public class DashboardScene extends BaseScene{
 		});
 		applyFiltersButton.setOnAction(event -> {
 			updateMetrics();
+		});
+		importButton.setOnAction(event -> {
+			FileChooser fileChooser = new FileChooser();
+			fileChooser.setTitle("Choose a file to import");
+
+			fileChooser.setInitialDirectory(new File(System.getProperty("user.home")));
+
+			String osName = System.getProperty("os.name").toLowerCase();
+			if (osName.contains("win")) {
+				//for windows
+				File[] roots = File.listRoots();
+				if (roots != null && roots.length > 0) {
+					fileChooser.setInitialDirectory(roots[0]);
+				}
+			} else {
+				// others use this
+				fileChooser.setInitialDirectory(new File("/"));
+			}
+
+			fileChooser.getExtensionFilters().addAll(
+					new FileChooser.ExtensionFilter("CSV Files", ".csv"),
+					new FileChooser.ExtensionFilter("All Files", ".*")
+			);
+
+			File selectedFile = fileChooser.showOpenDialog(programWindow.getStage());
+			if (selectedFile != null) {
+				EmailSender.sendEmailWithTemplate("ai4g23@soton.ac.uk", "import", "User");
+				logger.info("Imported file: " + selectedFile.getAbsolutePath());
+			} else {
+				logger.warn("File selection cancelled.");
+			}
 		});
 	}
 }

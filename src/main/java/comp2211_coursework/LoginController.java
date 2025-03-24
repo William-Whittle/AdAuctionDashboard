@@ -8,6 +8,7 @@ import org.apache.logging.log4j.Logger;
 
 import javax.xml.crypto.Data;
 import java.sql.Connection;
+import java.sql.SQLException;
 
 public class LoginController {
 
@@ -28,5 +29,13 @@ public class LoginController {
 
     public boolean validateUser(String username, String password) {
         return databaseModel.validateUser(username, password);
+    }
+
+    public void clearConnection() {
+        try {
+            connection.close();
+        } catch (SQLException e) {
+            logger.error("Failed to clear connection");
+        }
     }
 }

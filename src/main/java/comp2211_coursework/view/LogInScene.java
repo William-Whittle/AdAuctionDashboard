@@ -1,9 +1,6 @@
 package comp2211_coursework.view;
 
 import comp2211_coursework.LoginController;
-import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -107,7 +104,8 @@ public class LogInScene extends BaseScene{
     returnButton.setOnAction(event -> programWindow.startScene(false));
     checkCredentialsButton.setOnAction(event -> {
       if (this.loginController.validateUser(usernameField.getText(), passwordField.getText())) {
-        programWindow.dashboardScene(admin, usernameField.getText());
+        loginController.clearConnection();
+        programWindow.dashboardScene(admin, usernameField.getText(), "page");
       }
       else {
         logInPopup.show(programWindow.getStage());
