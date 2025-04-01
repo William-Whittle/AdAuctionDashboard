@@ -51,7 +51,7 @@ public class DashboardScene extends BaseScene{
 		"CTR", "CPA", "CPC", "CPM", "Bounce Rate"
 	);
 
-	private final Map<String, VBox> metricBoxes = new HashMap<>();
+	private final Map<String, MetricCard> metricCards = new HashMap<>();
 
 	private Controller controller;
 
@@ -61,11 +61,16 @@ public class DashboardScene extends BaseScene{
 
 	public DashboardScene(ProgramWindow pWindow, boolean admin, String username, String bounce) {
 		super(pWindow);
+		logger.info("Initiating dashboard scene");
 		this.admin = admin;
 		this.username = username;
 		this.bounce = bounce;
+
 		controller = new Controller();
+		logger.info("Initiating controller");
+
 		dashboardController = new DashboardController();
+		logger.info("Initiating dashboard controller");
 
 		periodDropdown = new ComboBox<>();
 		periodDropdown.setValue("All");
@@ -80,6 +85,8 @@ public class DashboardScene extends BaseScene{
 		grid.setHgap(10); // Horizontal gap between boxes
 		grid.setVgap(10); // Vertical gap between rows
 
+		var cardSize = programWindow.getWidth() / 5 - 25;
+
 		int numCols = 3;
 		int numRows = 4;
 
@@ -88,11 +95,13 @@ public class DashboardScene extends BaseScene{
 			for (int col = 0; col < numCols; col++) {
 				if (metricIndex < metricNames.size()) {
 					String metricName = metricNames.get(metricIndex);
-					VBox box = createBox(metricName);
-					grid.add(box, col, row);
+					MetricCard card = new MetricCard(cardSize , metricName);
+					card.setOnMouseClicked(e -> {}); // open related graph
+
+					grid.add(card, col, row);
 
 					// Store reference for later access
-					metricBoxes.put(metricName, box);
+					metricCards.put(metricName, card);
 
 					metricIndex++;
 				}
@@ -107,44 +116,18 @@ public class DashboardScene extends BaseScene{
 		return scrollPane;
 	}
 
-	private VBox createBox(String metricName) {
-		VBox box = new VBox();
-		box.setPadding(new Insets(10));
-		box.setSpacing(5);
-		box.setPrefSize(200, 100);
-		box.getStyleClass().add("grid-box");
-
-		Label titleLabel = new Label(metricName);
-		titleLabel.getStyleClass().add("metric-title");
-
-		Label valueLabel = new Label("0");
-		valueLabel.getStyleClass().add("metric-value");
-
-		box.getChildren().addAll(titleLabel, valueLabel);
-
-		box.setOnMouseClicked(event -> {
-			logger.info("Clicked on: " + metricName);
-		});
-
-		return box;
-	}
-
-	public VBox getMetricBox(String metricName) {
-		return metricBoxes.get(metricName);
+	public MetricCard getMetricCard(String metricName) {
+		return metricCards.get(metricName);
 	}
 
 	public void updateMetricVal(String metricName, String newValue) {
-		VBox box = getMetricBox(metricName);
-		if (box != null) {
-			for (var node : box.getChildren()) {
-				if (node instanceof Label label && label.getStyleClass().contains("metric-value")){
-					label.setText(newValue);
-					logger.info("Updated " + metricName + " to " + newValue);
-					return;
-				}
-			}
+		var card = getMetricCard(metricName);
+		if (card != null) {
+			card.setValue(newValue);
+			logger.info("Updated " + metricName + " to " + newValue);
+
 		} else {
-			logger.warn("Metric box for " + metricName + " not found!");
+			logger.warn("Metric card for " + metricName + " not found!");
 		}
 	}
 
@@ -169,24 +152,35 @@ public class DashboardScene extends BaseScene{
 			filters.add(new Filter("context", contextDropdown.getValue()));
 		}
 
-		String timeGranularity = "All";
+		String timeGranularity = periodDropdown.getValue();
 
 		updateMetricVal("Impressions", String.valueOf(controller.getImpressions(timeGranularity, filters)));
+		logger.info("Updating Impressions");
 		updateMetricVal("Clicks", String.valueOf(controller.getClicks(timeGranularity, filters)));
+		logger.info("Updating Clicks");
 		updateMetricVal("Uniques", String.valueOf(controller.getClicks(timeGranularity, filters)));
+		logger.info("Updating Uniques");
 		updateMetricVal("Bounces", String.valueOf(controller.getBouncesByPage(timeGranularity, filters)));
+		logger.info("Updating Bounce");
 		updateMetricVal("Conversions", String.valueOf(controller.getConversions(timeGranularity, filters)));
+		logger.info("Updating Conversions");
 		updateMetricVal("Total Cost", String.valueOf(Math.round(controller.getCost(timeGranularity, filters) * 1000.0) / 1000.0));
+		logger.info("Updating Cost");
 		updateMetricVal("CTR", String.valueOf(Math.round(controller.getCTR(timeGranularity, filters) * 1000.0) / 1000.0));
+		logger.info("Updating CTR");
 		updateMetricVal("CPA", String.valueOf(Math.round(controller.getCPA(timeGranularity, filters) * 1000.0) / 1000.0));
+		logger.info("Updating CPA");
 		updateMetricVal("CPC", String.valueOf(Math.round(controller.getCPC(timeGranularity, filters) * 1000.0) / 1000.0));
+		logger.info("Updating CPC");
 		updateMetricVal("CPM", String.valueOf(Math.round(controller.getCPM(timeGranularity, filters) * 1000.0) / 1000.0));
+		logger.info("Updating CPM");
 		if (bounce.equals("page")) {
 			updateMetricVal("Bounce Rate", String.valueOf(Math.round(controller.getBounceRateByPage(timeGranularity, filters) * 1000.0) / 1000.0));
 		}
 		else {
 			updateMetricVal("Bounce Rate", String.valueOf(Math.round(controller.getBounceRateByTime(timeGranularity, filters) * 1000.0) / 1000.0));
 		}
+		logger.info("Bounce Rate");
 	}
 
 	@Override
