@@ -230,10 +230,11 @@ public class MetricsCalculatorModel {
             return results;
 
         }
-        catch (SQLException e){
+        catch (SQLException | NullPointerException e) {
 
             logger.error("SQL Exception");
+            results.add(new Pair<>("Database Empty", 0.0));
+            return results;
         }
-        return results;
     }
 }
