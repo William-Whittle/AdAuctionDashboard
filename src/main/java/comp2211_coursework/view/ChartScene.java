@@ -175,7 +175,15 @@ public class ChartScene extends BaseScene{
       case "CPA" -> controller.getValuesOverTime("cpa", timeGranularity, new ArrayList<>());
       case "CPC" -> controller.getValuesOverTime("cpc", timeGranularity, new ArrayList<>());
       case "CPM" -> controller.getValuesOverTime("cpm", timeGranularity, new ArrayList<>());
-      case "Bounce Rate" -> controller.getValuesOverTime("bounceRateByPage", timeGranularity, new ArrayList<>());
+      case "Bounce Rate" -> {
+        if (bounce.equals("page")) {
+          yield controller.getValuesOverTime("bounceRateByPage", timeGranularity, new ArrayList<>());
+        } else if (bounce.equals("time")) {
+          yield controller.getValuesOverTime("bounceRateByTime", timeGranularity, new ArrayList<>());
+        } else {
+          yield new ArrayList<>();
+        }
+      }
       default -> new ArrayList<>();
     };
   }
