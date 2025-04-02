@@ -241,11 +241,6 @@ public class DashboardScene extends BaseScene{
 		dropdownContainer.setPadding(new Insets(10));
 		toolBar.getChildren().add(dropdownContainer);
 
-		//Chart page button
-		chartPageButton = new Button("View Chart Page");
-		chartPageButton.getStyleClass().add("button");
-		toolBar.getChildren().add(chartPageButton);
-
 		toolBar.setAlignment(Pos.CENTER);
 
 		var mainVBox = new VBox();

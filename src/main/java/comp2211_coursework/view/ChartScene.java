@@ -108,7 +108,7 @@ public class ChartScene extends BaseScene{
     timeBox.getItems().addAll("Years", "Months", "Weeks", "Days");
     timeBox.setValue("Days");
     timeBox.getStyleClass().add("combo-box");
-
+    timeBox.valueProperty().addListener((observable) -> {updateGraph();});
     var timeInterval = new Label("Time Interval:");
     timeInterval.getStyleClass().add("label");
 
@@ -145,9 +145,11 @@ public class ChartScene extends BaseScene{
     yAxis = new NumberAxis();
 
     graph = new LineChart<>(xAxis, yAxis);
+    graph.setAnimated(false);
   }
 
   public void updateGraph() {
+    graph.getData().clear();
     xAxis.setLabel(timeBox.getValue());
     yAxis.setLabel(metric);
     ArrayList<Pair<String, Double>> values = getValues(timeBox.getValue());
