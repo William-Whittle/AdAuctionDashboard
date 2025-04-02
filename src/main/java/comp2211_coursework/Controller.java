@@ -4,6 +4,7 @@ import java.sql.Statement;
 
 import comp2211_coursework.model.Filter;
 import comp2211_coursework.model.MetricsCalculatorModel;
+import javafx.util.Pair;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import java.io.BufferedReader;
@@ -185,6 +186,10 @@ public class Controller {
             case "Days" -> MetricsCalculatorModel.DAYS;
             default -> "";
         };
+    }
+
+    public ArrayList<Pair<String, Double>> getValuesOverTime(String metric, String timeGranularity, ArrayList<Filter> filters) {
+        return metricsCalculatorModel.getFilteredMetricsOverTime(getTimeGranularity(timeGranularity), metric, filters);
     }
 
     public int getImpressions(String timeGranularity, ArrayList<Filter> filters) {

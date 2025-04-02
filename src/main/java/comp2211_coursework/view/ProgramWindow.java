@@ -41,6 +41,11 @@ public class ProgramWindow {
         stage.setOnCloseRequest(ev -> App.getInstance().shutdown());
     }
 
+    public void setScene(BaseScene newScene) {
+        currentScene = newScene;
+        stage.setScene(newScene.getScene());
+    }
+
 
     public void loadScene(BaseScene newScene) {
 
@@ -69,10 +74,6 @@ public class ProgramWindow {
 
     public void logInScene(boolean admin) {
         loadScene(new LogInScene(this, admin));
-    }
-
-    public void chartScene(boolean admin, String username, String bounce){
-        loadScene(new ChartScene(this, admin, username, bounce));
     }
 
     public void settingsScene(boolean admin, String username, String bounce){

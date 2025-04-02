@@ -1,12 +1,19 @@
 package comp2211_coursework.view;
 
 import comp2211_coursework.CSVExporter;
+import comp2211_coursework.Controller;
 import comp2211_coursework.PDFExporter;
 import java.util.ArrayList;
 import java.util.Random;
+
+import comp2211_coursework.model.MetricsCalculatorModel;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
+import javafx.scene.chart.CategoryAxis;
+import javafx.scene.chart.LineChart;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -17,8 +24,11 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.util.Pair;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
+import javax.swing.*;
 
 public class ChartScene extends BaseScene{
 
@@ -30,12 +40,26 @@ public class ChartScene extends BaseScene{
   private CSVExporter csvExporter;
   private PDFExporter pdfExporter;
 
+  private final Controller controller;
+
+  private final String metric;
   private boolean admin;
+  private String username;
+  private String bounce;
 
-  private String username, bounce;
+  private final BaseScene previousScene;
 
-  public ChartScene(ProgramWindow programWindow, boolean admin, String username, String bounce){
+  private LineChart<String, Number> graph;
+
+  private CategoryAxis xAxis;
+
+  private NumberAxis yAxis;
+
+  public ChartScene(ProgramWindow programWindow, boolean admin, String username, String bounce, Controller controller, String metric, BaseScene dashboardScene){
     super(programWindow);
+    this.controller = controller;
+    this.metric = metric;
+    this.previousScene = dashboardScene;
     this.admin = admin;
     this.username = username;
     this.bounce = bounce;
@@ -81,8 +105,8 @@ public class ChartScene extends BaseScene{
     screenTop.setRight(hBox);
 
     timeBox = new ComboBox<>();
-    timeBox.getItems().addAll("Year", "Month", "Week", "Day", "Hour", "Minute", "Second");
-    timeBox.setValue("Year");
+    timeBox.getItems().addAll("Years", "Months", "Weeks", "Days");
+    timeBox.setValue("Days");
     timeBox.getStyleClass().add("combo-box");
 
     var timeInterval = new Label("Time Interval:");
@@ -92,22 +116,10 @@ public class ChartScene extends BaseScene{
     hBox1.setAlignment(Pos.CENTER);
     hBox1.getChildren().addAll(timeInterval, timeBox);
 
-    /*
-
-
-    ------------ Add Images For Charts Here ------------------
-
-
-     */
-    Image image1 = new Image("/Images/Metric_Visualisation.png");
-    ImageView imageView2 = new ImageView(image1);
-    imageView2.setFitWidth(500);
-    imageView2.setPreserveRatio(true);
-
-    var scrollPane = new ScrollPane();
-    scrollPane.setContent(imageView2);
-
-    //--------------------------------------------------------
+    buildGraph();
+    updateGraph();
+    var borderPane = new BorderPane();
+    borderPane.setCenter(graph);
 
     exportChartsButton = new Button("Export Charts");
     exportChartsButton.getStyleClass().add("button");
@@ -120,7 +132,7 @@ public class ChartScene extends BaseScene{
     hBox2.getChildren().addAll(exportChartsButton, exportDataButton);
 
     var pane = new VBox(10);
-    pane.getChildren().addAll(hBox1, scrollPane, hBox2);
+    pane.getChildren().addAll(hBox1, borderPane, hBox2);
 
     screen.setTop(screenTop);
     screen.setCenter(pane);
@@ -128,14 +140,50 @@ public class ChartScene extends BaseScene{
     initialiseButtonListeners();
   }
 
+  public void buildGraph() {
+    xAxis = new CategoryAxis();
+    yAxis = new NumberAxis();
+
+    graph = new LineChart<>(xAxis, yAxis);
+  }
+
+  public void updateGraph() {
+    xAxis.setLabel(timeBox.getValue());
+    yAxis.setLabel(metric);
+    ArrayList<Pair<String, Double>> values = getValues(timeBox.getValue());
+
+    XYChart.Series<String, Number> series = new XYChart.Series<>();
+
+    for (Pair<String, Double> pair : values) {
+      series.getData().add(new XYChart.Data<>(pair.getKey(), pair.getValue()));
+    }
+    graph.getData().add(series);
+  }
+
+  private ArrayList<Pair<String, Double>> getValues(String timeGranularity) {
+
+    return switch (metric) {
+      case "Impressions" -> controller.getValuesOverTime("impressions", timeGranularity, new ArrayList<>());
+      case "Clicks" -> controller.getValuesOverTime("clicks", timeGranularity, new ArrayList<>());
+      case "Uniques" -> controller.getValuesOverTime("uniques", timeGranularity, new ArrayList<>());
+      case "Bounces" -> controller.getValuesOverTime("bouncesByPage", timeGranularity, new ArrayList<>());
+      case "Conversions" -> controller.getValuesOverTime("conversions", timeGranularity, new ArrayList<>());
+      case "Total Cost" -> controller.getValuesOverTime("cost", timeGranularity, new ArrayList<>());
+      case "CTR" -> controller.getValuesOverTime("ctr", timeGranularity, new ArrayList<>());
+      case "CPA" -> controller.getValuesOverTime("cpa", timeGranularity, new ArrayList<>());
+      case "CPC" -> controller.getValuesOverTime("cpc", timeGranularity, new ArrayList<>());
+      case "CPM" -> controller.getValuesOverTime("cpm", timeGranularity, new ArrayList<>());
+      case "Bounce Rate" -> controller.getValuesOverTime("bounceRateByPage", timeGranularity, new ArrayList<>());
+      default -> new ArrayList<>();
+    };
+  }
+
   public void initialise() {
     logger.info("Initialising " + this.getClass().getName());
-    ArrayList<String> path = new ArrayList<>();
-    path.add("/Images/Metric_Visualisation.png");
   }
 
   public void initialiseButtonListeners(){
-    returnButton.setOnAction(event -> programWindow.dashboardScene(admin, username, bounce));
+    returnButton.setOnAction(event -> programWindow.setScene(previousScene));
     settingsButton.setOnAction(event -> programWindow.settingsScene(admin, username, bounce));
     exportChartsButton.setOnAction(event -> PDFExporter.exportFile(programWindow.getStage(), root));
     exportDataButton.setOnAction(event -> {

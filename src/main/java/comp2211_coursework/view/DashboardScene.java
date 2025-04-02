@@ -96,7 +96,7 @@ public class DashboardScene extends BaseScene{
 				if (metricIndex < metricNames.size()) {
 					String metricName = metricNames.get(metricIndex);
 					MetricCard card = new MetricCard(cardSize , metricName);
-					card.setOnMouseClicked(e -> {}); // open related graph
+					card.setOnMouseClicked(e -> {programWindow.loadScene(new ChartScene(programWindow, admin, username, bounce, controller, metricName, this));}); // open related graph
 
 					grid.add(card, col, row);
 
@@ -389,7 +389,6 @@ public class DashboardScene extends BaseScene{
 		logger.info("Initialising " + this.getClass().getName());
 		updateMetrics();
 		returnButton.setOnAction(event -> programWindow.startScene(admin));
-		chartPageButton.setOnAction(event -> programWindow.chartScene(admin, username, bounce));
 		settingsButton.setOnAction(event -> programWindow.settingsScene(admin, username, bounce));
 		saveButton.setOnAction(event -> {
 
