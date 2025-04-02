@@ -193,20 +193,26 @@ public class MetricsCalculatorModel {
         for (Filter filter : filters) {
             switch (filter.getFilterType()) {
                 case "date_start":
-                    return sql.append("AND time_stamp >= '").append(filter.getFilterValue()).append("' ").toString();
+                    sql.append("AND time_stamp >= '").append(filter.getFilterValue()).append("' ");
+                    break;
                 case "date_end":
-                    return sql.append("AND time_stamp <= '").append(filter.getFilterValue()).append("' ").toString();
+                    sql.append("AND time_stamp <= '").append(filter.getFilterValue()).append("' ");
+                    break;
                 case "gender":
-                    return sql.append("AND i.gender = '").append(filter.getFilterValue()).append("' ").toString();
+                    sql.append("AND i.gender = '").append(filter.getFilterValue()).append("' ");
+                    break;
                 case "age":
-                    return sql.append("AND i.age_group = '").append(filter.getFilterValue()).append("' ").toString();
+                    sql.append("AND i.age_group = '").append(filter.getFilterValue()).append("' ");
+                    break;
                 case "income":
-                    return sql.append("AND i.income = '").append(filter.getFilterValue()).append("' ").toString();
+                    sql.append("AND i.income = '").append(filter.getFilterValue()).append("' ");
+                    break;
                 case "context":
-                    return sql.append("AND i.context = '").append(filter.getFilterValue()).append(" ").toString();
+                    sql.append("AND i.context = '").append(filter.getFilterValue()).append("' ");
+                    break;
             }
         }
-        return "";
+        return sql.toString();
     }
 
     public ArrayList<Pair<String,Double>> getFilteredMetricsOverTime(String timeGranularity, String metric, ArrayList<Filter> filters) {

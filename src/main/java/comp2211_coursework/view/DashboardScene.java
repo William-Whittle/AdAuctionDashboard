@@ -277,10 +277,6 @@ public class DashboardScene extends BaseScene{
 		var gen = new Label("Gender:");
 		gen.getStyleClass().add("label");
 
-		genderDropdown = new ComboBox<>();
-		genderDropdown.getItems().addAll("Male", "Female");
-		genderDropdown.setValue("Male");
-
 		var age = new Label("Age:");
 		age.getStyleClass().add("label");
 
@@ -295,10 +291,6 @@ public class DashboardScene extends BaseScene{
 
 		importButton = new Button("Import");
 		importButton.getStyleClass().add("button");
-
-		var vBox4 = new VBox(5);
-		vBox4.setAlignment(Pos.CENTER);
-		vBox4.getChildren().addAll(gen, genderDropdown);
 
 		startDate = new TextField();
 		startDate.setPromptText("");
@@ -319,7 +311,7 @@ public class DashboardScene extends BaseScene{
 		genderBox.getChildren().addAll(gen, genderDropdown);
 
 		ageDropdown = new ComboBox<>();
-		ageDropdown.getItems().addAll("None", "<25", "25-34", "35-44", "45-54", "55-64", ">65");
+		ageDropdown.getItems().addAll("None", "<25", "25-34", "35-44", "45-54", ">54");
 		ageDropdown.setValue("None");
 
 		var ageBox = new VBox(5);
