@@ -7,13 +7,11 @@ import java.util.ArrayList;
 import java.util.Random;
 
 import comp2211_coursework.model.MetricsCalculatorModel;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
-import javafx.scene.chart.CategoryAxis;
-import javafx.scene.chart.LineChart;
-import javafx.scene.chart.NumberAxis;
-import javafx.scene.chart.XYChart;
+import javafx.scene.chart.*;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -34,7 +32,7 @@ public class ChartScene extends BaseScene{
 
   private static final Logger logger = LogManager.getLogger(ChartScene.class);
 
-  private Button settingsButton, returnButton, exportDataButton, exportChartsButton;
+  private Button settingsButton, returnButton, exportDataButton, exportChartsButton, histogramButton;
   private ComboBox<String> timeBox;
 
   private CSVExporter csvExporter;
@@ -48,6 +46,8 @@ public class ChartScene extends BaseScene{
   private String bounce;
 
   private final BaseScene previousScene;
+
+  private BorderPane graphPane;
 
   private LineChart<String, Number> graph;
 
@@ -98,6 +98,10 @@ public class ChartScene extends BaseScene{
     returnButton.getStyleClass().add("button");
 
     var hBox = new HBox(10);
+    if (metric.equals("Total Cost")) {
+      histogramButton = new Button("Show cost distribution");
+      hBox.getChildren().add(histogramButton);
+    }
     hBox.getChildren().addAll(settingsButton, returnButton);
 
     var screenTop = new BorderPane();
@@ -118,8 +122,8 @@ public class ChartScene extends BaseScene{
 
     buildGraph();
     updateGraph();
-    var borderPane = new BorderPane();
-    borderPane.setCenter(graph);
+    graphPane = new BorderPane();
+    graphPane.setCenter(graph);
 
     exportChartsButton = new Button("Export Charts");
     exportChartsButton.getStyleClass().add("button");
@@ -132,7 +136,7 @@ public class ChartScene extends BaseScene{
     hBox2.getChildren().addAll(exportChartsButton, exportDataButton);
 
     var pane = new VBox(10);
-    pane.getChildren().addAll(hBox1, borderPane, hBox2);
+    pane.getChildren().addAll(hBox1, graphPane, hBox2);
 
     screen.setTop(screenTop);
     screen.setCenter(pane);
@@ -192,6 +196,30 @@ public class ChartScene extends BaseScene{
     logger.info("Initialising " + this.getClass().getName());
   }
 
+  private BarChart<String, Number> buildHistogram() {
+    var xAxis = new CategoryAxis();
+    xAxis.setLabel("Cost");
+
+    var yAxis = new NumberAxis();
+    yAxis.setLabel("Amount");
+
+    BarChart<String, Number> histogram = new BarChart<>(xAxis, yAxis);
+
+    histogram.setAnimated(false);
+
+    var values = controller.getCostDistribution();
+
+    XYChart.Series<String, Number> series = new XYChart.Series<>();
+
+    for (Pair<String, Integer> pair : values) {
+      series.getData().add(new XYChart.Data<>(pair.getKey(), pair.getValue()));
+    }
+
+    histogram.getData().add(series);
+
+    return histogram;
+  }
+
   public void initialiseButtonListeners(){
     returnButton.setOnAction(event -> programWindow.setScene(previousScene));
     settingsButton.setOnAction(event -> programWindow.settingsScene(admin, username, bounce));
@@ -216,5 +244,17 @@ public class ChartScene extends BaseScene{
       csvExporter = new CSVExporter(uniqueFileName, data, headers);
       csvExporter.exportFile();
     });
+    if (histogramButton != null) {
+      histogramButton.setOnAction(event -> {
+        if (histogramButton.getText().equals("Show cost distribution")) {
+          graphPane.setCenter(buildHistogram());
+          histogramButton.setText("Show cost graph");
+        } else {
+          graphPane.setCenter(graph);
+          histogramButton.setText("Show cost distribution");
+        }
+      });
+    }
   }
+
 }

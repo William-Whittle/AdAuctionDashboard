@@ -243,4 +243,8 @@ public class Controller {
     public double getBounceRateByTime(String timeGranularity, ArrayList<Filter> filters) {
         return metricsCalculatorModel.getFilteredMetricsOverTime(getTimeGranularity(timeGranularity), "bounceRateByTime", filters).get(0).getValue();
     }
+
+    public ArrayList<Pair<String, Integer>> getCostDistribution() {
+        return metricsCalculatorModel.getClickDistribution();
+    }
 }

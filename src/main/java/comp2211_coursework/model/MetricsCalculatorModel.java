@@ -243,4 +243,40 @@ public class MetricsCalculatorModel {
             return results;
         }
     }
+
+    public ArrayList<Pair<String, Integer>> getClickDistribution() {
+        ArrayList<Pair<String, Integer>> distribution = new ArrayList<>();
+
+        String sqlStatement = "SELECT FLOOR(click_cost) AS cost, "
+                + "COUNT(*) "
+                + "FROM click "
+                + "GROUP BY cost "
+                + "ORDER BY cost;";
+
+        try {
+            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
+            int prev = -1;
+            while (rs.next()){
+
+                while (prev + 1 != rs.getInt(1)) {
+                    prev++;
+                    distribution.add(new Pair<>(prev + "-" + (prev + 1), 0));
+                }
+                prev++;
+                distribution.add(new Pair<>(rs.getInt(1) + "-" + (rs.getInt(1) + 1),rs.getInt(2)));
+            }
+            return distribution;
+
+        }
+        catch (SQLException | NullPointerException e) {
+
+            logger.error("SQL Exception");
+            distribution.add(new Pair<>("SQL Error", 0));
+            return distribution;
+        }
+
+    }
+
 }
+
+
