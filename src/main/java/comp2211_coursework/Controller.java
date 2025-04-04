@@ -247,4 +247,27 @@ public class Controller {
     public ArrayList<Pair<String, Integer>> getCostDistribution() {
         return metricsCalculatorModel.getClickDistribution();
     }
+
+    public ArrayList<Pair<Integer, Double>> getDataPerDayOfTheWeek(String metric, ArrayList<Filter> filters) {
+        return metricsCalculatorModel.getFilteredDayOfTheWeek(getMetricString(metric), filters);
+    }
+
+    private String getMetricString(String metric) {
+        return switch (metric) {
+            case "Impressions" -> "impressions";
+            case "Clicks" -> "clicks";
+            case "Uniques" -> "uniques";
+            case "Bouncespage" -> "bouncesByPage";
+            case "Bouncestime" -> "bouncesByTime";
+            case "Conversions" -> "conversions";
+            case "Total Cost" -> "cost";
+            case "CTR" -> "ctr";
+            case "CPA" -> "cpa";
+            case "CPC" -> "cpc";
+            case "CPM" -> "cpm";
+            case "Bounce Ratepage" -> "bounceRateByPage";
+            case "Bounce Ratetime" -> "bounceRateByTime";
+            default -> "";
+        };
+    }
 }

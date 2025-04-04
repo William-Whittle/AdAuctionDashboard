@@ -32,8 +32,8 @@ public class ChartScene extends BaseScene{
 
   private static final Logger logger = LogManager.getLogger(ChartScene.class);
 
-  private Button settingsButton, returnButton, exportDataButton, exportChartsButton, histogramButton;
-  private ComboBox<String> timeBox;
+  private Button settingsButton, returnButton, exportDataButton, exportChartsButton;
+  private ComboBox<String> timeBox, graphBox;
 
   private CSVExporter csvExporter;
   private PDFExporter pdfExporter;
@@ -98,10 +98,6 @@ public class ChartScene extends BaseScene{
     returnButton.getStyleClass().add("button");
 
     var hBox = new HBox(10);
-    if (metric.equals("Total Cost")) {
-      histogramButton = new Button("Show cost distribution");
-      hBox.getChildren().add(histogramButton);
-    }
     hBox.getChildren().addAll(settingsButton, returnButton);
 
     var screenTop = new BorderPane();
@@ -116,14 +112,33 @@ public class ChartScene extends BaseScene{
     var timeInterval = new Label("Time Interval:");
     timeInterval.getStyleClass().add("label");
 
-    var hBox1 = new HBox(10);
-    hBox1.setAlignment(Pos.CENTER);
-    hBox1.getChildren().addAll(timeInterval, timeBox);
-
     buildGraph();
     updateGraph();
     graphPane = new BorderPane();
     graphPane.setCenter(graph);
+
+    graphBox = new ComboBox<>();
+    graphBox.getItems().addAll("Line Graph", "Day of the Week Graph");
+    graphBox.setValue("Line Graph");
+    graphBox.getStyleClass().add("combo-box");
+    graphBox.valueProperty().addListener((observable) -> {
+      switch (graphBox.getValue()) {
+        case "Line Graph" -> graphPane.setCenter(graph);
+        case "Day of the Week Graph" -> graphPane.setCenter(buildDayOfTheWeekGraph());
+        case "Cost Distribution" -> graphPane.setCenter(buildHistogram());
+      }
+    });
+    if (metric.equals("Total Cost")) {
+      graphBox.getItems().add("Cost Distribution");
+    }
+    var chartLabel = new Label("Chart:");
+    timeInterval.getStyleClass().add("label");
+
+    var hBox1 = new HBox(10);
+    hBox1.setAlignment(Pos.CENTER);
+    hBox1.getChildren().addAll(timeInterval, timeBox, chartLabel, graphBox);
+
+
 
     exportChartsButton = new Button("Export Charts");
     exportChartsButton.getStyleClass().add("button");
@@ -220,6 +235,48 @@ public class ChartScene extends BaseScene{
     return histogram;
   }
 
+  private BarChart<String, Number> buildDayOfTheWeekGraph() {
+    var xAxis = new CategoryAxis();
+    xAxis.setLabel("Days");
+
+    var yAxis = new NumberAxis();
+    yAxis.setLabel(metric);
+
+    BarChart<String, Number> histogram = new BarChart<>(xAxis, yAxis);
+
+    histogram.setAnimated(false);
+
+    String metricToGet = metric;
+    if (metric.equals("Bounces") || metric.equals("Bounce Rate")) {
+      metricToGet += bounce;
+    }
+
+    var values = controller.getDataPerDayOfTheWeek(metricToGet, new ArrayList<>());
+
+    XYChart.Series<String, Number> series = new XYChart.Series<>();
+
+    for (Pair<Integer, Double> pair : values) {
+      series.getData().add(new XYChart.Data<>(getDay(pair.getKey()), pair.getValue()));
+    }
+
+    histogram.getData().add(series);
+
+    return histogram;
+  }
+
+  private String getDay(int day) {
+    return switch (day) {
+      case 0 -> "Sunday";
+      case 1 -> "Monday";
+      case 2 -> "Tuesday";
+      case 3 -> "Wednesday";
+      case 4 -> "Thursday";
+      case 5 -> "Friday";
+      case 6 -> "Saturday";
+      default -> "";
+    };
+  }
+
   public void initialiseButtonListeners(){
     returnButton.setOnAction(event -> programWindow.setScene(previousScene));
     settingsButton.setOnAction(event -> programWindow.settingsScene(admin, username, bounce));
@@ -244,17 +301,6 @@ public class ChartScene extends BaseScene{
       csvExporter = new CSVExporter(uniqueFileName, data, headers);
       csvExporter.exportFile();
     });
-    if (histogramButton != null) {
-      histogramButton.setOnAction(event -> {
-        if (histogramButton.getText().equals("Show cost distribution")) {
-          graphPane.setCenter(buildHistogram());
-          histogramButton.setText("Show cost graph");
-        } else {
-          graphPane.setCenter(graph);
-          histogramButton.setText("Show cost distribution");
-        }
-      });
-    }
   }
 
 }

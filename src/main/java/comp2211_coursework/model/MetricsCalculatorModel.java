@@ -25,6 +25,8 @@ public class MetricsCalculatorModel {
 
     public static String YEARS = "'%Y'";
 
+    public static String WEEKDAY = "'%w'";
+
 
     // Metrics query constants
 
@@ -138,24 +140,6 @@ public class MetricsCalculatorModel {
         this.connection = connection;
     }
 
-    public ArrayList<Pair<String,Double>> getMetricsOverTime(String timeGranularity, String metric) {
-        String sqlStatement = metric.replaceAll("#time", timeGranularity);
-        ArrayList<Pair<String,Double>> results = new ArrayList<>();
-        try {
-            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
-
-            while (rs.next()){
-                results.add(new Pair<>(rs.getString(1), Double.parseDouble(rs.getString(2))));
-            }
-            return results;
-
-        }
-        catch (SQLException e){
-            logger.error("SQL Exception");
-        }
-        return results;
-    }
-
     private String getBaseSql(String metric) {
         switch (metric) {
             case "impressions":
@@ -240,6 +224,28 @@ public class MetricsCalculatorModel {
 
             logger.error("SQL Exception");
             results.add(new Pair<>("Database Empty", 0.0));
+            return results;
+        }
+    }
+
+    public ArrayList<Pair<Integer,Double>> getFilteredDayOfTheWeek(String metric, ArrayList<Filter> filters) {
+        String sqlStatement = getBaseSql(metric).replaceAll("#time", MetricsCalculatorModel.WEEKDAY).replace("#filters", parseFilters(filters)).concat("GROUP BY time_granularity ORDER BY time_granularity;");
+
+        ArrayList<Pair<Integer,Double>> results = new ArrayList<>();
+        try {
+            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
+
+            while (rs.next()){
+
+                results.add(new Pair<>(rs.getInt(1), Double.parseDouble(rs.getString(2))));
+            }
+            return results;
+
+        }
+        catch (SQLException | NullPointerException e) {
+
+            logger.error("SQL Exception");
+            results.add(new Pair<>(-1, 0.0));
             return results;
         }
     }
