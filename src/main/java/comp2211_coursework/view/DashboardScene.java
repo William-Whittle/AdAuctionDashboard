@@ -5,6 +5,7 @@ import comp2211_coursework.Controller;
 
 import comp2211_coursework.model.Filter;
 import java.io.File;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -16,13 +17,7 @@ import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextField;
-import javafx.scene.control.ToggleButton;
-import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
@@ -31,6 +26,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
+import javafx.util.converter.LocalDateStringConverter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -39,11 +35,13 @@ public class DashboardScene extends BaseScene{
 	private static final Logger logger = LogManager.getLogger(DashboardScene.class);
 	private final DashboardController dashboardController;
 
-	private Button returnButton, chartPageButton, settingsButton, saveButton, importButton, applyFiltersButton;;
+	private Button returnButton, settingsButton, saveButton, importButton, applyFiltersButton;;
 
-	private TextField startDate, endDate;
+	private DatePicker startDate, endDate;
 
-	private ComboBox<String> periodDropdown, genderDropdown, ageDropdown, incomeDropdown, contextDropdown;
+	private ComboBox<String> periodDropdown;
+
+	private ArrayList<CheckBox> genderCheckBoxes, ageCheckBoxes, incomeCheckBoxes, contextCheckBoxes;
 
 	private final List<String> metricNames = List.of(
 		"Impressions", "Clicks", "Uniques",
@@ -133,23 +131,39 @@ public class DashboardScene extends BaseScene{
 
 	public void updateMetrics() {
 		ArrayList<Filter> filters = new ArrayList<>();
-		if (!startDate.getText().isEmpty()) {
-			filters.add(new Filter("date_start", startDate.getText()));
+
+		// add filters
+
+		if (startDate.getValue() != null) {
+			filters.add(new Filter("date_start", startDate.getValue().toString()));
 		}
-		if (!endDate.getText().isEmpty()) {
-			filters.add(new Filter("date_end", endDate.getText()));
+
+		if (endDate.getValue() != null) {
+			filters.add(new Filter("date_end", endDate.getValue().toString()));
 		}
-		if (!genderDropdown.getValue().equals("None")) {
-			filters.add(new Filter("gender", genderDropdown.getValue()));
+
+		for (CheckBox checkBox : genderCheckBoxes) {
+			if (checkBox.isSelected()) {
+				filters.add(new Filter("gender", checkBox.getText()));
+			}
 		}
-		if (!ageDropdown.getValue().equals("None")) {
-			filters.add(new Filter("age", ageDropdown.getValue()));
+
+		for (CheckBox checkBox : ageCheckBoxes) {
+			if (checkBox.isSelected()) {
+				filters.add(new Filter("age", checkBox.getText()));
+			}
 		}
-		if (!incomeDropdown.getValue().equals("None")) {
-			filters.add(new Filter("income", incomeDropdown.getValue()));
+
+		for (CheckBox checkBox : incomeCheckBoxes) {
+			if (checkBox.isSelected()) {
+				filters.add(new Filter("income", checkBox.getText()));
+			}
 		}
-		if (!contextDropdown.getValue().equals("None")) {
-			filters.add(new Filter("context", contextDropdown.getValue()));
+
+		for (CheckBox checkBox : contextCheckBoxes) {
+			if (checkBox.isSelected()) {
+				filters.add(new Filter("context", checkBox.getText()));
+			}
 		}
 
 		String timeGranularity = periodDropdown.getValue();
@@ -217,17 +231,11 @@ public class DashboardScene extends BaseScene{
 		hBox.setAlignment(Pos.TOP_RIGHT);
 		hBox.getChildren().addAll(settingsButton, returnButton);
 
-		//var hBoxTitle = new HBox(70);
-		//hBoxTitle.setAlignment(Pos.CENTER);
-		//hBoxTitle.getChildren().addAll(title, hBox);
-
 		var screenTop = new BorderPane();
 		screenTop.setCenter(title);
 		screenTop.setRight(hBox);
 
 		ScrollPane scrollPane = createScrollableGrid();
-
-		//screen.setTop(screenTop);
 
 		var toolBar = new HBox();
 
@@ -256,18 +264,21 @@ public class DashboardScene extends BaseScene{
 		var sDate = new Label("Start Date:");
 		sDate.getStyleClass().add("label");
 
-		startDate = new TextField();
-		startDate.setPromptText("");
+
+		// date formatter
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+		startDate = new DatePicker();
 		startDate.setMaxWidth(programWindow.getWidth()/5.0);
-		startDate.getStyleClass().add("text-field");
+
+		startDate.setConverter(new LocalDateStringConverter(formatter, formatter));
 
 		var eDate = new Label("End Date");
 		eDate.getStyleClass().add("label");
 
-		endDate = new TextField();
-		endDate.setPromptText("");
+		endDate = new DatePicker();
 		endDate.setMaxWidth(programWindow.getWidth()/5.0);
-		endDate.getStyleClass().add("text-field");
+		endDate.setConverter(new LocalDateStringConverter(formatter, formatter));
 
 		var gen = new Label("Gender:");
 		gen.getStyleClass().add("label");
@@ -275,11 +286,62 @@ public class DashboardScene extends BaseScene{
 		var age = new Label("Age:");
 		age.getStyleClass().add("label");
 
+		var income = new Label("Income");
+		income.getStyleClass().add("label");
+
 		var context = new Label("Context:");
 		context.getStyleClass().add("label");
 
-		var other = new Label("Other:");
-		other.getStyleClass().add("label");
+		// setup check boxes
+
+		genderCheckBoxes = new ArrayList<>();
+		genderCheckBoxes.add(new CheckBox("Male"));
+		genderCheckBoxes.add(new CheckBox("Female"));
+
+		ageCheckBoxes = new ArrayList<>();
+		ageCheckBoxes.add(new CheckBox("<25"));
+		ageCheckBoxes.add(new CheckBox("25-34"));
+		ageCheckBoxes.add(new CheckBox("35-44"));
+		ageCheckBoxes.add(new CheckBox("45-54"));
+		ageCheckBoxes.add(new CheckBox(">54"));
+
+		incomeCheckBoxes = new ArrayList<>();
+		incomeCheckBoxes.add(new CheckBox("Low"));
+		incomeCheckBoxes.add(new CheckBox("Medium"));
+		incomeCheckBoxes.add(new CheckBox("High"));
+
+		contextCheckBoxes = new ArrayList<>();
+		contextCheckBoxes.add(new CheckBox("News"));
+		contextCheckBoxes.add(new CheckBox("Shopping"));
+		contextCheckBoxes.add(new CheckBox("Social Media"));
+		contextCheckBoxes.add(new CheckBox("Blog"));
+		contextCheckBoxes.add(new CheckBox("Hobbies"));
+		contextCheckBoxes.add(new CheckBox("Travel"));
+
+		var genderGrid = new GridPane();
+		genderGrid.setHgap(10);
+		genderGrid.setVgap(10);
+		for (int i = 0; i < genderCheckBoxes.size(); i++) {
+			genderGrid.add(genderCheckBoxes.get(i), i % 3, i / 3);
+		}
+		var ageGrid = new GridPane();
+		ageGrid.setHgap(10);
+		ageGrid.setVgap(10);
+		for (int i = 0; i < ageCheckBoxes.size(); i++) {
+			ageGrid.add(ageCheckBoxes.get(i), i % 3, i / 3);
+		}
+		var incomeGrid = new GridPane();
+		incomeGrid.setHgap(10);
+		incomeGrid.setVgap(10);
+		for (int i = 0; i < incomeCheckBoxes.size(); i++) {
+			incomeGrid.add(incomeCheckBoxes.get(i), i % 3, i / 3);
+		}
+		var contextGrid = new GridPane();
+		contextGrid.setHgap(10);
+		contextGrid.setVgap(10);
+		for (int i = 0; i < contextCheckBoxes.size(); i++) {
+			contextGrid.add(contextCheckBoxes.get(i), i % 3, i / 3);
+		}
 
 		saveButton = new Button("Save");
 		saveButton.getStyleClass().add("button");
@@ -287,50 +349,21 @@ public class DashboardScene extends BaseScene{
 		importButton = new Button("Import");
 		importButton.getStyleClass().add("button");
 
-		startDate = new TextField();
-		startDate.setPromptText("");
-		startDate.setMaxWidth(programWindow.getWidth()/5.0);
-		startDate.getStyleClass().add("text-field");
-
-		endDate = new TextField();
-		endDate.setPromptText("");
-		endDate.setMaxWidth(programWindow.getWidth()/5.0);
-		endDate.getStyleClass().add("text-field");
-
-		genderDropdown = new ComboBox<>();
-		genderDropdown.getItems().addAll("None", "Male", "Female");
-		genderDropdown.setValue("None");
-
 		var genderBox = new VBox(5);
 		genderBox.setAlignment(Pos.CENTER);
-		genderBox.getChildren().addAll(gen, genderDropdown);
-
-		ageDropdown = new ComboBox<>();
-		ageDropdown.getItems().addAll("None", "<25", "25-34", "35-44", "45-54", ">54");
-		ageDropdown.setValue("None");
+		genderBox.getChildren().addAll(gen, genderGrid);
 
 		var ageBox = new VBox(5);
 		ageBox.setAlignment(Pos.CENTER);
-		ageBox.getChildren().addAll(age, ageDropdown);
-
-		var income = new Label("Income");
-		income.getStyleClass().add("label");
-
-		incomeDropdown = new ComboBox<>();
-		incomeDropdown.getItems().addAll("None", "Low", "Medium", "High");
-		incomeDropdown.setValue("None");
+		ageBox.getChildren().addAll(age, ageGrid);
 
 		var incomeBox = new VBox(5);
 		incomeBox.setAlignment(Pos.CENTER);
-		incomeBox.getChildren().addAll(income, incomeDropdown);
-
-		contextDropdown = new ComboBox<>();
-		contextDropdown.getItems().addAll("None", "News", "Shopping", "Social Media", "Blog", "Hobbies", "Travel");
-		contextDropdown.setValue("None");
+		incomeBox.getChildren().addAll(income, incomeGrid);
 
 		var contextBox = new VBox(5);
 		contextBox.setAlignment(Pos.CENTER);
-		contextBox.getChildren().addAll(context, contextDropdown);
+		contextBox.getChildren().addAll(context, contextGrid);
 
 		saveButton = new Button("Save");
 		saveButton.getStyleClass().add("button");
@@ -377,16 +410,8 @@ public class DashboardScene extends BaseScene{
 		updateMetrics();
 		returnButton.setOnAction(event -> programWindow.startScene(admin));
 		settingsButton.setOnAction(event -> programWindow.settingsScene(admin, username, bounce));
-		saveButton.setOnAction(event -> {
-
-			String selectedGender = genderDropdown.getValue();
-
-			String selectedAge = ageDropdown.getValue();
-
-			String selectedIncome = incomeDropdown.getValue();
-
-			String selectedContext = contextDropdown.getValue();
-
+		// Fix this later
+		/*saveButton.setOnAction(event -> {
 
 			String startDateText = startDate.getText();
 			String endDateText = endDate.getText();
@@ -404,7 +429,7 @@ public class DashboardScene extends BaseScene{
 			} else {
 				logger.warn("Failed to save filter configuration");
 			}
-		});
+		});*/
 		applyFiltersButton.setOnAction(event -> {
 			updateMetrics();
 		});

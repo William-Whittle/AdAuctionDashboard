@@ -174,28 +174,70 @@ public class MetricsCalculatorModel {
 
     private String parseFilters(ArrayList<Filter> filters) {
         StringBuilder sql = new StringBuilder();
+        ArrayList<Filter> startDate = new ArrayList<>();
+        ArrayList<Filter> endDate = new ArrayList<>();
+        ArrayList<Filter> gender = new ArrayList<>();
+        ArrayList<Filter> age = new ArrayList<>();
+        ArrayList<Filter> income = new ArrayList<>();
+        ArrayList<Filter> context = new ArrayList<>();
         for (Filter filter : filters) {
             switch (filter.getFilterType()) {
                 case "date_start":
-                    sql.append("AND time_stamp >= '").append(filter.getFilterValue()).append("' ");
+                    startDate.add(filter);
                     break;
                 case "date_end":
-                    sql.append("AND time_stamp <= '").append(filter.getFilterValue()).append("' ");
+                    endDate.add(filter);
                     break;
                 case "gender":
-                    sql.append("AND i.gender = '").append(filter.getFilterValue()).append("' ");
+                    gender.add(filter);
                     break;
                 case "age":
-                    sql.append("AND i.age_group = '").append(filter.getFilterValue()).append("' ");
+                    age.add(filter);
                     break;
                 case "income":
-                    sql.append("AND i.income = '").append(filter.getFilterValue()).append("' ");
+                    income.add(filter);
                     break;
                 case "context":
-                    sql.append("AND i.context = '").append(filter.getFilterValue()).append("' ");
+                    context.add(filter);
                     break;
             }
         }
+
+        if (!startDate.isEmpty()) {
+            sql.append("AND time_stamp >= '").append(startDate.get(0).getFilterValue()).append("' ");
+        }
+        if (!endDate.isEmpty()) {
+            sql.append("AND time_stamp <= '").append(endDate.get(0).getFilterValue()).append("' ");
+        }
+        if (!gender.isEmpty()) {
+            sql.append("AND (i.gender = '").append(gender.get(0).getFilterValue()).append("'");
+            for (int i = 1; i < gender.size(); i++) {
+                sql.append(" OR i.gender = '").append(gender.get(i).getFilterValue()).append("'");
+            }
+            sql.append(") ");
+        }
+        if (!age.isEmpty()) {
+            sql.append("AND (i.age_group = '").append(age.get(0).getFilterValue()).append("'");
+            for (int i = 1; i < age.size(); i++) {
+                sql.append(" OR i.age_group = '").append(age.get(i).getFilterValue()).append("'");
+            }
+            sql.append(") ");
+        }
+        if (!income.isEmpty()) {
+            sql.append("AND (i.income = '").append(income.get(0).getFilterValue()).append("'");
+            for (int i = 1; i < income.size(); i++) {
+                sql.append(" OR i.income = '").append(income.get(i).getFilterValue()).append("'");
+            }
+            sql.append(") ");
+        }
+        if (!context.isEmpty()) {
+            sql.append("AND (i.context = '").append(context.get(0).getFilterValue()).append("'");
+            for (int i = 1; i < context.size(); i++) {
+                sql.append(" OR i.context = '").append(context.get(i).getFilterValue()).append("'");
+            }
+            sql.append(") ");
+        }
+        System.out.println(sql.toString());
         return sql.toString();
     }
 
