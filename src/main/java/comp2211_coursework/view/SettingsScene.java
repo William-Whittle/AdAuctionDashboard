@@ -213,5 +213,7 @@ public class SettingsScene extends BaseScene{
         }
       }
     });
+    // Update the bounce measurement
+    bounceRegisteringBox.setOnAction(event -> bounce = bounceRegisteringBox.getValue());
   }
 }
