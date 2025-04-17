@@ -237,7 +237,6 @@ public class MetricsCalculatorModel {
             }
             sql.append(") ");
         }
-        System.out.println(sql.toString());
         return sql.toString();
     }
 
