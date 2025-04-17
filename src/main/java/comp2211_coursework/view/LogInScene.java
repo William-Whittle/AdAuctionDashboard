@@ -4,13 +4,15 @@ import comp2211_coursework.LoginController;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.stage.Popup;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 
 public class LogInScene extends BaseScene{
 
@@ -18,13 +20,15 @@ public class LogInScene extends BaseScene{
 
   private final LoginController loginController;
 
-  private TextField usernameField, passwordField;
-
-  private Button checkCredentialsButton, returnButton;
+  private TextField usernameField, passwordVisibleField;
+  private PasswordField passwordField;
+  private Button checkCredentialsButton, returnButton, toggleVisibilityButton;
 
   private Popup logInPopup;
 
   private boolean admin;
+  private Image hideImage, viewImage;
+  private ImageView eyeImageView;
 
   public LogInScene(ProgramWindow programWindow, boolean admin){
     super(programWindow);
@@ -69,14 +73,50 @@ public class LogInScene extends BaseScene{
     usernameField.setMaxWidth(programWindow.getWidth()/1.5);
     usernameField.getStyleClass().add("text-field");
 
-    passwordField = new TextField();
+    passwordField = new PasswordField();
     passwordField.setPromptText("Enter Password");
     passwordField.setMaxWidth(programWindow.getWidth()/1.5);
     passwordField.getStyleClass().add("text-field");
 
+    passwordVisibleField = new TextField();
+    passwordVisibleField.setPromptText("Enter Password");
+    passwordVisibleField.setMaxWidth(programWindow.getWidth()/1.5);
+    passwordVisibleField.getStyleClass().add("text-field");
+    passwordVisibleField.setManaged(false);   //initially hidden
+    passwordVisibleField.setVisible(false);
+
+    hideImage = new Image("/Images/hide.png");
+    viewImage = new Image("/Images/view.png");
+    eyeImageView = new ImageView(hideImage);
+    eyeImageView.setFitHeight(20);
+    eyeImageView.setFitWidth(20);
+
+    toggleVisibilityButton = new Button();
+    toggleVisibilityButton.setGraphic(eyeImageView);
+    toggleVisibilityButton.getStyleClass().add("button");
+    toggleVisibilityButton.setMinWidth(30);
+    toggleVisibilityButton.setMaxWidth(30);
+
+    var passwordContainer = new StackPane();
+    passwordContainer.getChildren().addAll(passwordField, passwordVisibleField);
+
+    passwordField.setMaxWidth(Double.MAX_VALUE);
+    passwordVisibleField.setMaxWidth(Double.MAX_VALUE);
+    passwordContainer.setMaxWidth(Double.MAX_VALUE);
+    HBox.setHgrow(passwordContainer, Priority.ALWAYS);
+
+    var passwordBox = new HBox(5);     //OIIOIIOII LOOK AT THIS THE TEXTFIELD DOES NOT SCALE AND IS NOT THE SAME SIZE
+    passwordBox.setAlignment(Pos.CENTER_LEFT);
+    passwordBox.getChildren().addAll(passwordContainer, toggleVisibilityButton);
+    HBox.setHgrow(passwordContainer, Priority.ALWAYS);
+
+    var passwordBoxWrapper = new VBox(passwordBox);
+    passwordBoxWrapper.setAlignment(Pos.CENTER);
+    passwordBoxWrapper.setMaxWidth(programWindow.getWidth()/1.5);
+
     var vBox = new VBox(30);
     vBox.setAlignment(Pos.CENTER);
-    vBox.getChildren().addAll(label1, usernameField, label2, passwordField);
+    vBox.getChildren().addAll(label1, usernameField, label2, passwordBoxWrapper);
 
     checkCredentialsButton = new Button("Check Credentials");
     checkCredentialsButton.setMinWidth(programWindow.getWidth()/3.0);
@@ -101,7 +141,27 @@ public class LogInScene extends BaseScene{
 
   public void initialise() {
     logger.info("Initialising " + this.getClass().getName());
+
     returnButton.setOnAction(event -> programWindow.startScene(false));
+
+    toggleVisibilityButton.setOnAction(event -> {
+      if (passwordField.isVisible()) {
+        passwordVisibleField.setText(passwordField.getText());
+        passwordVisibleField.setVisible(true);
+        passwordVisibleField.setManaged(true);
+        passwordField.setVisible(false);
+        passwordField.setManaged(false);
+        eyeImageView.setImage(viewImage);
+      } else {
+        passwordField.setText(passwordVisibleField.getText());
+        passwordField.setVisible(true);
+        passwordField.setManaged(true);
+        passwordVisibleField.setVisible(false);
+        passwordVisibleField.setManaged(false);
+        eyeImageView.setImage(hideImage);
+      }
+    });
+
     checkCredentialsButton.setOnAction(event -> {
       if (this.loginController.validateUser(usernameField.getText(), passwordField.getText())) {
         loginController.clearConnection();
