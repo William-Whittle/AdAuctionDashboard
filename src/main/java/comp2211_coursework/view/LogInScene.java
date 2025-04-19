@@ -1,6 +1,7 @@
 package comp2211_coursework.view;
 
 import comp2211_coursework.LoginController;
+import comp2211_coursework.model.User;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -184,6 +185,7 @@ public class LogInScene extends BaseScene{
       }
       usernameField.clear();
       passwordField.clear();
+      passwordVisibleField.clear();
     });
   }
 
