@@ -2,6 +2,8 @@ package comp2211_coursework;
 
 
 import comp2211_coursework.model.DatabaseModel;
+import comp2211_coursework.model.User;
+import comp2211_coursework.util.Session;
 import comp2211_coursework.view.ChartScene;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -18,7 +20,7 @@ public class LoginController {
 
     public LoginController() {
         logger.info("Setting up login controller");
-        databaseModel = new DatabaseModel();
+        databaseModel = DatabaseModel.getInstance();
         connection = databaseModel.getConnection();
     }
 
@@ -27,10 +29,14 @@ public class LoginController {
         return databaseModel.addUser(username, password);
     }
 
-    public boolean validateUser(String username, String password) {
-        return databaseModel.validateUser(username, password);
+    public Session validateUser(String username, String password) {
+        if(databaseModel.validateUser(username, password)){
+            return new Session(databaseModel.currentUser);
+        } else {
+            return null;
+        }
     }
-
+/*
     public void clearConnection() {
         try {
             connection.close();
@@ -38,4 +44,6 @@ public class LoginController {
             logger.error("Failed to clear connection");
         }
     }
+
+ */
 }

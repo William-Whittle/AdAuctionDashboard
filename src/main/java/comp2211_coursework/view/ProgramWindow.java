@@ -1,6 +1,7 @@
 package comp2211_coursework.view;
 
 import comp2211_coursework.App;
+import comp2211_coursework.util.Session;
 import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.layout.Pane;
@@ -76,12 +77,12 @@ public class ProgramWindow {
         loadScene(new LogInScene(this, admin));
     }
 
-    public void settingsScene(boolean admin, String username, String bounce){
-        loadScene(new SettingsScene(this, admin, username, bounce));
+    public void settingsScene(Session session, String bounce){
+        loadScene(new SettingsScene(this, session, bounce));
     }
 
-    public void dashboardScene(boolean admin, String username, String bounce) {
-        loadScene(new DashboardScene(this, admin, username, bounce));
+    public void dashboardScene(Session session, String bounce) {
+        loadScene(new DashboardScene(this, session, bounce));
     }
 
     public void setupTestScene() {

@@ -14,6 +14,7 @@ import java.util.Map;
 
 import comp2211_coursework.DashboardController;
 import comp2211_coursework.util.EmailSender;
+import comp2211_coursework.util.Session;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
@@ -57,13 +58,15 @@ public class DashboardScene extends BaseScene{
 	private boolean admin;
 
 	private String username, bounce;
+	private final Session session;
 
-	public DashboardScene(ProgramWindow pWindow, boolean admin, String username, String bounce) {
+	public DashboardScene(ProgramWindow pWindow, Session session, String bounce) {
 		super(pWindow);
 		logger.info("Initiating dashboard scene");
-		this.admin = admin;
-		this.username = username;
+		this.session = session;
 		this.bounce = bounce;
+		this.admin = session.getUser().getPermissionLevel().equals("admin");
+		this.username = session.getUsername();
 
 		controller = new Controller();
 		logger.info("Initiating controller");
@@ -95,7 +98,7 @@ public class DashboardScene extends BaseScene{
 				if (metricIndex < metricNames.size()) {
 					String metricName = metricNames.get(metricIndex);
 					MetricCard card = new MetricCard(cardSize , metricName);
-					card.setOnMouseClicked(e -> {programWindow.loadScene(new ChartScene(programWindow, admin, username, bounce, controller, metricName, this));}); // open related graph
+					card.setOnMouseClicked(e -> {programWindow.loadScene(new ChartScene(programWindow, session, bounce, controller, metricName, this));}); // open related graph
 
 					grid.add(card, col, row);
 
@@ -419,11 +422,11 @@ public class DashboardScene extends BaseScene{
 		logger.info("Initialising " + this.getClass().getName());
 		updateMetrics();
 		returnButton.setOnAction(event -> programWindow.startScene(admin));
-		settingsButton.setOnAction(event -> programWindow.settingsScene(admin, username, bounce));
+		settingsButton.setOnAction(event -> programWindow.settingsScene(session, bounce));
 
 		saveButton.setOnAction(event -> {
-			String startDateText = startDate != null ? startDate.getValue().toString() : "n/a";
-			String endDateText = endDate != null ? endDate.getValue().toString() : "n/a";
+			String startDateText = startDate != null && startDate.getValue() != null ? startDate.getValue().toString() : "n/a";
+			String endDateText = endDate != null && endDate.getValue() != null ? endDate.getValue().toString() : "n/a";
 			String selectedGender = getSelectedItems(genderCheckBoxes);
 			String selectedAge = getSelectedItems(ageCheckBoxes);
 			String selectedIncome = getSelectedItems(incomeCheckBoxes);
@@ -436,7 +439,8 @@ public class DashboardScene extends BaseScene{
 					", Start Date: " + startDateText +
 					", End Date: "   + endDateText;
 
-			boolean saved = dashboardController.saveFilterConfiguration(config);
+			int userId = session.getUserId();
+			boolean saved = dashboardController.saveFilterConfiguration(userId, config);
 			if (saved) {
 				logger.info("Filter configuration has been saved Successfully");
 			} else {

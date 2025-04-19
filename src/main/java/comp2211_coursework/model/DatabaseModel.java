@@ -7,12 +7,12 @@ import org.apache.logging.log4j.Logger;
 
 public class DatabaseModel {
     private static final Logger logger = LogManager.getLogger(DatabaseModel.class);
+    private static DatabaseModel instance;
     private Connection connection;
     public User currentUser;
     public DatabaseModel(){
         try {
             String url = "jdbc:sqlite:identifier.sqlite";     // this should be the path to the database
-
             connection = DriverManager.getConnection(url);
             logger.info("Database connection is established");
             
@@ -27,6 +27,12 @@ public class DatabaseModel {
         }
     }
 
+    public static synchronized DatabaseModel getInstance() {
+        if(instance == null) {
+            instance = new DatabaseModel();
+        }
+        return instance;
+    }
     public Connection getConnection() {
         return connection;
     }
@@ -211,4 +217,15 @@ public class DatabaseModel {
             return false;
         }
     }
+    public void shutdown() {
+        try {
+            if (connection != null && !connection.isClosed()) {
+                connection.close();
+                logger.info("Database connection closed.");
+            }
+        } catch (SQLException e) {
+            logger.error("Error while closing the database connection", e);
+        }
+    }
+
 }

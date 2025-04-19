@@ -7,6 +7,7 @@ Image used as the Icon for this scene is from: https://www.iconduck.com/icons/29
 */
 
 import comp2211_coursework.AdminController;
+import comp2211_coursework.util.Session;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
@@ -45,12 +46,14 @@ public class SettingsScene extends BaseScene{
   private final AdminController adminController;
 
   private Popup removeSuccess, removeFail, promoteSuccess, promoteFail;
+  private final Session session;
 
-  public SettingsScene(ProgramWindow programWindow, boolean admin, String username, String bounce){
+  public SettingsScene(ProgramWindow programWindow, Session session, String bounce){
     super(programWindow);
-    this.admin = admin;
-    this.username = username;
+    this.session = session;
     this.bounce = bounce;
+    this.admin = session.isAdmin();
+    this.username = session.getUser().getUsername();
     this.adminController = new AdminController();
     logger.info("Setting up scene");
   }
@@ -196,7 +199,7 @@ public class SettingsScene extends BaseScene{
   //todo: make returnButton lead to the page previously on
 
   public void initialiseButtonListeners(){
-    returnButton.setOnAction(event -> programWindow.dashboardScene(admin, username, bounce));
+    returnButton.setOnAction(event -> programWindow.dashboardScene(session, bounce));
 
     updateUser.setOnAction(event -> {
       if (admin) {

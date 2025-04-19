@@ -2,6 +2,7 @@ package comp2211_coursework.view;
 
 import comp2211_coursework.LoginController;
 import comp2211_coursework.model.User;
+import comp2211_coursework.util.Session;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -167,11 +168,10 @@ public class LogInScene extends BaseScene{
     });
 
     checkCredentialsButton.setOnAction(event -> {
-      if (this.loginController.validateUser(usernameField.getText(), passwordField.getText())) {
-        loginController.clearConnection();
-        programWindow.dashboardScene(admin, usernameField.getText(), "page");
-      }
-      else {
+      Session session = loginController.validateUser(usernameField.getText(), passwordField.getText());
+      if (session != null) {
+        programWindow.dashboardScene(session, "page");
+      } else {
         logInPopup.show(programWindow.getStage());
 
         new Thread(() -> {

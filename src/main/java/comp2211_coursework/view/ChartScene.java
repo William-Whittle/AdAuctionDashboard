@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Random;
 
 import comp2211_coursework.model.MetricsCalculatorModel;
+import comp2211_coursework.util.Session;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -54,14 +55,14 @@ public class ChartScene extends BaseScene{
   private CategoryAxis xAxis;
 
   private NumberAxis yAxis;
+  private final Session session;
 
-  public ChartScene(ProgramWindow programWindow, boolean admin, String username, String bounce, Controller controller, String metric, BaseScene dashboardScene){
+  public ChartScene(ProgramWindow programWindow, Session session, String bounce, Controller controller, String metric, BaseScene dashboardScene){
     super(programWindow);
     this.controller = controller;
     this.metric = metric;
     this.previousScene = dashboardScene;
-    this.admin = admin;
-    this.username = username;
+    this.session = session;
     this.bounce = bounce;
     logger.info("Setting up scene");
   }
@@ -279,7 +280,7 @@ public class ChartScene extends BaseScene{
 
   public void initialiseButtonListeners(){
     returnButton.setOnAction(event -> programWindow.setScene(previousScene));
-    settingsButton.setOnAction(event -> programWindow.settingsScene(admin, username, bounce));
+    settingsButton.setOnAction(event -> programWindow.settingsScene(session, bounce));
     exportChartsButton.setOnAction(event -> PDFExporter.exportFile(programWindow.getStage(), root));
 
     exportDataButton.setOnAction(event -> {

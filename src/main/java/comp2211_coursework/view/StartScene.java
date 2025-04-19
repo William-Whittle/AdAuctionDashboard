@@ -1,6 +1,7 @@
 package comp2211_coursework.view;
 
 import comp2211_coursework.LoginController;
+import comp2211_coursework.model.DatabaseModel;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -17,7 +18,6 @@ public class StartScene extends BaseScene{
     private Button closeButton, signUpButton, logInButton;
 
     private boolean admin;
-
     public StartScene(ProgramWindow programWindow, boolean admin){
         super(programWindow);
         this.admin = admin;
@@ -75,7 +75,11 @@ public class StartScene extends BaseScene{
     }
 
     public void initialiseButtonListeners(){
-        closeButton.setOnAction(event -> System.exit(0));
+        closeButton.setOnAction(event -> {
+            DatabaseModel.getInstance().shutdown();
+            System.exit(0);
+        });
+
         signUpButton.setOnAction(event -> programWindow.signUpScene(admin));
         logInButton.setOnAction(event -> programWindow.logInScene(admin));
     }

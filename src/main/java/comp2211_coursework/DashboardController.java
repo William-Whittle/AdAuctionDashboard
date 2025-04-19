@@ -16,7 +16,7 @@ public class DashboardController extends Controller{
     Connection connection;
     public DashboardController() {
         logger.info("Setting up Dashboard Controller");
-        databaseModel = new DatabaseModel();
+        databaseModel = DatabaseModel.getInstance();
         connection = databaseModel.getConnection();
     }
     public String getFilterConfiguration() {
@@ -50,8 +50,7 @@ public class DashboardController extends Controller{
         }
     }
 
-    public boolean saveFilterConfiguration(String config) {
-        int userId = getUserId();
+    public boolean saveFilterConfiguration(int userId, String config) {
         if(userId < 0) {
             logger.warn("no valid user logged in. CAnnot save filter configuration");
             return false;

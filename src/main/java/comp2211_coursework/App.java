@@ -35,6 +35,15 @@ public class App extends Application
         stage.setTitle("Program");
         var programWindow = new ProgramWindow(stage, 880, 480);
 
+        stage.setOnCloseRequest(event ->{
+            logger.info("Window close requested, shutting down database");
+            DatabaseModel.getInstance().shutdown();
+        });
+        //Added for exit (outside of the applications exit system)
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            logger.info("Shutdown hook triggered, closing database");
+            DatabaseModel.getInstance().shutdown();
+        }));
         stage.show();
     }
 

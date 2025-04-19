@@ -12,7 +12,7 @@ public class AdminController {
 
   public AdminController(){
     logger.info("Setting up admin controller");
-    databaseModel = new DatabaseModel();
+    databaseModel = DatabaseModel.getInstance();
     connection = databaseModel.getConnection();
   }
 

@@ -24,7 +24,7 @@ public class Controller {
     private final MetricsCalculatorModel metricsCalculatorModel;
 
     public Controller() {
-        this.databaseModel = new DatabaseModel();
+        this.databaseModel = DatabaseModel.getInstance();
         this.connection = databaseModel.getConnection();
         this.metricsCalculatorModel = new MetricsCalculatorModel(connection);
     }
