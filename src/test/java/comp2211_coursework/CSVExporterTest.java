@@ -20,13 +20,14 @@ public class CSVExporterTest {
      * file has been made
      */
     private static final String outputFileName = "output.csv";
+
     @Test
     public void testCSVExport() {
-        ArrayList<Integer> col1 = new ArrayList<>(Arrays.asList(1, 2, 3, 4));
-        ArrayList<Integer> col2 = new ArrayList<>(Arrays.asList(5, 6, 7, 8));
-        ArrayList<Integer> col3 = new ArrayList<>(Arrays.asList(9, 10, 11, 12));
+        ArrayList<String> col1 = new ArrayList<>(Arrays.asList("1", "2", "3", "4"));
+        ArrayList<String> col2 = new ArrayList<>(Arrays.asList("5", "6", "7", "8"));
+        ArrayList<String> col3 = new ArrayList<>(Arrays.asList("9", "10", "11", "12"));
 
-        ArrayList<ArrayList<Integer>> data = new ArrayList<>();
+        ArrayList<ArrayList<String>> data = new ArrayList<>();
 
 
         data.add(col1);

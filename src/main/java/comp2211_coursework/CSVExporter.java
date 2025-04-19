@@ -8,15 +8,14 @@ public class CSVExporter {
   private String fileName;
   private FileWriter fileWriter;
 
-  private ArrayList<ArrayList<Integer>> data;
+  private ArrayList<ArrayList<?>> data;
   private ArrayList<String> headers;
 
-  public CSVExporter(String fileName, ArrayList<ArrayList<Integer>> data, ArrayList<String> headers){
+  public CSVExporter(String fileName, ArrayList<ArrayList<String>> data, ArrayList<String> headers){
     this.fileName = fileName;
-    this.data = data;
+    this.data = new ArrayList<>(data);
     this.headers = headers;
   }
-
   public void exportFile(){
     try{
       fileWriter = new FileWriter(fileName);
@@ -39,6 +38,8 @@ public class CSVExporter {
       }
       fileWriter.close();
     }
-    catch (Exception e){}
+    catch (Exception e){
+      e.printStackTrace();
+    }
   }
 }

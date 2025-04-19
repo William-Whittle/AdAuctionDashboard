@@ -25,8 +25,8 @@ import javafx.scene.layout.VBox;
 import javafx.util.Pair;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import java.text.DecimalFormat;
 
-import javax.swing.*;
 
 public class ChartScene extends BaseScene{
 
@@ -281,23 +281,30 @@ public class ChartScene extends BaseScene{
     returnButton.setOnAction(event -> programWindow.setScene(previousScene));
     settingsButton.setOnAction(event -> programWindow.settingsScene(admin, username, bounce));
     exportChartsButton.setOnAction(event -> PDFExporter.exportFile(programWindow.getStage(), root));
-    exportDataButton.setOnAction(event -> {
-      String uniqueFileName = timeBox.getValue() + "_" + "Column2" + ".csv";
-      ArrayList<String> headers = new ArrayList<>();
-      headers.add(timeBox.getValue());               //this should get the updated timeBox value
-      headers.add("Column2");                        //this should be applied with whatever the filter is set too
-      //this is for sample data just for testing
-      ArrayList<ArrayList<Integer>> data = new ArrayList<>();
-      ArrayList<Integer> data1;
-      Random random = new Random();
 
-      for (int i = 0; i < 2; i++) {
-        data1 = new ArrayList<>();
-        for (int j = 0; j < 100; j++) {
-          data1.add(random.nextInt(100, 1000000));
+    exportDataButton.setOnAction(event -> {
+      String uniqueFileName = timeBox.getValue() + "_" + metric + ".csv";
+      ArrayList<String> headers = new ArrayList<>();
+      headers.add(timeBox.getValue());
+      headers.add(metric);
+
+      ArrayList<ArrayList<String>> data = new ArrayList<>();
+      ArrayList<String> column1 = new ArrayList<>();
+      ArrayList<String> column2 = new ArrayList<>();
+      DecimalFormat formatter = new DecimalFormat("#.####");
+
+      if (graphPane.getCenter() instanceof XYChart<?, ?> chart) {
+        for (Object s : chart.getData()) {
+          XYChart.Series<String, Number> series = (XYChart.Series<String, Number>) s;
+          for (XYChart.Data<String, Number> d : series.getData()) {
+            column1.add(d.getXValue());
+            column2.add(formatter.format(d.getYValue().doubleValue()));
+          }
         }
-        data.add(data1);
       }
+      data.add(column1);
+      data.add(column2);
+
       csvExporter = new CSVExporter(uniqueFileName, data, headers);
       csvExporter.exportFile();
     });
