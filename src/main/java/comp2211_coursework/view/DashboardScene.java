@@ -5,6 +5,7 @@ import comp2211_coursework.Controller;
 
 import comp2211_coursework.model.Filter;
 import java.io.File;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -195,6 +196,15 @@ public class DashboardScene extends BaseScene{
 			updateMetricVal("Bounce Rate", String.valueOf(Math.round(controller.getBounceRateByTime(timeGranularity, filters) * 1000.0) / 1000.0));
 		}
 		logger.info("Bounce Rate");
+	}
+	private String getSelectedItems(ArrayList<CheckBox> checkBoxes) {
+		ArrayList<String> selected = new ArrayList<>();
+		for (CheckBox box : checkBoxes) {
+			if (box.isSelected()) {
+				selected.add(box.getText());
+			}
+		}
+		return selected.isEmpty() ? "None" : String.join(" | ", selected);
 	}
 
 	@Override
@@ -410,11 +420,14 @@ public class DashboardScene extends BaseScene{
 		updateMetrics();
 		returnButton.setOnAction(event -> programWindow.startScene(admin));
 		settingsButton.setOnAction(event -> programWindow.settingsScene(admin, username, bounce));
-		// Fix this later
-		/*saveButton.setOnAction(event -> {
 
-			String startDateText = startDate.getText();
-			String endDateText = endDate.getText();
+		saveButton.setOnAction(event -> {
+			String startDateText = startDate != null ? startDate.getValue().toString() : "n/a";
+			String endDateText = endDate != null ? endDate.getValue().toString() : "n/a";
+			String selectedGender = getSelectedItems(genderCheckBoxes);
+			String selectedAge = getSelectedItems(ageCheckBoxes);
+			String selectedIncome = getSelectedItems(incomeCheckBoxes);
+			String selectedContext = getSelectedItems(contextCheckBoxes);
 
 			String config = "Gender: "       + selectedGender +
 					", Age: "        + selectedAge +
@@ -429,10 +442,12 @@ public class DashboardScene extends BaseScene{
 			} else {
 				logger.warn("Failed to save filter configuration");
 			}
-		});*/
+		});
+
 		applyFiltersButton.setOnAction(event -> {
 			updateMetrics();
 		});
+
 		importButton.setOnAction(event -> {
 			FileChooser fileChooser = new FileChooser();
 			fileChooser.setTitle("Choose a file to import");
