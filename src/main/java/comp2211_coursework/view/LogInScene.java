@@ -131,7 +131,7 @@ public class LogInScene extends BaseScene{
     screen.setBottom(screenBottom);
 
     logInPopup = new Popup();
-    logInPopup.setAutoHide(true);
+    logInPopup.setAutoHide(false);
     logInPopup.setX(programWindow.getWidth()/2.0);
     logInPopup.setY(programWindow.getHeight()/2.0);
     logInPopup.getContent().add(new Label("Username or password is incorrect"));
@@ -142,7 +142,10 @@ public class LogInScene extends BaseScene{
   public void initialise() {
     logger.info("Initialising " + this.getClass().getName());
 
-    returnButton.setOnAction(event -> programWindow.startScene(false));
+    returnButton.setOnAction(event -> {
+      logInPopup.hide();
+      programWindow.startScene(false);
+    });
 
     toggleVisibilityButton.setOnAction(event -> {
       if (passwordField.isVisible()) {
@@ -169,6 +172,15 @@ public class LogInScene extends BaseScene{
       }
       else {
         logInPopup.show(programWindow.getStage());
+
+        new Thread(() -> {
+          try {
+            Thread.sleep(1500);
+          } catch (InterruptedException ex) {
+            ex.printStackTrace();
+          }
+          javafx.application.Platform.runLater(() -> logInPopup.hide());
+        }).start();
       }
       usernameField.clear();
       passwordField.clear();
