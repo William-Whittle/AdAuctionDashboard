@@ -6,10 +6,11 @@ import javafx.event.EventHandler;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.*;
 import javafx.stage.Popup;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -20,11 +21,14 @@ public class SignUpScene extends BaseScene{
 
   private final LoginController loginController;
 
-  private TextField usernameField, passwordField;
+  private TextField usernameField, passwordVisibleField;
+  private PasswordField passwordField;
 
-  private Button createAccountButton, returnButton;
+  private Button createAccountButton, returnButton, toggleVisibilityButton;
 
   private Popup successPopup, failPopup;
+  private Image hideImage, viewImage;
+  private ImageView eyeImageView;
 
   private boolean admin;
 
@@ -71,14 +75,50 @@ public class SignUpScene extends BaseScene{
     usernameField.setMaxWidth(programWindow.getWidth()/1.5);
     usernameField.getStyleClass().add("text-field");
 
-    passwordField = new TextField();
+    passwordField = new PasswordField();
     passwordField.setPromptText("Enter Password");
     passwordField.setMaxWidth(programWindow.getWidth()/1.5);
     passwordField.getStyleClass().add("text-field");
 
+    passwordVisibleField = new TextField();
+    passwordVisibleField.setPromptText("Enter Password");
+    passwordVisibleField.setMaxWidth(programWindow.getWidth()/1.5);
+    passwordVisibleField.getStyleClass().add("text-field");
+    passwordVisibleField.setManaged(false);   //initially hidden
+    passwordVisibleField.setVisible(false);
+
+    hideImage = new Image("/Images/hide.png");
+    viewImage = new Image("/Images/view.png");
+    eyeImageView = new ImageView(hideImage);
+    eyeImageView.setFitHeight(20);
+    eyeImageView.setFitWidth(20);
+
+    toggleVisibilityButton = new Button();
+    toggleVisibilityButton.setGraphic(eyeImageView);
+    toggleVisibilityButton.getStyleClass().add("button");
+    toggleVisibilityButton.setMinWidth(30);
+    toggleVisibilityButton.setMaxWidth(30);
+
+    var passwordContainer = new StackPane();
+    passwordContainer.getChildren().addAll(passwordField, passwordVisibleField);
+
+    passwordField.setMaxWidth(Double.MAX_VALUE);
+    passwordVisibleField.setMaxWidth(Double.MAX_VALUE);
+    passwordContainer.setMaxWidth(Double.MAX_VALUE);
+    HBox.setHgrow(passwordContainer, Priority.ALWAYS);
+
+    var passwordBox = new HBox(5);
+    passwordBox.setAlignment(Pos.CENTER_LEFT);
+    passwordBox.getChildren().addAll(passwordContainer, toggleVisibilityButton);
+    HBox.setHgrow(passwordContainer, Priority.ALWAYS);
+
+    var passwordBoxWrapper = new VBox(passwordBox);
+    passwordBoxWrapper.setAlignment(Pos.CENTER);
+    passwordBoxWrapper.setMaxWidth(programWindow.getWidth()/1.5);
+
     var vBox = new VBox(40);
     vBox.setAlignment(Pos.CENTER);
-    vBox.getChildren().addAll(label1, usernameField, label2, passwordField);
+    vBox.getChildren().addAll(label1, usernameField, label2, passwordBoxWrapper);
 
     createAccountButton = new Button("Create Account");
     createAccountButton.setMinWidth(programWindow.getWidth()/3.0);
@@ -86,54 +126,84 @@ public class SignUpScene extends BaseScene{
     createAccountButton.getStyleClass().add("button");
 
     var screenBottom = new BorderPane();
-    screenBottom.setCenter(createAccountButton);
+    screenBottom.setCenter(createAccountButton);  //there is an error when putting in the password with visbility set to seen
 
     screen.setTop(screenTop);
     screen.setCenter(vBox);
     screen.setBottom(screenBottom);
 
     successPopup = new Popup();
-    successPopup.setAutoHide(true);
+    successPopup.setAutoHide(false);
     successPopup.setX(programWindow.getWidth()/2.0);
     successPopup.setY(programWindow.getHeight()/2.0);
     successPopup.getContent().add(new Label("Account Creation Successful"));
 
     failPopup = new Popup();
-    failPopup.setAutoHide(true);
+    failPopup.setAutoHide(false);
     failPopup.setX(programWindow.getWidth()/2.0);
     failPopup.setY(programWindow.getHeight()/2.0);
     failPopup.getContent().add(new Label("Something Went Wrong"));
-
-    initialiseButtonListeners();
   }
 
   public void initialise() {
     logger.info("Initialising " + this.getClass().getName());
     // Initialise all listeners here
-    createAccountButton.setOnAction(event -> {
-      if (this.loginController.addNewUser(usernameField.getText(),passwordField.getText())) {
-        usernameField.clear();
-        passwordField.clear();
-        successPopup.show(programWindow.getStage());
+    returnButton.setOnAction(event -> {
+      successPopup.hide();
+      failPopup.hide();
+      programWindow.startScene(false);
+
+    });
+
+    toggleVisibilityButton.setOnAction(event -> {
+      if (passwordField.isVisible()) {
+        passwordVisibleField.setText(passwordField.getText());
+        passwordVisibleField.setVisible(true);
+        passwordVisibleField.setManaged(true);
+        passwordField.setVisible(false);
+        passwordField.setManaged(false);
+        eyeImageView.setImage(viewImage);
       } else {
-        usernameField.clear();
-        passwordField.clear();
+        passwordField.setText(passwordVisibleField.getText());
+        passwordField.setVisible(true);
+        passwordField.setManaged(true);
+        passwordVisibleField.setVisible(false);
+        passwordVisibleField.setManaged(false);
+        eyeImageView.setImage(hideImage);
+      }
+    });
+
+    createAccountButton.setOnAction(event -> {
+      String password = passwordField.isVisible() ? passwordField.getText() : passwordVisibleField.getText();
+
+      boolean success = loginController.addNewUser(usernameField.getText(), password);
+      usernameField.clear();
+      passwordField.clear();
+      passwordVisibleField.clear();
+
+      if (success) {
+        successPopup.show(programWindow.getStage());
+
+        new Thread(() -> {
+          try {
+            Thread.sleep(1500);
+          } catch (InterruptedException ex) {
+            ex.printStackTrace();
+          }
+          javafx.application.Platform.runLater(() -> successPopup.hide());
+        }).start();
+      } else {
         failPopup.show(programWindow.getStage());
+
+        new Thread(() -> {
+          try {
+            Thread.sleep(1500);
+          } catch (InterruptedException ex) {
+            ex.printStackTrace();
+          }
+          javafx.application.Platform.runLater(() -> failPopup.hide());
+        }).start();
       }
     });
-  }
-
-  public void initialiseButtonListeners(){
-    returnButton.setOnAction(event -> programWindow.startScene(false));
-    createAccountButton.setOnAction(new EventHandler<ActionEvent>() {
-      @Override
-      public void handle(ActionEvent e) {
-        loginController.addNewUser(usernameField.getText(), passwordField.getText());
-        usernameField.clear();
-        passwordField.clear();
-      }
-    });
-    //createAccountButton.setOnAction(event -> loginController.addNewUser(usernameField.getText(), passwordField.getText()));
-
   }
 }
