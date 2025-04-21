@@ -520,16 +520,37 @@ public class DashboardScene extends BaseScene{
 			}
 
 			fileChooser.getExtensionFilters().addAll(
-					new FileChooser.ExtensionFilter("CSV Files", ".csv"),
-					new FileChooser.ExtensionFilter("All Files", ".*")
+					new FileChooser.ExtensionFilter("CSV Files", "*.csv"),
+					new FileChooser.ExtensionFilter("All Files", "*.*")
 			);
 
 			File selectedFile = fileChooser.showOpenDialog(programWindow.getStage());
 			if (selectedFile != null) {
-				EmailSender.sendEmailWithTemplate("ai4g23@soton.ac.uk", "import", "User");
-				logger.info("Imported file: " + selectedFile.getAbsolutePath());
-			} else {
-				logger.warn("File selection cancelled.");
+				String fileName = selectedFile.getName().toLowerCase();
+				logger.info("Selected file: " + fileName);
+				// Call appropriate controller method
+				try {
+					if (fileName.contains("impression")) {
+						dashboardController.parseImpression(selectedFile.getAbsolutePath());
+						logger.info("Impression log imported successfully.");
+					} else if (fileName.contains("click")) {
+						dashboardController.parseClick(selectedFile.getAbsolutePath());
+						logger.info("Click log imported successfully.");
+					} else if (fileName.contains("server")) {
+						dashboardController.parseServer(selectedFile.getAbsolutePath());
+						logger.info("Server log imported successfully.");
+					} else {
+						logger.warn("Unknown file type: " + fileName);
+						// Optionally show a popup saying it's unsupported
+						new Alert(Alert.AlertType.WARNING, "Unknown file type. Expected 'impression', 'click', or 'server' in the filename.").showAndWait();
+						return;
+					}
+					EmailSender.sendEmailWithTemplate("ai4g23@soton.ac.uk", "import", "User");
+					logger.info("Imported file: " + selectedFile.getAbsolutePath());
+				} catch (Exception e){
+					logger.warn("Error during file import", e);
+					new Alert(Alert.AlertType.ERROR, "Failed to import file. Check logs for details.").showAndWait();
+				}
 			}
 		});
 	}

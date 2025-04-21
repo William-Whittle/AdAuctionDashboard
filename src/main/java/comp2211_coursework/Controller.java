@@ -56,11 +56,13 @@ public class Controller {
 
 
         } catch (FileNotFoundException e) {
-            logger.error("Impression Log not found");
+            logger.error("Impression Log not found",e);
         } catch (SQLException e) {
-            logger.error("SQL Exception");
+            logger.error("SQL Exception whilst parsing impression log",e );
         } catch (IOException e) {
-            logger.error("IO Exception");
+            logger.error("IO Exception while reading impression log",e);
+        } catch (Exception e) {
+            logger.error("Unexpected error while parsing impression log", e);
         }
     }
     /*
@@ -94,6 +96,7 @@ public class Controller {
 
      */
     public void parseClick(String path) {
+        logger.info("Parsing click file: " + path);
         String sqlStatement = "INSERT INTO click (date, id, click_cost) VALUES (?, ?, ?)";
         try {
             BufferedReader lineReader = new BufferedReader(new FileReader(path));
@@ -106,7 +109,7 @@ public class Controller {
 
                 statement.setString(1, fields[0]);                // date
                 statement.setLong(2, Long.parseLong(fields[1]));  // id
-                statement.setInt(3, Integer.parseInt(fields[2])); // click cost
+                statement.setDouble(3, Double.parseDouble(fields[2])); // click cost
                 statement.executeUpdate();
 
                 logger.info("Line inserted successfully");
@@ -115,11 +118,13 @@ public class Controller {
             }
 
         } catch (FileNotFoundException e) {
-            logger.error("Impression Log not found");
+            logger.error("Click Log not found",e);
         } catch (SQLException e) {
-            logger.error("SQL Exception");
+            logger.error("SQL Exception whilst parsing click log",e );
         } catch (IOException e) {
-            logger.error("IO Exception");
+            logger.error("IO Exception while reading click log",e);
+        } catch (Exception e) {
+            logger.error("Unexpected error while parsing click log", e);
         }
     }
     /*
@@ -169,11 +174,13 @@ public class Controller {
 
 
         } catch (FileNotFoundException e) {
-            logger.error("Impression Log not found");
+            logger.error("Server Log not found",e);
         } catch (SQLException e) {
-            logger.error("SQL Exception");
+            logger.error("SQL Exception whilst parsing server log",e );
         } catch (IOException e) {
-            logger.error("IO Exception");
+            logger.error("IO Exception while reading server log",e);
+        } catch (Exception e) {
+            logger.error("Unexpected error while parsing server log", e);
         }
     }
 
