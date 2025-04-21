@@ -16,6 +16,7 @@ import comp2211_coursework.DashboardController;
 import comp2211_coursework.util.EmailSender;
 import comp2211_coursework.util.Session;
 import comp2211_coursework.util.SessionHandler;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
@@ -528,29 +529,49 @@ public class DashboardScene extends BaseScene{
 			if (selectedFile != null) {
 				String fileName = selectedFile.getName().toLowerCase();
 				logger.info("Selected file: " + fileName);
-				// Call appropriate controller method
-				try {
-					if (fileName.contains("impression")) {
-						dashboardController.parseImpression(selectedFile.getAbsolutePath());
-						logger.info("Impression log imported successfully.");
-					} else if (fileName.contains("click")) {
-						dashboardController.parseClick(selectedFile.getAbsolutePath());
-						logger.info("Click log imported successfully.");
-					} else if (fileName.contains("server")) {
-						dashboardController.parseServer(selectedFile.getAbsolutePath());
-						logger.info("Server log imported successfully.");
-					} else {
-						logger.warn("Unknown file type: " + fileName);
-						// Optionally show a popup saying it's unsupported
-						new Alert(Alert.AlertType.WARNING, "Unknown file type. Expected 'impression', 'click', or 'server' in the filename.").showAndWait();
-						return;
+
+				Alert loadingAlert = new Alert(Alert.AlertType.INFORMATION);
+				loadingAlert.setTitle("Importing...");
+				loadingAlert.setHeaderText(null);
+				loadingAlert.setContentText("Please wait while we import the file.");
+				loadingAlert.initOwner(programWindow.getStage());
+				loadingAlert.show();
+
+				new Thread(() -> {
+					try {
+						if (fileName.contains("impression")) {
+							dashboardController.parseImpression(selectedFile.getAbsolutePath());
+							logger.info("Impression log imported successfully.");
+						} else if (fileName.contains("click")) {
+							dashboardController.parseClick(selectedFile.getAbsolutePath());
+							logger.info("Click log imported successfully.");
+						} else if (fileName.contains("server")) {
+							dashboardController.parseServer(selectedFile.getAbsolutePath());
+							logger.info("Server log imported successfully.");
+						} else {
+							Platform.runLater(() -> {
+								loadingAlert.close();
+								new Alert(Alert.AlertType.WARNING, "Unknown file type. Expected 'impression', 'click', or 'server' in the filename.").showAndWait();
+							});
+							return;
+						}
+						EmailSender.sendEmailWithTemplate("ai4g23@soton.ac.uk", "import", SessionHandler.getSession().getUsername());
+						logger.info("Imported file: " + selectedFile.getAbsolutePath());
+						// Close popup and refresh UI on the JavaFX thread
+						Platform.runLater(() -> {
+							loadingAlert.close();
+							updateMetrics(); //will updated after importing is complete
+							new Alert(Alert.AlertType.INFORMATION, "Import successful!").showAndWait();
+						});
+
+					} catch (Exception e) {
+						logger.error("Error during file import", e);
+						Platform.runLater(() -> {
+							loadingAlert.close();
+							new Alert(Alert.AlertType.ERROR, "Failed to import file. Check logs for details.").showAndWait();
+						});
 					}
-					EmailSender.sendEmailWithTemplate("ai4g23@soton.ac.uk", "import", "User");
-					logger.info("Imported file: " + selectedFile.getAbsolutePath());
-				} catch (Exception e){
-					logger.warn("Error during file import", e);
-					new Alert(Alert.AlertType.ERROR, "Failed to import file. Check logs for details.").showAndWait();
-				}
+				}).start();
 			}
 		});
 	}
