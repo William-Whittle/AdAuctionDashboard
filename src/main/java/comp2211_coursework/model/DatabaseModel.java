@@ -64,7 +64,7 @@ public class DatabaseModel {
 
         try(Statement statement = connection.createStatement()) {
             statement.executeUpdate(createSQL);
-            connection.createStatement().executeUpdate("CREATE INDEX idx_impressions_id ON impressions(id);");
+            connection.createStatement().executeUpdate("CREATE INDEX IF NOT EXISTS idx_impressions_id ON impressions(id);");
             logger.info("Impressions table created (or already exists)");
         } catch (SQLException e) {
             logger.error("SQL Exception while creating impressions table" , e);
@@ -79,7 +79,7 @@ public class DatabaseModel {
 
         try(Statement statement = connection.createStatement()) {
             statement.executeUpdate(createSQL);
-            connection.createStatement().executeUpdate("CREATE INDEX idx_click_id ON click(id);");
+            connection.createStatement().executeUpdate("CREATE INDEX IF NOT EXISTS idx_click_id ON click(id);");
             logger.info("Click table created (or already exists)");
         } catch (SQLException e) {
             logger.error("SQL Exception while creating click table");
@@ -98,7 +98,7 @@ public class DatabaseModel {
 
         try(Statement statement = connection.createStatement()) {
             statement.executeUpdate(createSQL);
-            connection.createStatement().executeUpdate("CREATE INDEX idx_server_logs_id ON server_logs(id);");
+            connection.createStatement().executeUpdate("CREATE INDEX IF NOT EXISTS idx_server_logs_id ON server_logs(id);");
             logger.info("Server logs table created (or already exists)");
         } catch (SQLException e) {
             logger.error("SQL Exception while creating server_logs table");
