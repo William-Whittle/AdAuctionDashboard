@@ -62,12 +62,13 @@ public class DatabaseModel {
                         "context VARCHAR(50), " +
                         "impression_cost DOUBLE)";
 
-        try(Statement statement = connection.createStatement()) {
+        try (Statement statement = connection.createStatement()) {
             statement.executeUpdate(createSQL);
-            connection.createStatement().executeUpdate("CREATE INDEX IF NOT EXISTS idx_impressions_id ON impressions(id);");
+            statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_impressions_id ON impressions(id);");
+            logger.info("Index on impressions(id) ensured to exist");
             logger.info("Impressions table created (or already exists)");
         } catch (SQLException e) {
-            logger.error("SQL Exception while creating impressions table" , e);
+            logger.error("SQL Exception while creating impressions table", e);
         }
     }
     public void createClickTable(){
@@ -104,16 +105,6 @@ public class DatabaseModel {
             logger.error("SQL Exception while creating server_logs table");
         }
     }
-/*
-    public static void main(String[] args) {
-        DatabaseModel db = new DatabaseModel();
-        if(db.getConnection() != null) {
-            System.out.println("Success time for bed!!!");
-        } else {
-            System.out.println("fail");
-        }
-    }*/
-
     public Boolean addUser(String username, String password) {
         String sql = "INSERT INTO users (username, password) VALUES (?, ?)";
         try {
@@ -216,6 +207,19 @@ public class DatabaseModel {
             logger.error("SQL Exception while saving filter configuration: " + e.getMessage(), e);
             return false;
         }
+    }
+    public String getSaveFilterConfig(int userId){
+        String sql = "SELECT configuration FROM saved_filters where user_id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1,userId);
+            ResultSet resultSet = statement.executeQuery();
+            if(resultSet.next()) {
+                return resultSet.getString("configuration");
+            }
+        } catch (SQLException e) {
+            logger.error("SQL Exception while retrieving saved filter configuration" + e.getMessage(), e);
+        }
+        return null;
     }
     public void shutdown() {
         try {

@@ -15,6 +15,7 @@ import java.util.Map;
 import comp2211_coursework.DashboardController;
 import comp2211_coursework.util.EmailSender;
 import comp2211_coursework.util.Session;
+import comp2211_coursework.util.SessionHandler;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
@@ -208,6 +209,44 @@ public class DashboardScene extends BaseScene{
 			}
 		}
 		return selected.isEmpty() ? "None" : String.join(" | ", selected);
+	}
+	private void applySavedConfig(String savedConfig){
+		String[] parts = savedConfig.split(", ");
+		for (String part : parts) {
+			String[] keyValue = part.split(": ");
+			if(keyValue.length < 2) continue;
+			String key = keyValue[0].trim();
+			String value = keyValue[1].trim();
+
+			switch (key) {
+				case "Gender":
+					for (CheckBox cb : genderCheckBoxes) {
+						cb.setSelected(value.contains(cb.getText()));
+					}
+					break;
+				case "Age":
+					for (CheckBox cb : ageCheckBoxes) {
+						cb.setSelected(value.contains(cb.getText()));
+					}
+					break;
+				case "Income":
+					for (CheckBox cb : incomeCheckBoxes) {
+						cb.setSelected(value.contains(cb.getText()));
+					}
+					break;
+				case "Context":
+					for (CheckBox cb : contextCheckBoxes) {
+						cb.setSelected(value.contains(cb.getText()));
+					}
+					break;
+				case "Start Date":
+					if (!value.equals("n/a")) startDate.setValue(LocalDate.parse(value));
+					break;
+				case "End Date":
+					if (!value.equals("n/a")) endDate.setValue(LocalDate.parse(value));
+					break;
+			}
+		}
 	}
 
 	@Override
@@ -412,6 +451,12 @@ public class DashboardScene extends BaseScene{
 
 		screen.setLeft(filterScroll);
 
+		String savedConfig = dashboardController.loadFilterConfiguration();
+		if(savedConfig != null) {
+			applySavedConfig(savedConfig);
+			updateMetrics();
+		}
+
 		//--------------------------------
 
 		initialise();
@@ -421,7 +466,11 @@ public class DashboardScene extends BaseScene{
 	public void initialise() {
 		logger.info("Initialising " + this.getClass().getName());
 		updateMetrics();
-		returnButton.setOnAction(event -> programWindow.startScene(admin));
+		returnButton.setOnAction(event -> {
+			programWindow.startScene(admin);
+			SessionHandler.endSession();
+		});
+
 		settingsButton.setOnAction(event -> programWindow.settingsScene(session, bounce));
 
 		saveButton.setOnAction(event -> {

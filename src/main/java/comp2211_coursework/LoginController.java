@@ -4,6 +4,7 @@ package comp2211_coursework;
 import comp2211_coursework.model.DatabaseModel;
 import comp2211_coursework.model.User;
 import comp2211_coursework.util.Session;
+import comp2211_coursework.util.SessionHandler;
 import comp2211_coursework.view.ChartScene;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
