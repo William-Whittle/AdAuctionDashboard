@@ -24,9 +24,8 @@ public class Session {
     public String getPermissionLevel() {
         return user.getPermissionLevel();
     }
+
     public boolean isAdmin() {
-        if(user.getPermissionLevel() == "admin") {
-            return true;
-        }else return false;
+      return user.getPermissionLevel().equals("admin");
     }
 }

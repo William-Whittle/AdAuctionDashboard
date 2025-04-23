@@ -7,7 +7,14 @@ Image used as the Icon for this scene is from: https://www.iconduck.com/icons/29
 */
 
 import comp2211_coursework.AdminController;
+import comp2211_coursework.App;
+import comp2211_coursework.CSSUpdater;
 import comp2211_coursework.util.Session;
+import java.io.RandomAccessFile;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
+import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
@@ -31,11 +38,15 @@ public class SettingsScene extends BaseScene{
 
   private static final Logger logger = LogManager.getLogger(SettingsScene.class);
 
-  private Button returnButton, updateUser;
+  private CSSUpdater updater;
+
+  private Button returnButton, updateUser, applyColour, applyFontSize;
 
   private TextField userId;
 
-  private ComboBox<String> timeGranularityBox, bounceRegisteringBox, fontSizeField;
+  private ComboBox<String> timeGranularityBox, bounceRegisteringBox;
+
+  private ComboBox<Integer> fontSizeField;
 
   private ColorPicker colorPicker1, colorPicker2, colorPicker3;
 
@@ -46,6 +57,7 @@ public class SettingsScene extends BaseScene{
   private final AdminController adminController;
 
   private Popup removeSuccess, removeFail, promoteSuccess, promoteFail;
+
   private final Session session;
 
   public SettingsScene(ProgramWindow programWindow, Session session, String bounce){
@@ -55,6 +67,7 @@ public class SettingsScene extends BaseScene{
     this.admin = session.isAdmin();
     this.username = session.getUser().getUsername();
     this.adminController = new AdminController();
+    this.updater = new CSSUpdater();
     logger.info("Setting up scene");
   }
 
@@ -102,30 +115,40 @@ public class SettingsScene extends BaseScene{
     bounceRegisteringBox.getStyleClass().add("combo-box");
 
     fontSizeField = new ComboBox<>();
-    fontSizeField.getItems().addAll("11", "12", "14", "16", "18", "20", "24");
-    fontSizeField.setValue("24");
+    fontSizeField.getItems().addAll(11, 12, 14, 16, 18, 20, 24);
+    fontSizeField.setValue(updater.getTextSize());
     fontSizeField.getStyleClass().add("combo-box");
 
     colorPicker1 = new ColorPicker();
     colorPicker1.setMinHeight(programWindow.getHeight()/8.0);
-    colorPicker1.setValue(Color.GREEN);
+    colorPicker1.setValue(Color.web(updater.getColour1()));
 
     colorPicker2 = new ColorPicker();
     colorPicker2.setMinHeight(programWindow.getHeight()/8.0);
-    colorPicker2.setValue(Color.BLUE);
+    colorPicker2.setValue(Color.web(updater.getColour2()));
 
     colorPicker3 = new ColorPicker();
     colorPicker3.setMinHeight(programWindow.getHeight()/8.0);
-    colorPicker3.setValue(Color.RED);
+    colorPicker3.setValue(Color.web(updater.getColour3()));
+
+    applyColour = new Button("Apply");
+    applyColour.getStyleClass().add("button");
+
+    applyFontSize = new Button("Apply");
+    applyFontSize.getStyleClass().add("button");
 
     var hBox = new HBox(20);
     hBox.setAlignment(Pos.CENTER);
-    hBox.getChildren().addAll(colorPicker1, colorPicker2, colorPicker3);
+    hBox.getChildren().addAll(colorPicker1, colorPicker2, colorPicker3, applyColour);
+
+    var hBox1 = new HBox(20);
+    hBox1.setAlignment(Pos.CENTER);
+    hBox1.getChildren().addAll(fontSizeField, applyFontSize);
 
     var vBox = new VBox(20);
     vBox.setAlignment(Pos.CENTER);
     vBox.setMaxHeight(programWindow.getHeight()/1.1);
-    vBox.getChildren().addAll(label1, timeGranularityBox, label2, bounceRegisteringBox, label3, fontSizeField, label4, hBox);
+    vBox.getChildren().addAll(label1, timeGranularityBox, label2, bounceRegisteringBox, label3, hBox1, label4, hBox);
 
     var vBox1 = new VBox(10);
     vBox1.setAlignment(Pos.CENTER);
@@ -174,19 +197,19 @@ public class SettingsScene extends BaseScene{
     removeFail.setAutoHide(true);
     removeFail.setX(programWindow.getWidth()/2.0);
     removeFail.setY(programWindow.getHeight()/2.0);
-    removeFail.getContent().add(new Label("Remove Successful"));
+    removeFail.getContent().add(new Label("Remove Fail"));
 
     promoteSuccess = new Popup();
     promoteSuccess.setAutoHide(true);
     promoteSuccess.setX(programWindow.getWidth()/2.0);
     promoteSuccess.setY(programWindow.getHeight()/2.0);
-    promoteSuccess.getContent().add(new Label("Remove Successful"));
+    promoteSuccess.getContent().add(new Label("Promotion Successful"));
 
     promoteFail = new Popup();
     promoteFail.setAutoHide(true);
     promoteFail.setX(programWindow.getWidth()/2.0);
     promoteFail.setY(programWindow.getHeight()/2.0);
-    promoteFail.getContent().add(new Label("Remove Successful"));
+    promoteFail.getContent().add(new Label("Promotion Fail"));
 
     initialiseButtonListeners();
   }
@@ -195,8 +218,6 @@ public class SettingsScene extends BaseScene{
     logger.info("Initialising " + this.getClass().getName());
     // Initialise all listeners here
   }
-
-  //todo: make returnButton lead to the page previously on
 
   public void initialiseButtonListeners(){
     returnButton.setOnAction(event -> programWindow.dashboardScene(session, bounce));
@@ -218,5 +239,43 @@ public class SettingsScene extends BaseScene{
     });
     // Update the bounce measurement
     bounceRegisteringBox.setOnAction(event -> bounce = bounceRegisteringBox.getValue());
+
+    applyColour.setOnAction(event -> {
+      try {
+        updater.updateColours(colorPicker1.getValue(), colorPicker2.getValue(), colorPicker3.getValue());
+        reloadPage();
+      }
+      catch (Exception e){
+        e.printStackTrace();
+        logger.error("Error: " + e);
+      }
+    });
+
+    applyFontSize.setOnAction(event -> {
+      Platform.runLater(() -> {
+        try {
+          updater.updateTextSize(fontSizeField.getValue());
+          reloadPage();
+        }
+        catch (Exception e){
+          logger.error("Error: " + e);
+        }
+      });
+    });
   }
+
+  public void reloadPage(){
+    System.out.println();
+    programWindow.settingsScene(session, bounce);
+  }
+
+  /*todo:
+     - everytime the css file is updated, write the new contents into a new file (can use the name + a counter)
+     - update the way new screens are loaded to include the filename for the css file
+     - set the css file in the initialisation method of the scenes
+     - remove unused files when updating the incremented css file
+     - call the getStyleSheets().clear() method just before switching scene
+
+     (Didn't seem to work but could have been coded awfully)
+   */
 }

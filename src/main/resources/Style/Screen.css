@@ -1,28 +1,28 @@
 .screen {
-  -fx-background-color: white;
+  -fx-background-color: #ffffff;
 }
 
 .label {
-  -fx-text-fill: black;
-  -fx-font-size: 28px;
+  -fx-text-fill: #000000;
+  -fx-font-size: 24px;
 }
 
 .title {
-  -fx-text-fill: black;
+  -fx-text-fill: #000000;
   -fx-font-size: 44px;
 }
 
 .button {
-  -fx-background-color: grey;
+  -fx-background-color: #808080;
   -fx-font-size: 24px;
 }
 
 .text-field {
-  -fx-text-fill: black;
+  -fx-text-fill: #000000;
   -fx-font-size: 24px;
 }
 
 .combo-box {
-  -fx-text-fill: black;
+  -fx-text-fill: #000000;
   -fx-font-size: 20px;
 }

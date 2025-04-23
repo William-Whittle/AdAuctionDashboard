@@ -19,7 +19,8 @@ public abstract class BaseScene {
     public void setScene() {
         Scene previous = programWindow.getScene();
         this.scene = new Scene(root, previous.getWidth(), previous.getHeight(), Color.BLACK);
-        }
+        this.scene.getStylesheets().add(getClass().getResource("/Style/Screen.css").toExternalForm());
+    }
 
     public Scene getScene() {
         return this.scene;
