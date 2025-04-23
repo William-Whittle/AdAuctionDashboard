@@ -42,8 +42,8 @@ public class DatabaseModel {
                         "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
                         "username VARCHAR(50) NOT NULL, " +
                         "password VARCHAR(255) NOT NULL, " +
-                        "permission_level TEXT NOT NULL DEFAULT 'viewer' CHECK(permission_level IN ('admin', 'editor', 'viewer'))" +
-                        ")";
+                        "permission_level TEXT NOT NULL DEFAULT 'viewer' CHECK(permission_level IN ('admin', 'editor', 'viewer')), " +
+                        "email TEXT )";
         try (Statement statement = connection.createStatement()) {
             statement.executeUpdate(createSQL);
             logger.info("Users table created (or already exists).");
@@ -220,6 +220,29 @@ public class DatabaseModel {
             logger.error("SQL Exception while retrieving saved filter configuration" + e.getMessage(), e);
         }
         return null;
+    }
+    public boolean updateEmail(int userId, String email) {
+        String sql = "UPDATE users SET email = ? where id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1,email);
+            statement.setInt(2,userId);
+            int affectedRows = statement.executeUpdate();
+            return affectedRows > 0;
+        } catch (SQLException e) {
+            logger.error("SQL Exception while updating email address in users table" + e.getMessage(), e);
+        } return false;
+    }
+    public String getEmailUsers(int userId) {
+        String sql = "SELECT email FROM users where id = ?";
+        try(PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1,userId);
+            ResultSet resultSet = statement.executeQuery();
+            if(resultSet.next()) {
+                return resultSet.getString("email");
+            }
+        } catch (SQLException e) {
+            logger.error("SQL Exception while retriving the email address" + e.getMessage(), e);
+        } return null;
     }
     public void shutdown() {
         try {

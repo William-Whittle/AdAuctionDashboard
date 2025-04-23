@@ -31,4 +31,10 @@ public class DashboardController extends Controller{
         }
         return databaseModel.saveFilterConfig(userId, config);
     }
+    public String getEmail(int userId) {
+        return databaseModel.getEmailUsers(userId);
+    }
+    public boolean updateUserEmail(int userId, String email) {
+        return databaseModel.updateEmail(userId, email);
+    }
 }

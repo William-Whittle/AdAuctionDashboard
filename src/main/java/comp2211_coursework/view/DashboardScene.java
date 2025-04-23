@@ -5,12 +5,10 @@ import comp2211_coursework.Controller;
 
 import comp2211_coursework.model.Filter;
 import java.io.File;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import comp2211_coursework.DashboardController;
 import comp2211_coursework.util.EmailSender;
@@ -489,7 +487,7 @@ public class DashboardScene extends BaseScene{
 					", Start Date: " + startDateText +
 					", End Date: "   + endDateText;
 
-			int userId = session.getUserId();
+			int userId = SessionHandler.getSession().getUserId();
 			boolean saved = dashboardController.saveFilterConfiguration(userId, config);
 			if (saved) {
 				logger.info("Filter configuration has been saved Successfully");
@@ -499,10 +497,35 @@ public class DashboardScene extends BaseScene{
 		});
 
 		applyFiltersButton.setOnAction(event -> {
+			if(startDate.getValue() != null && endDate.getValue() != null) {
+				if(startDate.getValue().isAfter(endDate.getValue())) {
+					new Alert(Alert.AlertType.ERROR,"Start date must be before End date").showAndWait();
+					return;
+				}
+			}
 			updateMetrics();
+			logger.info("metrics have been updated");
 		});
 
 		importButton.setOnAction(event -> {
+			String existingEmail = dashboardController.getEmail(SessionHandler.getSession().getUserId());
+			TextInputDialog emailDialog = new TextInputDialog(existingEmail != null ? existingEmail : "");
+			emailDialog.setTitle("Enter Email");
+			emailDialog.setHeaderText("Please enter your email address for importing");
+			emailDialog.setContentText("Email:");
+			Optional<String> result = emailDialog.showAndWait();
+
+			if(!result.isPresent() || result.get().trim().isEmpty()) {
+				new Alert(Alert.AlertType.ERROR, "Email is required in order to import").showAndWait();
+				return;
+			}
+			String email = result.get().trim();
+			if(!email.matches("^(?=.{1,64}@)[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*@" + "[^-][A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*(\\.[A-Za-z]{2,})$")) {
+				new Alert(Alert.AlertType.ERROR, "Invalid email format, Please enter a valid email address.").showAndWait();
+				return;
+			}
+			dashboardController.updateUserEmail(SessionHandler.getSession().getUserId(), email);
+
 			FileChooser fileChooser = new FileChooser();
 			fileChooser.setTitle("Choose a file to import");
 
@@ -555,7 +578,7 @@ public class DashboardScene extends BaseScene{
 							});
 							return;
 						}
-						EmailSender.sendEmailWithTemplate("ai4g23@soton.ac.uk", "import", SessionHandler.getSession().getUsername());
+						EmailSender.sendEmailWithTemplate(email, "import", SessionHandler.getSession().getUsername());
 						logger.info("Imported file: " + selectedFile.getAbsolutePath());
 						// Close popup and refresh UI on the JavaFX thread
 						Platform.runLater(() -> {
