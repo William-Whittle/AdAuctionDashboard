@@ -19,6 +19,7 @@ public class CSSUpdater {
   public CSSUpdater(){
   }
 
+  //Colour 1: text colour, Colour 2: screen colour, Colour 3: button colour
   public void updateColours(Color colour1, Color colour2, Color colour3) throws Exception {
     ArrayList<String> lines = new ArrayList<>();
     boolean flag1 = true;
