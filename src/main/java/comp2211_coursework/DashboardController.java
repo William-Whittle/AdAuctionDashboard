@@ -37,4 +37,7 @@ public class DashboardController extends Controller{
     public boolean updateUserEmail(int userId, String email) {
         return databaseModel.updateEmail(userId, email);
     }
+    public int addCampaign(String name) {
+        return databaseModel.insertCampaign(name);
+    }
 }

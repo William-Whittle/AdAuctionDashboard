@@ -15,6 +15,7 @@ import comp2211_coursework.util.EmailSender;
 import comp2211_coursework.util.Session;
 import comp2211_coursework.util.SessionHandler;
 import javafx.application.Platform;
+import javafx.concurrent.Task;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
@@ -513,89 +514,81 @@ public class DashboardScene extends BaseScene{
 			emailDialog.setTitle("Enter Email");
 			emailDialog.setHeaderText("Please enter your email address for importing");
 			emailDialog.setContentText("Email:");
-			Optional<String> result = emailDialog.showAndWait();
+			Optional<String> result = emailDialog.showAndWait().map(String::trim).filter(s -> !s.isEmpty());
 
-			if(!result.isPresent() || result.get().trim().isEmpty()) {
+			if (!result.isPresent() || result.get().trim().isEmpty()) {
 				new Alert(Alert.AlertType.ERROR, "Email is required in order to import").showAndWait();
 				return;
 			}
 			String email = result.get().trim();
-			if(!email.matches("^(?=.{1,64}@)[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*@" + "[^-][A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*(\\.[A-Za-z]{2,})$")) {
+			if (!email.matches("^(?=.{1,64}@)[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*@" + "[^-][A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*(\\.[A-Za-z]{2,})$")) {
 				new Alert(Alert.AlertType.ERROR, "Invalid email format, Please enter a valid email address.").showAndWait();
 				return;
 			}
 			dashboardController.updateUserEmail(SessionHandler.getSession().getUserId(), email);
 
+			TextInputDialog campaignDialog = new TextInputDialog();
+			campaignDialog.setTitle("New Campaign");
+			campaignDialog.setHeaderText("Enter a name for this campaign");
+			Optional<String> campaignOut = campaignDialog.showAndWait().map(String::trim).filter(s -> !s.isEmpty());
+
+			if (campaignOut.isEmpty()) return;
+			String campaignName = campaignOut.get();
+
+
 			FileChooser fileChooser = new FileChooser();
-			fileChooser.setTitle("Choose a file to import");
+			fileChooser.setTitle("Select 3 CSV files: Impressions, Clicks, Server_logs");
+			fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV Files", "*.csv"));
 
 			fileChooser.setInitialDirectory(new File(System.getProperty("user.home")));
-
 			String osName = System.getProperty("os.name").toLowerCase();
+			//root directory logic can be omitted but just a feature
 			if (osName.contains("win")) {
-				//for windows
 				File[] roots = File.listRoots();
 				if (roots != null && roots.length > 0) {
 					fileChooser.setInitialDirectory(roots[0]);
 				}
 			} else {
-				// others use this
 				fileChooser.setInitialDirectory(new File("/"));
 			}
-
-			fileChooser.getExtensionFilters().addAll(
-					new FileChooser.ExtensionFilter("CSV Files", "*.csv"),
-					new FileChooser.ExtensionFilter("All Files", "*.*")
-			);
-
-			File selectedFile = fileChooser.showOpenDialog(programWindow.getStage());
-			if (selectedFile != null) {
-				String fileName = selectedFile.getName().toLowerCase();
-				logger.info("Selected file: " + fileName);
-
-				Alert loadingAlert = new Alert(Alert.AlertType.INFORMATION);
-				loadingAlert.setTitle("Importing...");
-				loadingAlert.setHeaderText(null);
-				loadingAlert.setContentText("Please wait while we import the file.");
-				loadingAlert.initOwner(programWindow.getStage());
-				loadingAlert.show();
-
-				new Thread(() -> {
-					try {
-						if (fileName.contains("impression")) {
-							dashboardController.parseImpression(selectedFile.getAbsolutePath());
-							logger.info("Impression log imported successfully.");
-						} else if (fileName.contains("click")) {
-							dashboardController.parseClick(selectedFile.getAbsolutePath());
-							logger.info("Click log imported successfully.");
-						} else if (fileName.contains("server")) {
-							dashboardController.parseServer(selectedFile.getAbsolutePath());
-							logger.info("Server log imported successfully.");
-						} else {
-							Platform.runLater(() -> {
-								loadingAlert.close();
-								new Alert(Alert.AlertType.WARNING, "Unknown file type. Expected 'impression', 'click', or 'server' in the filename.").showAndWait();
-							});
-							return;
-						}
-						EmailSender.sendEmailWithTemplate(email, "import", SessionHandler.getSession().getUsername());
-						logger.info("Imported file: " + selectedFile.getAbsolutePath());
-						// Close popup and refresh UI on the JavaFX thread
-						Platform.runLater(() -> {
-							loadingAlert.close();
-							updateMetrics(); //will updated after importing is complete
-							new Alert(Alert.AlertType.INFORMATION, "Import successful!").showAndWait();
-						});
-
-					} catch (Exception e) {
-						logger.error("Error during file import", e);
-						Platform.runLater(() -> {
-							loadingAlert.close();
-							new Alert(Alert.AlertType.ERROR, "Failed to import file. Check logs for details.").showAndWait();
-						});
-					}
-				}).start();
+			List<File> files = fileChooser.showOpenMultipleDialog(programWindow.getStage());
+			if (files == null || files.size() != 3) {
+				new Alert(Alert.AlertType.ERROR, "Please select only 3 CSV files").showAndWait();
 			}
+			Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION, "Would you like to import these 3 files?", ButtonType.OK, ButtonType.CANCEL);
+			if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+			int campaignId = dashboardController.addCampaign(campaignName);
+			if (campaignId < 0) {
+				new Alert(Alert.AlertType.ERROR, "Failed to create campaign.").showAndWait();
+				return;
+			}
+
+			new Thread(() -> {
+				try{
+					for (File file : files) {
+						String filename = file.getName().toLowerCase();
+						if (filename.contains("impression")) {
+							dashboardController.parseImpression(file.getAbsolutePath(), campaignId);
+						} else if (filename.contains("click")) {
+							dashboardController.parseClick(file.getAbsolutePath(), campaignId);
+						} else if (filename.contains("server")) {
+							dashboardController.parseServer(file.getAbsolutePath(), campaignId);
+						} else {
+							throw new IllegalArgumentException("Unregonised file: " + filename);
+						}
+					}
+					EmailSender.sendEmailWithTemplate(email, "import", SessionHandler.getSession().getUsername());
+
+					Platform.runLater(() -> {
+						new Alert(Alert.AlertType.INFORMATION, "Data has benn successfully imported").showAndWait();
+					});
+				} catch (Exception e) {
+					logger.error("error during import", e.getMessage());
+					Platform.runLater(() -> {
+						new Alert(Alert.AlertType.ERROR, "Import failed: " + e.getMessage());
+					});
+				}
+			}).start();
 		});
 	}
 }

@@ -15,7 +15,8 @@ public class DatabaseModel {
             String url = "jdbc:sqlite:identifier.sqlite";     // this should be the path to the database
             connection = DriverManager.getConnection(url);
             logger.info("Database connection is established");
-            
+
+            createCampaignTable();
             createImpressionsTable();
             createClickTable();
             createServerTable();
@@ -35,6 +36,19 @@ public class DatabaseModel {
     }
     public Connection getConnection() {
         return connection;
+    }
+    public void createCampaignTable() {
+        String createSQL =
+                "CREATE TABLE IF NOT EXISTS campaigns (" +
+                        "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                        "name TEXT NOT NULL UNIQUE" +
+                        ")";
+        try(Statement statement = connection.createStatement()) {
+            statement.executeUpdate(createSQL);
+            logger.info("Campaigns table created (or already exists).");
+        } catch (SQLException e) {
+            logger.error("SQL Exception while creating campaigns table" + e.getMessage());
+        }
     }
     public void createUsersTable() {
         String createSQL =
@@ -60,7 +74,9 @@ public class DatabaseModel {
                         "age_group VARCHAR(20), " +
                         "income VARCHAR(20), " +
                         "context VARCHAR(50), " +
-                        "impression_cost DOUBLE,"+
+                        "impression_cost DOUBLE, " +
+                        "campaign_id INTEGER NOT NULL, " +
+                        "FOREIGN KEY(campaign_id) REFERENCES campaigns(id), " +
                         "UNIQUE(date,id)" +
                         ")";
         try (Statement statement = connection.createStatement()) {
@@ -77,7 +93,9 @@ public class DatabaseModel {
                 "CREATE TABLE IF NOT EXISTS click (" +
                         "date VARCHAR(50), " +
                         "id BIGINT, " +
-                        "click_cost DOUBLE," +
+                        "click_cost DOUBLE, " +
+                        "campaign_id INTEGER NOT NULL, " +
+                        "FOREIGN KEY(campaign_id) REFERENCES campaigns(id), " +
                         "UNIQUE(date,id)" +
                         ")";
         try(Statement statement = connection.createStatement()) {
@@ -96,7 +114,9 @@ public class DatabaseModel {
                         "id BIGINT, " +
                         "exit_date VARCHAR(50), " +
                         "pages_viewed INT, " +
-                        "conversion VARCHAR(20)," +
+                        "conversion VARCHAR(20), " +
+                        "campaign_id INTEGER NOT NULL, " +
+                        "FOREIGN KEY(campaign_id) REFERENCES campaigns(id), " +
                         "UNIQUE(entry_date,id)" +
                         ")";
 
@@ -246,6 +266,21 @@ public class DatabaseModel {
         } catch (SQLException e) {
             logger.error("SQL Exception while retriving the email address" + e.getMessage(), e);
         } return null;
+    }
+    public int insertCampaign(String name) {
+        String sql = "INSERT INTO campaigns(name) VALUES(?)";
+        try(PreparedStatement preparedStatement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            preparedStatement.setString(1, name);
+            preparedStatement.executeUpdate();
+            try(ResultSet resultSet = preparedStatement.getGeneratedKeys()) {
+                if(resultSet.next()) {
+                    return resultSet.getInt(1);
+                }
+            }
+        } catch (SQLException e) {
+            logger.error("Failed to insert campaign" + e.getMessage());
+        }
+        return -1;
     }
     public void shutdown() {
         try {

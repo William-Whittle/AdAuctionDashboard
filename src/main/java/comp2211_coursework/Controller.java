@@ -29,8 +29,8 @@ public class Controller {
         this.metricsCalculatorModel = new MetricsCalculatorModel(connection);
     }
 
-    public void parseImpression(String path) {
-        String sqlStatement = "INSERT OR IGNORE INTO impressions (date, id, gender, age_group, income, context, impression_cost) VALUES (?, ?, ?, ?, ?, ?, ?)";
+    public void parseImpression(String path, int campaignId) {
+        String sqlStatement = "INSERT OR IGNORE INTO impressions (date, id, gender, age_group, income, context, impression_cost, campaign_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try {
             BufferedReader lineReader = new BufferedReader(new FileReader(path));
             PreparedStatement statement = connection.prepareStatement(sqlStatement);
@@ -47,6 +47,7 @@ public class Controller {
                 statement.setString(5, fields[4]);                     // income
                 statement.setString(6, fields[5]);                     // context
                 statement.setDouble(7, Double.parseDouble(fields[6])); // impression cost
+                statement.setInt(8, campaignId);                       // campaign id
 
                 statement.executeUpdate();
 
@@ -95,9 +96,9 @@ public class Controller {
     }
 
      */
-    public void parseClick(String path) {
+    public void parseClick(String path, int campaignId) {
         logger.info("Parsing click file: " + path);
-        String sqlStatement = "INSERT OR IGNORE INTO click (date, id, click_cost) VALUES (?, ?, ?)";
+        String sqlStatement = "INSERT OR IGNORE INTO click (date, id, click_cost, campaign_id) VALUES (?, ?, ?, ?)";
         try {
             BufferedReader lineReader = new BufferedReader(new FileReader(path));
             PreparedStatement statement = connection.prepareStatement(sqlStatement);
@@ -107,9 +108,10 @@ public class Controller {
             while (line != null) {
                 String[] fields = line.split(",");
 
-                statement.setString(1, fields[0]);                // date
-                statement.setLong(2, Long.parseLong(fields[1]));  // id
-                statement.setDouble(3, Double.parseDouble(fields[2])); // click cost
+                statement.setString(1, fields[0]);                      // date
+                statement.setLong(2, Long.parseLong(fields[1]));        // id
+                statement.setDouble(3, Double.parseDouble(fields[2]));  // click cost
+                statement.setInt(4,campaignId);                         //campaign id
                 statement.executeUpdate();
 
                 logger.info("Line inserted successfully");
@@ -148,8 +150,8 @@ public class Controller {
         }
     }
      */
-    public void parseServer(String path) {
-        String sqlStatement = "INSERT OR IGNORE INTO server_logs (entry_date, id, exit_date, pages_viewed, conversion) VALUES (?, ?, ?, ?, ?)";
+    public void parseServer(String path, int campaignId) {
+        String sqlStatement = "INSERT OR IGNORE INTO server_logs (entry_date, id, exit_date, pages_viewed, conversion, campaign_id) VALUES (?, ?, ?, ?, ?, ?)";
         try {
             BufferedReader lineReader = new BufferedReader(new FileReader(path));
             PreparedStatement statement = connection.prepareStatement(sqlStatement);
@@ -165,6 +167,7 @@ public class Controller {
                 statement.setString(3, fields[2]);                // exit date
                 statement.setInt(4, Integer.parseInt(fields[3])); // pages viewed
                 statement.setString(5, fields[4]);                // conversion
+                statement.setInt(6, campaignId);                  //campaign id
 
                 statement.executeUpdate();
 
