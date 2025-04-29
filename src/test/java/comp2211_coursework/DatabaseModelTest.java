@@ -6,6 +6,8 @@ import java.sql.*;
 import java.util.Random;
 
 
+import comp2211_coursework.model.User;
+import comp2211_coursework.util.SessionHandler;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -22,7 +24,7 @@ public class DatabaseModelTest {
      */
     @BeforeClass
     public static void setUpDB() {
-        db = new DatabaseModel();
+        db = DatabaseModel.getInstance();
         connection = db.getConnection();
         assertNotNull("Database connection has not been established", connection);
     }
@@ -121,6 +123,8 @@ public class DatabaseModelTest {
             assertTrue("At least one row should be deleted", rowsDeleted > 0);
         }
     }
+
+    @Test
 
     /**
      * AfterClass for this method that will run after all the tests for cleanup
