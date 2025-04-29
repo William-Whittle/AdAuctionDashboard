@@ -265,7 +265,6 @@ public class SettingsScene extends BaseScene{
   }
 
   public void reloadPage(){
-    System.out.println();
     programWindow.settingsScene(session, bounce);
   }
 
