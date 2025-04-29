@@ -60,8 +60,9 @@ public class DatabaseModel {
                         "age_group VARCHAR(20), " +
                         "income VARCHAR(20), " +
                         "context VARCHAR(50), " +
-                        "impression_cost DOUBLE)";
-
+                        "impression_cost DOUBLE,"+
+                        "UNIQUE(date,id)" +
+                        ")";
         try (Statement statement = connection.createStatement()) {
             statement.executeUpdate(createSQL);
             statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_impressions_id ON impressions(id);");
@@ -76,8 +77,9 @@ public class DatabaseModel {
                 "CREATE TABLE IF NOT EXISTS click (" +
                         "date VARCHAR(50), " +
                         "id BIGINT, " +
-                        "click_cost DOUBLE)";
-
+                        "click_cost DOUBLE," +
+                        "UNIQUE(date,id)" +
+                        ")";
         try(Statement statement = connection.createStatement()) {
             statement.executeUpdate(createSQL);
             connection.createStatement().executeUpdate("CREATE INDEX IF NOT EXISTS idx_click_id ON click(id);");
@@ -94,7 +96,8 @@ public class DatabaseModel {
                         "id BIGINT, " +
                         "exit_date VARCHAR(50), " +
                         "pages_viewed INT, " +
-                        "conversion VARCHAR(20)" +
+                        "conversion VARCHAR(20)," +
+                        "UNIQUE(entry_date,id)" +
                         ")";
 
         try(Statement statement = connection.createStatement()) {

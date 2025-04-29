@@ -30,7 +30,7 @@ public class Controller {
     }
 
     public void parseImpression(String path) {
-        String sqlStatement = "INSERT INTO impressions (date, id, gender, age_group, income, context, impression_cost) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String sqlStatement = "INSERT OR IGNORE INTO impressions (date, id, gender, age_group, income, context, impression_cost) VALUES (?, ?, ?, ?, ?, ?, ?)";
         try {
             BufferedReader lineReader = new BufferedReader(new FileReader(path));
             PreparedStatement statement = connection.prepareStatement(sqlStatement);
@@ -97,7 +97,7 @@ public class Controller {
      */
     public void parseClick(String path) {
         logger.info("Parsing click file: " + path);
-        String sqlStatement = "INSERT INTO click (date, id, click_cost) VALUES (?, ?, ?)";
+        String sqlStatement = "INSERT OR IGNORE INTO click (date, id, click_cost) VALUES (?, ?, ?)";
         try {
             BufferedReader lineReader = new BufferedReader(new FileReader(path));
             PreparedStatement statement = connection.prepareStatement(sqlStatement);
@@ -149,7 +149,7 @@ public class Controller {
     }
      */
     public void parseServer(String path) {
-        String sqlStatement = "INSERT INTO server_logs (entry_date, id, exit_date, pages_viewed, conversion) VALUES (?, ?, ?, ?, ?)";
+        String sqlStatement = "INSERT OR IGNORE INTO server_logs (entry_date, id, exit_date, pages_viewed, conversion) VALUES (?, ?, ?, ?, ?)";
         try {
             BufferedReader lineReader = new BufferedReader(new FileReader(path));
             PreparedStatement statement = connection.prepareStatement(sqlStatement);
