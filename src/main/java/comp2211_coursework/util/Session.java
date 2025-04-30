@@ -21,8 +21,8 @@ public class Session {
         return user.getUsername();
     }
 
-    public String getPermissionLevel() {
-        return user.getPermissionLevel();
+    public void setPermissionLevel(String newLevel) {
+        user.setPermissionLevel(newLevel);
     }
 
     public boolean isAdmin() {
