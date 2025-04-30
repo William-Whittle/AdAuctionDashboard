@@ -28,6 +28,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Rectangle;
 import javafx.stage.FileChooser;
 import javafx.util.converter.LocalDateStringConverter;
 import org.apache.logging.log4j.LogManager;
@@ -42,7 +43,7 @@ public class DashboardScene extends BaseScene{
 
 	private DatePicker startDate, endDate;
 
-	private ComboBox<String> periodDropdown;
+	private ComboBox<String> periodDropdown, campaignDropdown;
 
 	private ArrayList<CheckBox> genderCheckBoxes, ageCheckBoxes, incomeCheckBoxes, contextCheckBoxes;
 
@@ -53,6 +54,8 @@ public class DashboardScene extends BaseScene{
 	);
 
 	private final Map<String, MetricCard> metricCards = new HashMap<>();
+
+	private HashMap<String, Integer> campaigns;
 
 	private Controller controller;
 
@@ -99,7 +102,7 @@ public class DashboardScene extends BaseScene{
 				if (metricIndex < metricNames.size()) {
 					String metricName = metricNames.get(metricIndex);
 					MetricCard card = new MetricCard(cardSize , metricName);
-					card.setOnMouseClicked(e -> {programWindow.loadScene(new ChartScene(programWindow, session, bounce, controller, metricName, this));}); // open related graph
+					card.setOnMouseClicked(e -> {if (!campaignDropdown.getValue().equals("Select Campaign")) {programWindow.loadScene(new ChartScene(programWindow, session, bounce, controller, metricName, this, campaigns.get(campaignDropdown.getValue())));}}); // open related graph
 
 					grid.add(card, col, row);
 
@@ -117,6 +120,12 @@ public class DashboardScene extends BaseScene{
 		scrollPane.setPannable(true);
 
 		return scrollPane;
+	}
+
+	public void updateCampaigns() {
+		campaigns = controller.getCampaigns();
+		campaignDropdown.getItems().clear();
+		campaignDropdown.getItems().addAll(campaigns.keySet());
 	}
 
 	public MetricCard getMetricCard(String metricName) {
@@ -172,35 +181,49 @@ public class DashboardScene extends BaseScene{
 		}
 
 		String timeGranularity = periodDropdown.getValue();
-
-		updateMetricVal("Impressions", String.valueOf(controller.getImpressions(timeGranularity, filters)));
-		logger.info("Updating Impressions");
-		updateMetricVal("Clicks", String.valueOf(controller.getClicks(timeGranularity, filters)));
-		logger.info("Updating Clicks");
-		updateMetricVal("Uniques", String.valueOf(controller.getUniques(timeGranularity, filters)));
-		logger.info("Updating Uniques");
-		updateMetricVal("Conversions", String.valueOf(controller.getConversions(timeGranularity, filters)));
-		logger.info("Updating Conversions");
-		updateMetricVal("Total Cost", String.valueOf(Math.round(controller.getCost(timeGranularity, filters) * 1000.0) / 1000.0));
-		logger.info("Updating Cost");
-		updateMetricVal("CTR", String.valueOf(Math.round(controller.getCTR(timeGranularity, filters) * 1000.0) / 1000.0));
-		logger.info("Updating CTR");
-		updateMetricVal("CPA", String.valueOf(Math.round(controller.getCPA(timeGranularity, filters) * 1000.0) / 1000.0));
-		logger.info("Updating CPA");
-		updateMetricVal("CPC", String.valueOf(Math.round(controller.getCPC(timeGranularity, filters) * 1000.0) / 1000.0));
-		logger.info("Updating CPC");
-		updateMetricVal("CPM", String.valueOf(Math.round(controller.getCPM(timeGranularity, filters) * 1000.0) / 1000.0));
-		logger.info("Updating CPM");
-		if (bounce.equals("page")) {
-			updateMetricVal("Bounce Rate", String.valueOf(Math.round(controller.getBounceRateByPage(timeGranularity, filters) * 1000.0) / 1000.0));
-			updateMetricVal("Bounces", String.valueOf(controller.getBouncesByPage(timeGranularity, filters)));
+		if (campaignDropdown.getValue().equals("Select Campaign")) {
+			updateMetricVal("Impressions", "-");
+			updateMetricVal("Clicks", "-");
+			updateMetricVal("Uniques", "-");
+			updateMetricVal("Conversions", "-");
+			updateMetricVal("Total Cost", "-");
+			updateMetricVal("CTR", "-");
+			updateMetricVal("CPA", "-");
+			updateMetricVal("CPC", "-");
+			updateMetricVal("CPM", "-");
+			updateMetricVal("Bounce Rate", "-");
+			updateMetricVal("Bounces", "-");
+		} else {
+			Integer campaignId = campaigns.get(campaignDropdown.getValue());
+					updateMetricVal("Impressions", String.valueOf(controller.getImpressions(timeGranularity, filters, campaignId)));
+			logger.info("Updating Impressions");
+			updateMetricVal("Clicks", String.valueOf(controller.getClicks(timeGranularity, filters, campaignId)));
+			logger.info("Updating Clicks");
+			updateMetricVal("Uniques", String.valueOf(controller.getUniques(timeGranularity, filters, campaignId)));
+			logger.info("Updating Uniques");
+			updateMetricVal("Conversions", String.valueOf(controller.getConversions(timeGranularity, filters, campaignId)));
+			logger.info("Updating Conversions");
+			updateMetricVal("Total Cost", String.valueOf(Math.round(controller.getCost(timeGranularity, filters, campaignId) * 1000.0) / 1000.0));
+			logger.info("Updating Cost");
+			updateMetricVal("CTR", String.valueOf(Math.round(controller.getCTR(timeGranularity, filters, campaignId) * 1000.0) / 1000.0));
+			logger.info("Updating CTR");
+			updateMetricVal("CPA", String.valueOf(Math.round(controller.getCPA(timeGranularity, filters, campaignId) * 1000.0) / 1000.0));
+			logger.info("Updating CPA");
+			updateMetricVal("CPC", String.valueOf(Math.round(controller.getCPC(timeGranularity, filters, campaignId) * 1000.0) / 1000.0));
+			logger.info("Updating CPC");
+			updateMetricVal("CPM", String.valueOf(Math.round(controller.getCPM(timeGranularity, filters, campaignId) * 1000.0) / 1000.0));
+			logger.info("Updating CPM");
+			if (bounce.equals("page")) {
+				updateMetricVal("Bounce Rate", String.valueOf(Math.round(controller.getBounceRateByPage(timeGranularity, filters, campaignId) * 1000.0) / 1000.0));
+				updateMetricVal("Bounces", String.valueOf(controller.getBouncesByPage(timeGranularity, filters, campaignId)));
+			}
+			else {
+				updateMetricVal("Bounce Rate", String.valueOf(Math.round(controller.getBounceRateByTime(timeGranularity, filters, campaignId) * 1000.0) / 1000.0));
+				updateMetricVal("Bounces", String.valueOf(controller.getBouncesByTime(timeGranularity, filters, campaignId)));
+			}
+			logger.info("Bounce Rate");
+			logger.info("Updating Bounce");
 		}
-		else {
-			updateMetricVal("Bounce Rate", String.valueOf(Math.round(controller.getBounceRateByTime(timeGranularity, filters) * 1000.0) / 1000.0));
-			updateMetricVal("Bounces", String.valueOf(controller.getBouncesByTime(timeGranularity, filters)));
-		}
-		logger.info("Bounce Rate");
-		logger.info("Updating Bounce");
 	}
 	private String getSelectedItems(ArrayList<CheckBox> checkBoxes) {
 		ArrayList<String> selected = new ArrayList<>();
@@ -298,7 +321,15 @@ public class DashboardScene extends BaseScene{
 		periodDropdown.setValue("All"); // Default selection
 		periodDropdown.getItems().addAll("All", "Years", "Months", "Weeks", "Days");
 
-		HBox dropdownContainer = new HBox(10, periodLabel, periodDropdown); // Spacing of 10px
+		campaigns = controller.getCampaigns();
+		campaignDropdown = new ComboBox<>();
+		campaignDropdown.getItems().addAll(campaigns.keySet());
+		campaignDropdown.setValue("Select Campaign");
+
+		Rectangle refreshButton = new Rectangle(40, 40);
+		refreshButton.setOnMouseClicked(e -> updateCampaigns());
+
+		HBox dropdownContainer = new HBox(10, refreshButton, campaignDropdown, periodLabel, periodDropdown); // Spacing of 10px
 		dropdownContainer.setPadding(new Insets(10));
 		toolBar.getChildren().add(dropdownContainer);
 
@@ -473,6 +504,11 @@ public class DashboardScene extends BaseScene{
 		});
 
 		settingsButton.setOnAction(event -> programWindow.settingsScene(session, bounce));
+
+		campaignDropdown.valueProperty().addListener((observable) -> {
+			updateMetrics();
+			logger.info("metrics have been updated");
+		});
 
 		saveButton.setOnAction(event -> {
 			String startDateText = startDate != null && startDate.getValue() != null ? startDate.getValue().toString() : "n/a";

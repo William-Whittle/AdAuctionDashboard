@@ -10,6 +10,7 @@ import org.apache.logging.log4j.util.StringBuilders;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.HashMap;
 
 public class MetricsCalculatorModel {
 
@@ -35,7 +36,7 @@ public class MetricsCalculatorModel {
             + "COUNT(*) AS impression, "
             + "i.date AS time_stamp "
             + "FROM impressions i "
-            + "WHERE 1=1 #filters";
+            + "WHERE i.campaign_id=#campaign #filters";
 
     public static String CLICKS =
             "SELECT strftime(#time, c.date) AS time_granularity, "
@@ -43,7 +44,7 @@ public class MetricsCalculatorModel {
             + "c.date AS time_stamp "
             + "FROM click c "
             + "INNER JOIN impressions i ON c.id = i.id "
-            + "WHERE 1=1 #filters";
+            + "WHERE c.campaign_id=#campaign #filters";
 
     public static String UNIQUES =
             "SELECT strftime(#time, c.date) AS time_granularity, "
@@ -51,7 +52,7 @@ public class MetricsCalculatorModel {
             + "c.date AS time_stamp "
             + "FROM click c "
             + "INNER JOIN impressions i ON c.id = i.id "
-            + "WHERE 1=1 #filters";
+            + "WHERE c.campaign_id=#campaign #filters";
 
     public static String BOUNCE_BY_PAGE =
             "SELECT strftime(#time, sl.entry_date) AS time_granularity, "
@@ -59,7 +60,7 @@ public class MetricsCalculatorModel {
             + "sl.entry_date AS time_stamp "
             + "FROM server_logs sl "
             + "INNER JOIN impressions i ON sl.id = i.id "
-            + "WHERE sl.pages_viewed = 1 #filters";
+            + "WHERE sl.campaign_id=#campaign AND sl.pages_viewed = 1 #filters";
 
     public static String BOUNCE_BY_TIME =
             "SELECT strftime(#time, sl.entry_date) AS time_granularity,"
@@ -67,7 +68,7 @@ public class MetricsCalculatorModel {
             + "sl.entry_date AS time_stamp "
             + "FROM server_logs sl "
             + "INNER JOIN impressions i ON sl.id = i.id "
-            + "WHERE 1=1 #filters";
+            + "WHERE sl.campaign_id=#campaign #filters";
 
     public static String CONVERSIONS =
             "SELECT strftime(#time, sl.entry_date) AS time_granularity, "
@@ -75,7 +76,7 @@ public class MetricsCalculatorModel {
             + "sl.entry_date AS time_stamp "
             + "FROM server_logs sl "
             + "INNER JOIN impressions i ON sl.id = i.id "
-            + "WHERE sl.conversion = 'Yes' #filters";
+            + "WHERE sl.campaign_id=#campaign AND sl.conversion = 'Yes' #filters";
 
     public static String COST =
             "SELECT strftime(#time, c.date) AS time_granularity, "
@@ -83,7 +84,7 @@ public class MetricsCalculatorModel {
             + "c.date AS time_stamp "
             + "FROM click c "
             + "INNER JOIN impressions i ON c.id = i.id "
-            + "WHERE 1=1 #filters";
+            + "WHERE c.campaign_id=#campaign #filters";
 
     public static String CTR =
             "SELECT strftime(#time, c.date) AS time_granularity, "
@@ -91,7 +92,7 @@ public class MetricsCalculatorModel {
             + "c.date AS time_stamp "
             + "FROM click c "
             + "INNER JOIN impressions i ON c.id = i.id "
-            + "WHERE 1=1 #filters";
+            + "WHERE c.campaign_id=#campaign #filters";
 
     public static String CPA =
             "SELECT strftime(#time, c.date) AS time_granularity, "
@@ -100,7 +101,7 @@ public class MetricsCalculatorModel {
             + "FROM click c "
             + "INNER JOIN impressions i ON c.id = i.id "
             + "INNER JOIN server_logs sl ON c.id = sl.id AND c.date = sl.entry_date "
-            + "WHERE 1=1 #filters";
+            + "WHERE c.campaign_id=#campaign #filters";
 
     public static String CPC =
             "SELECT strftime(#time, c.date) AS time_granularity, "
@@ -108,14 +109,14 @@ public class MetricsCalculatorModel {
             + "c.date AS time_stamp "
             + "FROM click c "
             + "INNER JOIN impressions i ON c.id = i.id "
-            + "WHERE 1=1 #filters";
+            + "WHERE c.campaign_id=#campaign #filters";
 
     public static String CPM =
             "SELECT strftime(#time, i.date) AS time_granularity, "
             + "SUM(i.impression_cost) * 0.001 AS cpm, "
             + "i.date AS time_stamp "
             + "FROM impressions i "
-            + "WHERE 1=1 #filters";
+            + "WHERE i.campaign_id=#campaign #filters";
 
     public static String BOUNCE_RATE_BY_PAGES =
             "SELECT strftime(#time, sl.entry_date) AS time_granularity, "
@@ -123,7 +124,7 @@ public class MetricsCalculatorModel {
             + "sl.entry_date AS time_stamp "
             + "FROM server_logs sl "
             + "INNER JOIN impressions i ON sl.id = i.id "
-            + "WHERE 1 = 1 #filters";
+            + "WHERE sl.campaign_id=#campaign #filters";
 
     public static String BOUNCE_RATE_BY_TIME =
             "SELECT strftime(#time, sl.entry_date) AS time_granularity,"
@@ -131,13 +132,27 @@ public class MetricsCalculatorModel {
             + "sl.entry_date AS time_stamp "
             + "FROM server_logs sl "
             + "INNER JOIN impressions i ON sl.id = i.id "
-            + "WHERE 1=1 #filters";
+            + "WHERE sl.campaign_id=#campaign #filters";
 
     private final Connection connection;
     private static final Logger logger = LogManager.getLogger(MetricsCalculatorModel.class);
 
     public MetricsCalculatorModel(Connection connection) {
         this.connection = connection;
+    }
+
+    public HashMap<String, Integer> getCampaigns() {
+        HashMap<String, Integer> campaigns = new HashMap<>();
+        String sqlStatement = "SELECT DISTINCT name, id FROM campaigns";
+        try {
+            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
+            while (rs.next()) {
+                campaigns.put(rs.getString(1), rs.getInt(2));
+            }
+        } catch (Exception e) {
+            logger.error(e);
+        }
+        return campaigns;
     }
 
     private String getBaseSql(String metric) {
@@ -240,8 +255,8 @@ public class MetricsCalculatorModel {
         return sql.toString();
     }
 
-    public ArrayList<Pair<String,Double>> getFilteredMetricsOverTime(String timeGranularity, String metric, ArrayList<Filter> filters) {
-        String sqlStatement = getBaseSql(metric).replaceAll("#time", timeGranularity).replace("#filters", parseFilters(filters));
+    public ArrayList<Pair<String,Double>> getFilteredMetricsOverTime(String timeGranularity, String metric, ArrayList<Filter> filters, Integer campaign) {
+        String sqlStatement = getBaseSql(metric).replaceAll("#time", timeGranularity).replace("#filters", parseFilters(filters)).replace("#campaign", campaign.toString());
         if (!timeGranularity.equals(MetricsCalculatorModel.ALL)) {
             sqlStatement = sqlStatement + "GROUP BY time_granularity ORDER BY time_granularity;";
         } else {
@@ -262,15 +277,14 @@ public class MetricsCalculatorModel {
 
         }
         catch (SQLException | NullPointerException e) {
-
             logger.error("SQL Exception");
             results.add(new Pair<>("Database Empty", 0.0));
             return results;
         }
     }
 
-    public ArrayList<Pair<Integer,Double>> getFilteredDayOfTheWeek(String metric, ArrayList<Filter> filters) {
-        String sqlStatement = getBaseSql(metric).replaceAll("#time", MetricsCalculatorModel.WEEKDAY).replace("#filters", parseFilters(filters)).concat("GROUP BY time_granularity ORDER BY time_granularity;");
+    public ArrayList<Pair<Integer,Double>> getFilteredDayOfTheWeek(String metric, ArrayList<Filter> filters, Integer campaign) {
+        String sqlStatement = getBaseSql(metric).replaceAll("#time", MetricsCalculatorModel.WEEKDAY).replace("#filters", parseFilters(filters)).concat("GROUP BY time_granularity ORDER BY time_granularity;").replace("#campaign", campaign.toString());
 
         ArrayList<Pair<Integer,Double>> results = new ArrayList<>();
         try {
@@ -291,12 +305,13 @@ public class MetricsCalculatorModel {
         }
     }
 
-    public ArrayList<Pair<String, Integer>> getClickDistribution() {
+    public ArrayList<Pair<String, Integer>> getClickDistribution(Integer campaign) {
         ArrayList<Pair<String, Integer>> distribution = new ArrayList<>();
 
         String sqlStatement = "SELECT FLOOR(click_cost) AS cost, "
                 + "COUNT(*) "
                 + "FROM click "
+                + "WHERE click.campaign_id=" + campaign + " "
                 + "GROUP BY cost "
                 + "ORDER BY cost;";
 
