@@ -1,6 +1,8 @@
 package comp2211_coursework.model;
 
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -166,23 +168,26 @@ public class DatabaseModel {
     }
 
     public boolean removeUser(String username) {
-        String sqlStatement = "DELETE * FROM users WHERE username='"+username+"'";
-        try {
-            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
-            return  rs.next();
+        String sql = "DELETE FROM users where username = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)){
+            statement.setString(1, username);
+            int rowsAffected = statement.executeUpdate();
+            return rowsAffected > 0;
         } catch (SQLException e) {
             logger.error("SQL exception");
+            return false;
         }
-        return false;
     }
 
     public boolean promoteToAdmin(String username) {
-        String sqlStatement = "UPDATE users SET permission_level='admin' WHERE username='"+username+"'";
-        try {
-            ResultSet rs = connection.createStatement().executeQuery(sqlStatement);
-            return rs.next();
+        String sqlStatement = "UPDATE users SET permission_level= ? WHERE username= ?";
+        try (PreparedStatement statement = connection.prepareStatement(sqlStatement)){
+            statement.setString(1, "admin");
+            statement.setString(2,username);
+            int rowsAffected = statement.executeUpdate();
+            return rowsAffected > 0;
         } catch (SQLException e) {
-            logger.error("SQL exception");
+            logger.error("SQL exception", e);
         }
         return false;
     }
@@ -293,6 +298,20 @@ public class DatabaseModel {
         }
         return -1;
     }
+    public List<User> getAllUsers() throws SQLException {
+        List<User> users = new ArrayList<>();
+        String sql = "SELECT id, username, permission_level FROM users where permission_level = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, "viewer");
+            try(ResultSet resultSet = statement.executeQuery()) {
+                while(resultSet.next()) {
+                    users.add(new User(resultSet.getInt("id"),resultSet.getString("username"), resultSet.getString("permission_level")));
+                }
+            }
+        }
+        return users;
+    }
+
     public void shutdown() {
         try {
             if (connection != null && !connection.isClosed()) {

@@ -293,7 +293,7 @@ public class DashboardScene extends BaseScene{
 		returnButton = new Button("X");
 		returnButton.getStyleClass().add("button");
 
-		Image image = new Image("/Images/Cog.jpg");
+		Image image = new Image("/Images/setting.png");
 		ImageView imageView = new ImageView(image);
 		imageView.setFitWidth(programWindow.getWidth()/17.0);
 		imageView.setFitHeight(programWindow.getHeight()/17.0);
@@ -535,6 +535,10 @@ public class DashboardScene extends BaseScene{
 		});
 
 		applyFiltersButton.setOnAction(event -> {
+			if(campaignDropdown.getValue() == null) {
+				new Alert(Alert.AlertType.ERROR, "Please select a campaign to inspect in the drop down box").showAndWait();
+				return;
+			}
 			if(startDate.getValue() != null && endDate.getValue() != null) {
 				if(startDate.getValue().isAfter(endDate.getValue())) {
 					new Alert(Alert.AlertType.ERROR,"Start date must be before End date").showAndWait();

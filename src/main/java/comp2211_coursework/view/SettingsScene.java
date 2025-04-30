@@ -13,18 +13,15 @@ import comp2211_coursework.util.Session;
 import java.io.RandomAccessFile;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
+
+import comp2211_coursework.util.SessionHandler;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.ColorPicker;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
@@ -40,11 +37,11 @@ public class SettingsScene extends BaseScene{
 
   private CSSUpdater updater;
 
-  private Button returnButton, updateUser, applyColour, applyFontSize;
+  private Button returnButton, updateUser, applyColour, applyFontSize, removeButton;
 
   private TextField userId;
 
-  private ComboBox<String> timeGranularityBox, bounceRegisteringBox;
+  private ComboBox<String> timeGranularityBox, bounceRegisteringBox, userDropdown;
 
   private ComboBox<Integer> fontSizeField;
 
@@ -154,17 +151,22 @@ public class SettingsScene extends BaseScene{
     vBox1.setAlignment(Pos.CENTER);
 
     if (admin) {
-      userId = new TextField();
-      userId.setPromptText("Enter Username");
-      userId.setMaxWidth(programWindow.getWidth()/1.5);
-      userId.getStyleClass().add("text-field");
+      userDropdown = new ComboBox<>();
+      userDropdown.setPromptText("Select User");
+      userDropdown.getItems().addAll(adminController.getAllUsernames());
+      userDropdown.getStyleClass().add("combo-box");
 
-      updateUser = new Button("Remove");
+      updateUser = new Button("Promote to Admin");
       updateUser.setMinWidth(programWindow.getWidth()/3.0);
       updateUser.setMinHeight(programWindow.getHeight()/12.0);
       updateUser.getStyleClass().add("button");
 
-      vBox1.getChildren().addAll(userId, updateUser);
+      removeButton = new Button("Remove User");
+      removeButton.setMinWidth(programWindow.getWidth()/3.0);
+      removeButton.setMinHeight(programWindow.getHeight()/12.0);
+      removeButton.getStyleClass().add("button");
+
+      vBox1.getChildren().addAll(userDropdown, updateUser, removeButton);
     }
     else {
       userId = new TextField();
@@ -181,10 +183,13 @@ public class SettingsScene extends BaseScene{
     }
 
     var scrollPane = new ScrollPane();
+    VBox centeringWrapper = new VBox(scrollPane);
+    centeringWrapper.setAlignment(Pos.CENTER);
+    scrollPane.setFitToWidth(true);
     scrollPane.setContent(vBox);
 
     screen.setTop(screenTop);
-    screen.setCenter(scrollPane);
+    screen.setCenter(centeringWrapper);
     screen.setBottom(vBox1);
 
     removeSuccess = new Popup();
@@ -224,19 +229,45 @@ public class SettingsScene extends BaseScene{
 
     updateUser.setOnAction(event -> {
       if (admin) {
-        if (adminController.removeUser(userId.getText())) {
-          removeSuccess.show(programWindow.getStage());
-        } else {
-          removeFail.show(programWindow.getStage());
+        String userSelected = userDropdown.getValue();
+        if(userSelected == null) {
+          new Alert(Alert.AlertType.ERROR, "Please select a User.").showAndWait();
+          return;
+        }
+        boolean confirmation = adminController.promoteUser(userSelected);
+        new Alert(confirmation ? Alert.AlertType.INFORMATION : Alert.AlertType.ERROR, confirmation ? userSelected + " has been made an admin!" : "Was unable to make " + userSelected + " an admin").showAndWait();
+        if(confirmation) {
+          userDropdown.getItems().remove(userSelected);
+          userDropdown.setValue(null);
         }
       } else {
-        if (adminController.promoteUser(username)) {
-          promoteSuccess.show(programWindow.getStage());
+        if(userId.getText().equals("admin_1536xlr")) {
+          adminController.promoteUser(SessionHandler.getSession().getUsername());
+          SessionHandler.getSession().setPermissionLevel("admin");
+          new Alert(Alert.AlertType.INFORMATION,"Congratulations you are now an Admin!").showAndWait();
         } else {
-          promoteSuccess.show(programWindow.getStage());
+          new Alert(Alert.AlertType.ERROR, "Wrong code entered please try again!").showAndWait();
         }
       }
     });
+    if(admin) {
+      removeButton.setOnAction(event -> {
+        String userSelected = userDropdown.getValue();
+        if(userSelected == null) {
+          new Alert(Alert.AlertType.ERROR, "Please select a User.").showAndWait();
+          return;
+        }
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "Are you sure you want to delete " + userSelected + "?", ButtonType.YES, ButtonType.NO);
+        if(confirm.showAndWait().orElse(ButtonType.NO) != ButtonType.YES) return;
+
+        boolean deletedUser = adminController.removeUser(userSelected);
+        new Alert(deletedUser ? Alert.AlertType.INFORMATION : Alert.AlertType.ERROR, deletedUser ? userSelected + " has been deleted" : "Unable to delete " + userSelected).showAndWait();
+        if(deletedUser) {
+          userDropdown.getItems().remove(userSelected);
+          userDropdown.setValue(null);
+        }
+      });
+    }
     // Update the bounce measurement
     bounceRegisteringBox.setOnAction(event -> bounce = bounceRegisteringBox.getValue());
 

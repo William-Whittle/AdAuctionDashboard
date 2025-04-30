@@ -2,6 +2,12 @@ package comp2211_coursework;
 
 import comp2211_coursework.model.DatabaseModel;
 import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import comp2211_coursework.model.User;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -22,5 +28,13 @@ public class AdminController {
 
   public boolean promoteUser(String username){
     return databaseModel.promoteToAdmin(username);
+  }
+  public List<String> getAllUsernames() {
+    try {
+      return databaseModel.getAllUsers().stream().map(User::getUsername).collect(Collectors.toList());
+    } catch (SQLException e) {
+      logger.error("Failed to fetch users list", e);
+      return Collections.emptyList();
+    }
   }
 }

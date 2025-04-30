@@ -22,4 +22,7 @@ public class User {
     public String getPermissionLevel() {
         return permissionLevel;
     }
+    public void setPermissionLevel(String newLevel) {
+        this.permissionLevel = newLevel;
+    }
 }
