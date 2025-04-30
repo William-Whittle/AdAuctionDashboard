@@ -1,5 +1,5 @@
 .screen {
-  -fx-background-color: #ffffff;
+  -fx-background-color: #1a3399;
 }
 
 .label {
@@ -13,7 +13,7 @@
 }
 
 .button {
-  -fx-background-color: #808080;
+  -fx-background-color: #e699b3;
   -fx-font-size: 24px;
 }
 

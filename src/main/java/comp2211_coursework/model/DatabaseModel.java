@@ -16,6 +16,11 @@ public class DatabaseModel {
             connection = DriverManager.getConnection(url);
             logger.info("Database connection is established");
 
+            try (Statement pragma = connection.createStatement()) {
+                pragma.execute("PRAGMA journal_mode = WAL");        //this allows for fewer conflicts for locking of databases as we are reading and writing concurrently as it's set to WAL
+                pragma.execute("PRAGMA busy_timeout = 5000");       //allow other threads to continue if there is a lock in a thread
+            }
+
             createCampaignTable();
             createImpressionsTable();
             createClickTable();
@@ -268,23 +273,34 @@ public class DatabaseModel {
         } return null;
     }
     public int insertCampaign(String name) {
-        String sql = "INSERT INTO campaigns(name) VALUES(?)";
-        try(PreparedStatement preparedStatement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        String sql = "INSERT OR IGNORE INTO campaigns(name) VALUES(?)";
+        try(PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
             preparedStatement.setString(1, name);
             preparedStatement.executeUpdate();
-            try(ResultSet resultSet = preparedStatement.getGeneratedKeys()) {
-                if(resultSet.next()) {
-                    return resultSet.getInt(1);
-                }
-            }
         } catch (SQLException e) {
             logger.error("Failed to insert campaign" + e.getMessage());
+            return -1;
+        }
+        String selectSql = "SELECT id FROM campaigns WHERE name = ?";
+        try(PreparedStatement statement1 = connection.prepareStatement(selectSql)) {
+            statement1.setString(1, name);
+            ResultSet resultSet = statement1.executeQuery();
+            if(resultSet.next()) {
+                return resultSet.getInt("id");
+            }
+        } catch (SQLException e) {
+            logger.error("Failed to fetch campaign id",e);
         }
         return -1;
     }
     public void shutdown() {
         try {
             if (connection != null && !connection.isClosed()) {
+                try (Statement pragma = connection.createStatement()) {
+                    pragma.execute("PRAGMA wal_checkpoint(FULL)");
+                } catch (SQLException ex) {
+                    logger.warn("Failed to checkpoint WAL", ex);
+                }
                 connection.close();
                 logger.info("Database connection closed.");
             }

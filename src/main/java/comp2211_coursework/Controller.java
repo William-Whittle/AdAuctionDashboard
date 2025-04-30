@@ -32,13 +32,14 @@ public class Controller {
 
     public void parseImpression(String path, int campaignId) {
         String sqlStatement = "INSERT OR IGNORE INTO impressions (date, id, gender, age_group, income, context, impression_cost, campaign_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-        try {
-            BufferedReader lineReader = new BufferedReader(new FileReader(path));
-            PreparedStatement statement = connection.prepareStatement(sqlStatement);
-
+        int rowCount = 0;
+        try (BufferedReader lineReader = new BufferedReader(new FileReader(path));
+             PreparedStatement statement = connection.prepareStatement(sqlStatement)
+        ){
+            connection.setAutoCommit(false);
             lineReader.readLine(); // skip header
-            String line = lineReader.readLine();
-            while (line != null) {
+            String line;
+            while ((line = lineReader.readLine()) != null) {
                 String[] fields = line.split(",");
 
                 statement.setString(1, fields[0]);                     // date
@@ -50,21 +51,39 @@ public class Controller {
                 statement.setDouble(7, Double.parseDouble(fields[6])); // impression cost
                 statement.setInt(8, campaignId);                       // campaign id
 
-                statement.executeUpdate();
+                statement.addBatch(); //this is to queue and not execute yet
+                rowCount++;
 
-                logger.info("Line inserted successfully");
-                line = lineReader.readLine();
+                if(rowCount % 5000 == 0) {      //this will commit every 5000 rows
+                    statement.executeBatch();
+                    connection.commit();
+                    statement.clearBatch();
+                }
             }
-
+            statement.executeBatch();
+            connection.commit();
+            statement.clearBatch();
+            logger.info("Added batches to the database successfully");
 
         } catch (FileNotFoundException e) {
             logger.error("Impression Log not found",e);
         } catch (SQLException e) {
             logger.error("SQL Exception whilst parsing impression log",e );
+            try {
+                connection.rollback();
+            } catch (SQLException ex) {
+                logger.error("Failed to rollback transaction", ex);
+            }
         } catch (IOException e) {
             logger.error("IO Exception while reading impression log",e);
         } catch (Exception e) {
             logger.error("Unexpected error while parsing impression log", e);
+        } finally {
+            try {
+                connection.setAutoCommit(true);
+            } catch (SQLException e) {
+                logger.error("Failed to restore auto-commit", e);
+            }
         }
     }
     /*
@@ -100,34 +119,54 @@ public class Controller {
     public void parseClick(String path, int campaignId) {
         logger.info("Parsing click file: " + path);
         String sqlStatement = "INSERT OR IGNORE INTO click (date, id, click_cost, campaign_id) VALUES (?, ?, ?, ?)";
-        try {
-            BufferedReader lineReader = new BufferedReader(new FileReader(path));
-            PreparedStatement statement = connection.prepareStatement(sqlStatement);
-
+        int rowCount = 0;
+        try (BufferedReader lineReader = new BufferedReader(new FileReader(path));
+             PreparedStatement statement = connection.prepareStatement(sqlStatement)
+        ){
+            connection.setAutoCommit(false);
             lineReader.readLine(); // skip header
-            String line = lineReader.readLine();
-            while (line != null) {
+            String line;
+            while ((line = lineReader.readLine()) != null) {
                 String[] fields = line.split(",");
 
                 statement.setString(1, fields[0]);                      // date
                 statement.setLong(2, Long.parseLong(fields[1]));        // id
                 statement.setDouble(3, Double.parseDouble(fields[2]));  // click cost
                 statement.setInt(4,campaignId);                         //campaign id
-                statement.executeUpdate();
 
-                logger.info("Line inserted successfully");
+                statement.addBatch();
+                rowCount++;
 
-                line = lineReader.readLine();
+                if(rowCount % 5000 == 0) {
+                    statement.executeBatch();
+                    connection.commit();
+                    statement.clearBatch();
+                }
             }
+            statement.executeBatch();
+            connection.commit();
+            statement.clearBatch();
+            logger.info("Added batches to the database successfully");
 
         } catch (FileNotFoundException e) {
             logger.error("Click Log not found",e);
         } catch (SQLException e) {
             logger.error("SQL Exception whilst parsing click log",e );
+            try {
+                connection.rollback();
+            } catch (SQLException ex) {
+                logger.error("Failed to rollback transaction", ex);
+            }
         } catch (IOException e) {
             logger.error("IO Exception while reading click log",e);
         } catch (Exception e) {
             logger.error("Unexpected error while parsing click log", e);
+        } finally {
+            try {
+                connection.setAutoCommit(true);
+            } catch (SQLException e) {
+                logger.error("Failed to restore auto-commit", e);
+            }
         }
     }
     /*
@@ -153,14 +192,14 @@ public class Controller {
      */
     public void parseServer(String path, int campaignId) {
         String sqlStatement = "INSERT OR IGNORE INTO server_logs (entry_date, id, exit_date, pages_viewed, conversion, campaign_id) VALUES (?, ?, ?, ?, ?, ?)";
-        try {
-            BufferedReader lineReader = new BufferedReader(new FileReader(path));
-            PreparedStatement statement = connection.prepareStatement(sqlStatement);
-
+        int rowCount = 0;
+        try (BufferedReader lineReader = new BufferedReader(new FileReader(path));
+             PreparedStatement statement = connection.prepareStatement(sqlStatement)
+        ){
+            connection.setAutoCommit(false);
             lineReader.readLine(); // skip header
-            String line = lineReader.readLine();
-
-            while (line != null) {
+            String line;
+            while ((line = lineReader.readLine()) != null) {
                 String[] fields = line.split(",");
 
                 statement.setString(1, fields[0]);                // entry date
@@ -170,21 +209,39 @@ public class Controller {
                 statement.setString(5, fields[4]);                // conversion
                 statement.setInt(6, campaignId);                  //campaign id
 
-                statement.executeUpdate();
+                statement.addBatch();
+                rowCount++;
 
-                logger.info("Line inserted successfully");
-                line = lineReader.readLine();
+                if(rowCount % 5000 == 0) {
+                    statement.executeBatch();
+                    connection.commit();
+                    statement.clearBatch();
+                }
             }
-
+            statement.executeBatch();
+            connection.commit();
+            statement.clearBatch();
+            logger.info("Added batches to the database successfully");
 
         } catch (FileNotFoundException e) {
             logger.error("Server Log not found",e);
         } catch (SQLException e) {
             logger.error("SQL Exception whilst parsing server log",e );
+            try {
+                connection.rollback();
+            } catch (SQLException ex) {
+                logger.error("Failed to rollback transaction", ex);
+            }
         } catch (IOException e) {
             logger.error("IO Exception while reading server log",e);
         } catch (Exception e) {
             logger.error("Unexpected error while parsing server log", e);
+        } finally {
+            try {
+                connection.setAutoCommit(true);
+            } catch (SQLException e) {
+                logger.error("Failed to restore auto-commit", e);
+            }
         }
     }
 

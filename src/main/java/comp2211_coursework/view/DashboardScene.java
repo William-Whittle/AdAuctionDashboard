@@ -546,6 +546,10 @@ public class DashboardScene extends BaseScene{
 		});
 
 		importButton.setOnAction(event -> {
+			if(!SessionHandler.getSession().isAdmin()) {
+				new Alert(Alert.AlertType.ERROR, "To import you need to be an admin").showAndWait();
+				return;
+			}
 			String existingEmail = dashboardController.getEmail(SessionHandler.getSession().getUserId());
 			TextInputDialog emailDialog = new TextInputDialog(existingEmail != null ? existingEmail : "");
 			emailDialog.setTitle("Enter Email");
