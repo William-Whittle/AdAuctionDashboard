@@ -6,6 +6,7 @@ import comp2211_coursework.PDFExporter;
 import java.util.ArrayList;
 import java.util.Random;
 
+import comp2211_coursework.model.Filter;
 import comp2211_coursework.model.MetricsCalculatorModel;
 import comp2211_coursework.util.Session;
 import javafx.application.Platform;
@@ -58,8 +59,9 @@ public class ChartScene extends BaseScene{
 
   private NumberAxis yAxis;
   private final Session session;
+  private final ArrayList<Filter> filters;
 
-  public ChartScene(ProgramWindow programWindow, Session session, String bounce, Controller controller, String metric, BaseScene dashboardScene, Integer campaignId){
+  public ChartScene(ProgramWindow programWindow, Session session, String bounce, Controller controller, String metric, BaseScene dashboardScene, Integer campaignId, ArrayList<Filter> filters){
     super(programWindow);
     this.controller = controller;
     this.metric = metric;
@@ -67,6 +69,8 @@ public class ChartScene extends BaseScene{
     this.session = session;
     this.bounce = bounce;
     this.campaignId = campaignId;
+    this.filters = filters;
+
     logger.info("Setting up scene");
   }
 
@@ -189,21 +193,29 @@ public class ChartScene extends BaseScene{
   private ArrayList<Pair<String, Double>> getValues(String timeGranularity) {
 
     return switch (metric) {
-      case "Impressions" -> controller.getValuesOverTime("impressions", timeGranularity, new ArrayList<>(), campaignId);
-      case "Clicks" -> controller.getValuesOverTime("clicks", timeGranularity, new ArrayList<>(), campaignId);
-      case "Uniques" -> controller.getValuesOverTime("uniques", timeGranularity, new ArrayList<>(), campaignId);
-      case "Bounces" -> controller.getValuesOverTime("bouncesByPage", timeGranularity, new ArrayList<>(), campaignId);
-      case "Conversions" -> controller.getValuesOverTime("conversions", timeGranularity, new ArrayList<>(), campaignId);
-      case "Total Cost" -> controller.getValuesOverTime("cost", timeGranularity, new ArrayList<>(), campaignId);
-      case "CTR" -> controller.getValuesOverTime("ctr", timeGranularity, new ArrayList<>(), campaignId);
-      case "CPA" -> controller.getValuesOverTime("cpa", timeGranularity, new ArrayList<>(), campaignId);
-      case "CPC" -> controller.getValuesOverTime("cpc", timeGranularity, new ArrayList<>(), campaignId);
-      case "CPM" -> controller.getValuesOverTime("cpm", timeGranularity, new ArrayList<>(), campaignId);
+      case "Impressions" -> controller.getValuesOverTime("impressions", timeGranularity, filters, campaignId);
+      case "Clicks" -> controller.getValuesOverTime("clicks", timeGranularity, filters, campaignId);
+      case "Uniques" -> controller.getValuesOverTime("uniques", timeGranularity, filters, campaignId);
+      case "Bounces" -> {
+        if (bounce.equals("page")) {
+          yield controller.getValuesOverTime("bouncesByPage", timeGranularity, filters, campaignId);
+        } else if (bounce.equals("time")) {
+          yield controller.getValuesOverTime("bouncesByTime", timeGranularity, filters, campaignId);
+        } else {
+          yield new ArrayList<>();
+        }
+      }
+      case "Conversions" -> controller.getValuesOverTime("conversions", timeGranularity, filters, campaignId);
+      case "Total Cost" -> controller.getValuesOverTime("cost", timeGranularity, filters, campaignId);
+      case "CTR" -> controller.getValuesOverTime("ctr", timeGranularity, filters, campaignId);
+      case "CPA" -> controller.getValuesOverTime("cpa", timeGranularity, filters, campaignId);
+      case "CPC" -> controller.getValuesOverTime("cpc", timeGranularity, filters, campaignId);
+      case "CPM" -> controller.getValuesOverTime("cpm", timeGranularity, filters, campaignId);
       case "Bounce Rate" -> {
         if (bounce.equals("page")) {
-          yield controller.getValuesOverTime("bounceRateByPage", timeGranularity, new ArrayList<>(), campaignId);
+          yield controller.getValuesOverTime("bounceRateByPage", timeGranularity, filters, campaignId);
         } else if (bounce.equals("time")) {
-          yield controller.getValuesOverTime("bounceRateByTime", timeGranularity, new ArrayList<>(), campaignId);
+          yield controller.getValuesOverTime("bounceRateByTime", timeGranularity, filters, campaignId);
         } else {
           yield new ArrayList<>();
         }
@@ -256,7 +268,7 @@ public class ChartScene extends BaseScene{
       metricToGet += bounce;
     }
 
-    var values = controller.getDataPerDayOfTheWeek(metricToGet, new ArrayList<>(), campaignId);
+    var values = controller.getDataPerDayOfTheWeek(metricToGet, filters, campaignId);
 
     XYChart.Series<String, Number> series = new XYChart.Series<>();
 
