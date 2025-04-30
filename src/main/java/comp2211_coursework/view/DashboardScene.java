@@ -554,7 +554,8 @@ public class DashboardScene extends BaseScene{
 			}
 			List<File> files = fileChooser.showOpenMultipleDialog(programWindow.getStage());
 			if (files == null || files.size() != 3) {
-				new Alert(Alert.AlertType.ERROR, "Please select only 3 CSV files").showAndWait();
+				new Alert(Alert.AlertType.ERROR, "Please select 3 CSV files").showAndWait();
+				return;
 			}
 			Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION, "Would you like to import these 3 files?", ButtonType.OK, ButtonType.CANCEL);
 			if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
