@@ -177,10 +177,8 @@ public class DashboardScene extends BaseScene{
 		logger.info("Updating Impressions");
 		updateMetricVal("Clicks", String.valueOf(controller.getClicks(timeGranularity, filters)));
 		logger.info("Updating Clicks");
-		updateMetricVal("Uniques", String.valueOf(controller.getClicks(timeGranularity, filters)));
+		updateMetricVal("Uniques", String.valueOf(controller.getUniques(timeGranularity, filters)));
 		logger.info("Updating Uniques");
-		updateMetricVal("Bounces", String.valueOf(controller.getBouncesByPage(timeGranularity, filters)));
-		logger.info("Updating Bounce");
 		updateMetricVal("Conversions", String.valueOf(controller.getConversions(timeGranularity, filters)));
 		logger.info("Updating Conversions");
 		updateMetricVal("Total Cost", String.valueOf(Math.round(controller.getCost(timeGranularity, filters) * 1000.0) / 1000.0));
@@ -195,11 +193,14 @@ public class DashboardScene extends BaseScene{
 		logger.info("Updating CPM");
 		if (bounce.equals("page")) {
 			updateMetricVal("Bounce Rate", String.valueOf(Math.round(controller.getBounceRateByPage(timeGranularity, filters) * 1000.0) / 1000.0));
+			updateMetricVal("Bounces", String.valueOf(controller.getBouncesByPage(timeGranularity, filters)));
 		}
 		else {
 			updateMetricVal("Bounce Rate", String.valueOf(Math.round(controller.getBounceRateByTime(timeGranularity, filters) * 1000.0) / 1000.0));
+			updateMetricVal("Bounces", String.valueOf(controller.getBouncesByTime(timeGranularity, filters)));
 		}
 		logger.info("Bounce Rate");
+		logger.info("Updating Bounce");
 	}
 	private String getSelectedItems(ArrayList<CheckBox> checkBoxes) {
 		ArrayList<String> selected = new ArrayList<>();
