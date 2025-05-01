@@ -11,6 +11,12 @@ public class EmailSender {
 	private static final String FROM_EMAIL = "ashiacolas2806@gmail.com";  // Change this
 	private static final String PASSWORD = "xige oyfg gljy bxhw";  // Use an App Password
 
+	/**
+	 * This method ensures that the email sends to the recipient with the intended information
+	 * @param recipient
+	 * @param subject
+	 * @param content
+	 */
 	public static void sendEmail(String recipient, String subject, String content) {
 		try {
 			Email email = new SimpleEmail();
@@ -29,6 +35,12 @@ public class EmailSender {
 		}
 	}
 
+	/**
+	 * The email will send with a preset template mainly used for whatever function in one case being an email sent for successful importing
+	 * @param to
+	 * @param templateName
+	 * @param userName
+	 */
 	public static void sendEmailWithTemplate(String to, String templateName, String userName) {
 		String templatePath = "src/main/resources/emailtemplates/" + templateName + ".txt";
 
