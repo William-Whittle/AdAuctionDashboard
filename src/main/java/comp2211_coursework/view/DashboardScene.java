@@ -199,7 +199,7 @@ public class DashboardScene extends BaseScene{
 			updateMetricVal("Bounces", "-");
 		} else {
 			Integer campaignId = campaigns.get(campaignDropdown.getValue());
-					updateMetricVal("Impressions", String.valueOf(controller.getImpressions(timeGranularity, filters, campaignId)));
+			updateMetricVal("Impressions", String.valueOf(controller.getImpressions(timeGranularity, filters, campaignId)));
 			logger.info("Updating Impressions");
 			updateMetricVal("Clicks", String.valueOf(controller.getClicks(timeGranularity, filters, campaignId)));
 			logger.info("Updating Clicks");
@@ -331,7 +331,7 @@ public class DashboardScene extends BaseScene{
 		campaignDropdown.setValue("Select Campaign");
 
 		Rectangle refreshButton = new Rectangle(40, 40);
-		refreshButton.setOnMouseClicked(e -> updateCampaigns());
+		refreshButton.setOnMouseClicked(e -> {if (campaignDropdown.getValue().equals("Select Campaign")) {new Alert(Alert.AlertType.ERROR, "Please select a campaign").showAndWait();} else {updateCampaigns();}});
 
 		HBox dropdownContainer = new HBox(10, refreshButton, campaignDropdown, periodLabel, periodDropdown); // Spacing of 10px
 		dropdownContainer.setPadding(new Insets(10));
@@ -540,7 +540,7 @@ public class DashboardScene extends BaseScene{
 		});
 
 		applyFiltersButton.setOnAction(event -> {
-			if(campaignDropdown.getValue() == null) {
+			if(campaignDropdown.getValue().equals("Select Campaign")) {
 				new Alert(Alert.AlertType.ERROR, "Please select a campaign to inspect in the drop down box").showAndWait();
 				return;
 			}
