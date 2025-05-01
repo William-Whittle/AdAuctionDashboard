@@ -129,6 +129,7 @@ public class DashboardScene extends BaseScene{
 	public void updateCampaigns() {
 		campaigns = controller.getCampaigns();
 		campaignDropdown.getItems().clear();
+		Platform.runLater(() -> {campaignDropdown.setValue("Select Campaign");});
 		campaignDropdown.getItems().addAll(campaigns.keySet());
 	}
 
@@ -331,7 +332,7 @@ public class DashboardScene extends BaseScene{
 		campaignDropdown.setValue("Select Campaign");
 
 		Rectangle refreshButton = new Rectangle(40, 40);
-		refreshButton.setOnMouseClicked(e -> {if (campaignDropdown.getValue().equals("Select Campaign")) {new Alert(Alert.AlertType.ERROR, "Please select a campaign").showAndWait();} else {updateCampaigns();}});
+		refreshButton.setOnMouseClicked(e -> updateCampaigns());
 
 		HBox dropdownContainer = new HBox(10, refreshButton, campaignDropdown, periodLabel, periodDropdown); // Spacing of 10px
 		dropdownContainer.setPadding(new Insets(10));
@@ -511,6 +512,9 @@ public class DashboardScene extends BaseScene{
 		settingsButton.setOnAction(event -> programWindow.settingsScene(session, bounce));
 
 		campaignDropdown.valueProperty().addListener((observable) -> {
+			if (campaignDropdown.getItems().isEmpty()) {
+				return;
+			}
 			updateMetrics();
 			logger.info("metrics have been updated");
 		});
@@ -631,7 +635,7 @@ public class DashboardScene extends BaseScene{
 					EmailSender.sendEmailWithTemplate(email, "import", SessionHandler.getSession().getUsername());
 
 					Platform.runLater(() -> {
-						new Alert(Alert.AlertType.INFORMATION, "Data has benn successfully imported").showAndWait();
+						new Alert(Alert.AlertType.INFORMATION, "Data has been successfully imported").showAndWait();
 					});
 				} catch (Exception e) {
 					logger.error("error during import", e.getMessage());
