@@ -12,14 +12,22 @@ public class CSSUpdater {
 
   private static final Logger logger = LogManager.getLogger(CSSUpdater.class);
 
-  private static String filepath = "src/main/resources/Style/Screen.css";
+  private static final String filepath = "src/main/resources/Style/Screen.css";
 
-  private static int appendNumber = 0;
 
+  /**
+   *
+   */
   public CSSUpdater(){
   }
 
-  //Colour 1: text colour, Colour 2: screen colour, Colour 3: button colour
+  /**
+   * Updates the colours for different ID's in the css file
+   * @param colour1 is the text colour
+   * @param colour2 is the screen colour
+   * @param colour3 is the button colour
+   * @throws Exception for file not existing
+   */
   public void updateColours(Color colour1, Color colour2, Color colour3) throws Exception {
     ArrayList<String> lines = new ArrayList<>();
     boolean flag1 = true;
@@ -71,6 +79,11 @@ public class CSSUpdater {
     writer.close();
   }
 
+  /**
+   * Updates the text file parameter in the css file
+   * @param size is the new text size
+   * @throws Exception for when the file doesn't exist
+   */
   public void updateTextSize(int size) throws Exception {
     ArrayList<String> lines = new ArrayList<>();
     boolean flag = true;
@@ -105,6 +118,10 @@ public class CSSUpdater {
     writer.close();
   }
 
+  /**
+   * Gets the text size from the css file
+   * @return the text size found
+   */
   public int getTextSize(){
     try {
       boolean flag = true;
@@ -132,6 +149,10 @@ public class CSSUpdater {
     }
   }
 
+  /**
+   * reads the css file to find the text colour
+   * @return the text colour
+   */
   public String getColour1(){
     try {
       BufferedReader reader = new BufferedReader(new FileReader(filepath));
@@ -152,6 +173,10 @@ public class CSSUpdater {
     }
   }
 
+  /**
+   * reads the css file to find the screen colour
+   * @return the screen colour
+   */
   public String getColour2(){
     try {
       boolean flag = true;
@@ -179,6 +204,10 @@ public class CSSUpdater {
     }
   }
 
+  /**
+   * reads the css file to find the button colour
+   * @return the button colour
+   */
   public String getColour3(){
     try {
       boolean flag = true;
@@ -206,27 +235,12 @@ public class CSSUpdater {
     }
   }
 
+  /**
+   * Convert a colour to it's corresponding hex value
+   * @param colour to convert to val
+   * @return hex value of the inputted colour
+   */
   public String getHexVal(Color colour){
     return ("#").concat(colour.toString().substring(2,8));
-  }
-
-  public void incrementAppendValue(){
-    appendNumber++;
-  }
-
-  public void updateFilePath(){
-    if (filepath.contains("Copy")){
-      filepath = "src/main/resources/Style/Screen.css";
-    }
-    else {
-      filepath = "src/main/resources/Style/ScreenCopy.css";
-    }
-
-    //filepath = filepath.substring(0, filepath.length() - 4).concat(String.valueOf(appendNumber)).concat(".css");
-    //incrementAppendValue();
-  }
-
-  public String getFilePath(){
-    return filepath.substring(18);
   }
 }
