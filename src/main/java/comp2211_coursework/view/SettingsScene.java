@@ -146,6 +146,7 @@ public class SettingsScene extends BaseScene{
     vBox.setAlignment(Pos.CENTER);
     vBox.setMaxHeight(programWindow.getHeight()/1.1);
     vBox.getChildren().addAll(label1, timeGranularityBox, label2, bounceRegisteringBox, label3, hBox1, label4, hBox);
+    vBox.getStyleClass().add("screen");
 
     var vBox1 = new VBox(10);
     vBox1.setAlignment(Pos.CENTER);

@@ -93,6 +93,7 @@ public class DashboardScene extends BaseScene{
 		grid.setPadding(new Insets(10));
 		grid.setHgap(10); // Horizontal gap between boxes
 		grid.setVgap(10); // Vertical gap between rows
+		grid.getStyleClass().add("screen");
 
 		var cardSize = programWindow.getWidth() / 5 - 25;
 
@@ -287,7 +288,7 @@ public class DashboardScene extends BaseScene{
 		var screen = new BorderPane();
 		screen.setMaxWidth(programWindow.getWidth());
 		screen.setMaxHeight(programWindow.getHeight());
-		screen.getStyleClass().add("Dashboard");
+		screen.getStyleClass().add("screen");
 		root.getChildren().add(screen);
 
 		var title = new Label("Campaign Overview");
@@ -479,6 +480,7 @@ public class DashboardScene extends BaseScene{
 		vBox3.setAlignment(Pos.CENTER);
 		vBox3.setMaxHeight(programWindow.getHeight()/1.1);
 		vBox3.getChildren().addAll(vBox1, vBox2, hBox7);
+		vBox3.getStyleClass().add("screen");
 
 		var filterScroll = new ScrollPane();
 		filterScroll.setMinWidth(programWindow.getWidth()/3.2);
