@@ -63,6 +63,7 @@ public class DashboardScene extends BaseScene{
 
 	private String username, bounce;
 	private final Session session;
+	private ArrayList<Filter> filters;
 
 	public DashboardScene(ProgramWindow pWindow, Session session, String bounce) {
 		super(pWindow);
@@ -80,6 +81,8 @@ public class DashboardScene extends BaseScene{
 
 		periodDropdown = new ComboBox<>();
 		periodDropdown.setValue("All");
+
+		filters = new ArrayList<>();
 
 		logger.info("Setting up page");
 	}
@@ -102,7 +105,7 @@ public class DashboardScene extends BaseScene{
 				if (metricIndex < metricNames.size()) {
 					String metricName = metricNames.get(metricIndex);
 					MetricCard card = new MetricCard(cardSize , metricName);
-					card.setOnMouseClicked(e -> {if (!campaignDropdown.getValue().equals("Select Campaign")) {programWindow.loadScene(new ChartScene(programWindow, session, bounce, controller, metricName, this, campaigns.get(campaignDropdown.getValue())));}}); // open related graph
+					card.setOnMouseClicked(e -> {if (!campaignDropdown.getValue().equals("Select Campaign")) {programWindow.loadScene(new ChartScene(programWindow, session, bounce, controller, metricName, this, campaigns.get(campaignDropdown.getValue()), filters));}}); // open related graph
 
 					grid.add(card, col, row);
 
@@ -144,7 +147,7 @@ public class DashboardScene extends BaseScene{
 	}
 
 	public void updateMetrics() {
-		ArrayList<Filter> filters = new ArrayList<>();
+		filters.clear();
 
 		// add filters
 

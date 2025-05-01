@@ -89,6 +89,8 @@ public class DatabaseModel {
         try (Statement statement = connection.createStatement()) {
             statement.executeUpdate(createSQL);
             statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_impressions_id ON impressions(id);");
+            statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_campaign_id ON impressions(campaign_id);");
+            statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_date ON impressions(date);");
             logger.info("Index on impressions(id) ensured to exist");
             logger.info("Impressions table created (or already exists)");
         } catch (SQLException e) {
@@ -107,7 +109,9 @@ public class DatabaseModel {
                         ")";
         try(Statement statement = connection.createStatement()) {
             statement.executeUpdate(createSQL);
-            connection.createStatement().executeUpdate("CREATE INDEX IF NOT EXISTS idx_click_id ON click(id);");
+            statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_click_id ON click(id);");
+            statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_campaign_id ON click(campaign_id);");
+            statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_date ON click(date);");
             logger.info("Click table created (or already exists)");
         } catch (SQLException e) {
             logger.error("SQL Exception while creating click table");
@@ -129,7 +133,9 @@ public class DatabaseModel {
 
         try(Statement statement = connection.createStatement()) {
             statement.executeUpdate(createSQL);
-            connection.createStatement().executeUpdate("CREATE INDEX IF NOT EXISTS idx_server_logs_id ON server_logs(id);");
+            statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_server_logs_id ON server_logs(id);");
+            statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_campaign_id ON server_logs(campaign_id);");
+            statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_date ON server_logs(entry_date);");
             logger.info("Server logs table created (or already exists)");
         } catch (SQLException e) {
             logger.error("SQL Exception while creating server_logs table");
