@@ -14,7 +14,7 @@ public class DatabaseModel {
     public User currentUser;
     public DatabaseModel(){
         try {
-            String url = "jdbc:sqlite:identifier.sqlite";     // this should be the path to the database
+            String url = System.getProperty("database.url","jdbc:sqlite:identifier.sqlite");     // this should be the path to the database
             connection = DriverManager.getConnection(url);
             logger.info("Database connection is established");
 
