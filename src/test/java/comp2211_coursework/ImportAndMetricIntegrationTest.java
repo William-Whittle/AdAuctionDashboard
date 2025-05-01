@@ -29,6 +29,11 @@ public class ImportAndMetricIntegrationTest {
         assertTrue(campaignId > 0);
     }
 
+    /**
+     * this test integrates 2 functions from 2 seperate classes to fulfil a certain outcome in this case we use the dashboard controller methods for certain tasks and relate it to the
+     * metric calulator methods in order to show the needed data
+     * @throws Exception
+     */
     @Test
     public void fullImportAndMetricsFlow() throws Exception {
         File impCSV = File.createTempFile("impressions", ".csv");

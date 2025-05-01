@@ -120,7 +120,7 @@ public class ChartScene extends BaseScene{
     var timeInterval = new Label("Time Interval:");
     timeInterval.getStyleClass().add("label");
 
-    buildGraph();
+    graph = buildGraph();
     updateGraph();
     graphPane = new BorderPane();
     graphPane.setCenter(graph);
@@ -167,13 +167,14 @@ public class ChartScene extends BaseScene{
     initialiseButtonListeners();
   }
 
-  public void buildGraph() {
+  public LineChart<String, Number> buildGraph() {
     xAxis = new CategoryAxis();
     yAxis = new NumberAxis();
 
-    graph = new LineChart<>(xAxis, yAxis);
-    graph.autosize();
-    graph.setAnimated(false);
+    LineChart<String, Number> lineGraph = new LineChart<>(xAxis, yAxis);
+    lineGraph.autosize();
+    lineGraph.setAnimated(false);
+    return lineGraph;
   }
 
   public void updateGraph() {
@@ -294,10 +295,37 @@ public class ChartScene extends BaseScene{
     };
   }
 
+  private BorderPane getGraphToPrint() {
+    BorderPane pane = new BorderPane();
+    if (graphBox.getValue().equals("Line Graph")) {
+      LineChart<String, Number> graph = buildGraph();
+      var xAxis = new CategoryAxis();
+      xAxis.setLabel(metric);
+      var yAxis = new NumberAxis();
+
+      xAxis.setLabel(timeBox.getValue());
+      yAxis.setLabel(metric);
+      ArrayList<Pair<String, Double>> values = getValues(timeBox.getValue());
+
+      XYChart.Series<String, Number> series = new XYChart.Series<>();
+
+      for (Pair<String, Double> pair : values) {
+        series.getData().add(new XYChart.Data<>(pair.getKey(), pair.getValue()));
+      }
+      graph.getData().add(series);
+      pane.setCenter(graph);
+    } else if (graphBox.getValue().equals("Day of the Week Graph")) {
+      pane.setCenter(buildDayOfTheWeekGraph());
+    } else if (graphBox.getValue().equals("Cost Distribution")) {
+      pane.setCenter(buildHistogram());
+    }
+    return pane;
+  }
+
   public void initialiseButtonListeners(){
     returnButton.setOnAction(event -> programWindow.setScene(previousScene));
     settingsButton.setOnAction(event -> programWindow.settingsScene(session, bounce));
-    exportChartsButton.setOnAction(event -> PDFExporter.exportFile(programWindow.getStage(), graph));
+    exportChartsButton.setOnAction(event -> PDFExporter.exportFile(programWindow.getStage(), getGraphToPrint()));
 
     exportDataButton.setOnAction(event -> {
       String uniqueFileName = timeBox.getValue() + "_" + metric + ".csv";

@@ -129,6 +129,7 @@ public class DashboardScene extends BaseScene{
 	public void updateCampaigns() {
 		campaigns = controller.getCampaigns();
 		campaignDropdown.getItems().clear();
+		Platform.runLater(() -> {campaignDropdown.setValue("Select Campaign");});
 		campaignDropdown.getItems().addAll(campaigns.keySet());
 	}
 
@@ -199,7 +200,7 @@ public class DashboardScene extends BaseScene{
 			updateMetricVal("Bounces", "-");
 		} else {
 			Integer campaignId = campaigns.get(campaignDropdown.getValue());
-					updateMetricVal("Impressions", String.valueOf(controller.getImpressions(timeGranularity, filters, campaignId)));
+			updateMetricVal("Impressions", String.valueOf(controller.getImpressions(timeGranularity, filters, campaignId)));
 			logger.info("Updating Impressions");
 			updateMetricVal("Clicks", String.valueOf(controller.getClicks(timeGranularity, filters, campaignId)));
 			logger.info("Updating Clicks");
@@ -511,6 +512,9 @@ public class DashboardScene extends BaseScene{
 		settingsButton.setOnAction(event -> programWindow.settingsScene(session, bounce));
 
 		campaignDropdown.valueProperty().addListener((observable) -> {
+			if (campaignDropdown.getItems().isEmpty()) {
+				return;
+			}
 			updateMetrics();
 			logger.info("metrics have been updated");
 		});
@@ -540,7 +544,7 @@ public class DashboardScene extends BaseScene{
 		});
 
 		applyFiltersButton.setOnAction(event -> {
-			if(campaignDropdown.getValue() == null) {
+			if(campaignDropdown.getValue().equals("Select Campaign")) {
 				new Alert(Alert.AlertType.ERROR, "Please select a campaign to inspect in the drop down box").showAndWait();
 				return;
 			}
@@ -631,7 +635,7 @@ public class DashboardScene extends BaseScene{
 					EmailSender.sendEmailWithTemplate(email, "import", SessionHandler.getSession().getUsername());
 
 					Platform.runLater(() -> {
-						new Alert(Alert.AlertType.INFORMATION, "Data has benn successfully imported").showAndWait();
+						new Alert(Alert.AlertType.INFORMATION, "Data has been successfully imported").showAndWait();
 					});
 				} catch (Exception e) {
 					logger.error("error during import", e.getMessage());

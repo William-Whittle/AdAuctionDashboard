@@ -1,0 +1,47 @@
+stages:          # List of stages for jobs, and their order of execution
+  - build
+  - test
+  - deploy
+
+cache:
+    key:
+        files:
+            - pom.xml
+    paths:
+      - .m2/repository      #this should keep the local repo dependancies between jobs and not need to redownload everytime
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"       #this should tell maven to use project local .m2 for for caching
+
+build-job:       # This job runs in the build stage, which runs first.
+  stage: build
+  image: maven:3.8.8-openjdk-17
+  script:
+    - echo "Compiling the code..."
+    - echo "Compile complete."
+    - mvn --batch-mode compile
+
+unit-and-component-andintegration-test-job:   # This job runs in the test stage.
+  stage: test    # It only starts when the job in the build stage completes successfully.
+  image: maven:3.8.8-openjdk-17
+  script:
+    - echo "Running all the tests."
+    - mvn --batch-mode test
+
+lint-test-job:   # This job also runs in the test stage.
+  stage: test    # It can run at the same time as unit-test-job (in parallel).
+  image: maven:3.8.8-openjdk-17
+  script:
+    - echo "Linting code..."
+    - mvn --batch-mode checkstyle:check
+
+deploy-job:      # This job runs in the deploy stage.
+  stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
+  environment: production
+  script:
+    - echo "Deploying application..."
+    - echo "Application successfully deployed."
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
