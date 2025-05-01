@@ -57,6 +57,12 @@ public class SettingsScene extends BaseScene{
 
   private final Session session;
 
+  /**
+   * Initialise the attributes in this scene
+   * @param programWindow in the window in use
+   * @param session is the current session
+   * @param bounce is the bounce rate for the graphs
+   */
   public SettingsScene(ProgramWindow programWindow, Session session, String bounce){
     super(programWindow);
     this.session = session;
@@ -68,6 +74,9 @@ public class SettingsScene extends BaseScene{
     logger.info("Setting up scene");
   }
 
+  /**
+   * Build the components of the UI
+   */
   public void build() {
     logger.info("Building " + this.getClass().getName());
 
@@ -167,7 +176,11 @@ public class SettingsScene extends BaseScene{
       removeButton.setMinHeight(programWindow.getHeight()/12.0);
       removeButton.getStyleClass().add("button");
 
-      vBox1.getChildren().addAll(userDropdown, updateUser, removeButton);
+      var hBox2 = new HBox(10);
+      hBox2.setAlignment(Pos.CENTER);
+      hBox2.getChildren().addAll(updateUser, removeButton);
+
+      vBox1.getChildren().addAll(userDropdown, hBox2);
     }
     else {
       userId = new TextField();
@@ -220,11 +233,17 @@ public class SettingsScene extends BaseScene{
     initialiseButtonListeners();
   }
 
+  /**
+   *
+   */
   public void initialise(){
     logger.info("Initialising " + this.getClass().getName());
     // Initialise all listeners here
   }
 
+  /**
+   * Initialise all the listeners for the buttons
+   */
   public void initialiseButtonListeners(){
     returnButton.setOnAction(event -> programWindow.dashboardScene(session, bounce));
 
