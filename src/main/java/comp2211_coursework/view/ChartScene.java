@@ -3,6 +3,8 @@ package comp2211_coursework.view;
 import comp2211_coursework.CSVExporter;
 import comp2211_coursework.Controller;
 import comp2211_coursework.PDFExporter;
+
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Random;
 
@@ -14,17 +16,12 @@ import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
 import javafx.scene.chart.*;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.util.Pair;
+import javafx.util.converter.LocalDateStringConverter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import java.text.DecimalFormat;
@@ -36,6 +33,9 @@ public class ChartScene extends BaseScene{
 
   private Button settingsButton, returnButton, exportDataButton, exportChartsButton;
   private ComboBox<String> timeBox, graphBox;
+
+  private DatePicker startDate, endDate;
+  private ArrayList<CheckBox> genderCheckBoxes, ageCheckBoxes, incomeCheckBoxes, contextCheckBoxes;
 
   private CSVExporter csvExporter;
   private PDFExporter pdfExporter;
@@ -59,9 +59,10 @@ public class ChartScene extends BaseScene{
 
   private NumberAxis yAxis;
   private final Session session;
-  private final ArrayList<Filter> filters;
 
-  public ChartScene(ProgramWindow programWindow, Session session, String bounce, Controller controller, String metric, BaseScene dashboardScene, Integer campaignId, ArrayList<Filter> filters){
+  private ArrayList<ArrayList<Filter>> allFilters = new ArrayList<>();
+
+  public ChartScene(ProgramWindow programWindow, Session session, String bounce, Controller controller, String metric, BaseScene dashboardScene, Integer campaignId){
     super(programWindow);
     this.controller = controller;
     this.metric = metric;
@@ -69,7 +70,6 @@ public class ChartScene extends BaseScene{
     this.session = session;
     this.bounce = bounce;
     this.campaignId = campaignId;
-    this.filters = filters;
 
     logger.info("Setting up scene");
   }
@@ -146,7 +146,140 @@ public class ChartScene extends BaseScene{
     hBox1.setAlignment(Pos.CENTER);
     hBox1.getChildren().addAll(timeInterval, timeBox, chartLabel, graphBox);
 
+    screen.setBottom(hBox1);
 
+    // filters
+
+    var filters = new Label("Filters:");
+    filters.getStyleClass().add("title");
+
+    var sDate = new Label("Start Date:");
+    sDate.getStyleClass().add("label");
+
+
+    // date formatter
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+    startDate = new DatePicker();
+    startDate.setMaxWidth(programWindow.getWidth()/5.0);
+
+    startDate.setConverter(new LocalDateStringConverter(formatter, formatter));
+
+    var eDate = new Label("End Date");
+    eDate.getStyleClass().add("label");
+
+    endDate = new DatePicker();
+    endDate.setMaxWidth(programWindow.getWidth()/5.0);
+    endDate.setConverter(new LocalDateStringConverter(formatter, formatter));
+
+    var gen = new Label("Gender:");
+    gen.getStyleClass().add("label");
+
+    var age = new Label("Age:");
+    age.getStyleClass().add("label");
+
+    var income = new Label("Income");
+    income.getStyleClass().add("label");
+
+    var context = new Label("Context:");
+    context.getStyleClass().add("label");
+
+    // setup check boxes
+
+    genderCheckBoxes = new ArrayList<>();
+    genderCheckBoxes.add(new CheckBox("Male"));
+    genderCheckBoxes.add(new CheckBox("Female"));
+
+    ageCheckBoxes = new ArrayList<>();
+    ageCheckBoxes.add(new CheckBox("<25"));
+    ageCheckBoxes.add(new CheckBox("25-34"));
+    ageCheckBoxes.add(new CheckBox("35-44"));
+    ageCheckBoxes.add(new CheckBox("45-54"));
+    ageCheckBoxes.add(new CheckBox(">54"));
+
+    incomeCheckBoxes = new ArrayList<>();
+    incomeCheckBoxes.add(new CheckBox("Low"));
+    incomeCheckBoxes.add(new CheckBox("Medium"));
+    incomeCheckBoxes.add(new CheckBox("High"));
+
+    contextCheckBoxes = new ArrayList<>();
+    contextCheckBoxes.add(new CheckBox("News"));
+    contextCheckBoxes.add(new CheckBox("Shopping"));
+    contextCheckBoxes.add(new CheckBox("Social Media"));
+    contextCheckBoxes.add(new CheckBox("Blog"));
+    contextCheckBoxes.add(new CheckBox("Hobbies"));
+    contextCheckBoxes.add(new CheckBox("Travel"));
+
+    var genderGrid = new GridPane();
+    genderGrid.setHgap(10);
+    genderGrid.setVgap(10);
+    for (int i = 0; i < genderCheckBoxes.size(); i++) {
+      genderGrid.add(genderCheckBoxes.get(i), i % 3, i / 3);
+    }
+    var ageGrid = new GridPane();
+    ageGrid.setHgap(10);
+    ageGrid.setVgap(10);
+    for (int i = 0; i < ageCheckBoxes.size(); i++) {
+      ageGrid.add(ageCheckBoxes.get(i), i % 3, i / 3);
+    }
+    var incomeGrid = new GridPane();
+    incomeGrid.setHgap(10);
+    incomeGrid.setVgap(10);
+    for (int i = 0; i < incomeCheckBoxes.size(); i++) {
+      incomeGrid.add(incomeCheckBoxes.get(i), i % 3, i / 3);
+    }
+    var contextGrid = new GridPane();
+    contextGrid.setHgap(10);
+    contextGrid.setVgap(10);
+    for (int i = 0; i < contextCheckBoxes.size(); i++) {
+      contextGrid.add(contextCheckBoxes.get(i), i % 3, i / 3);
+    }
+
+    var genderBox = new VBox(5);
+    genderBox.setAlignment(Pos.CENTER);
+    genderBox.getChildren().addAll(gen, genderGrid);
+
+    var ageBox = new VBox(5);
+    ageBox.setAlignment(Pos.CENTER);
+    ageBox.getChildren().addAll(age, ageGrid);
+
+    var incomeBox = new VBox(5);
+    incomeBox.setAlignment(Pos.CENTER);
+    incomeBox.getChildren().addAll(income, incomeGrid);
+
+    var contextBox = new VBox(5);
+    contextBox.setAlignment(Pos.CENTER);
+    contextBox.getChildren().addAll(context, contextGrid);
+
+    var clearButton = new Button("Clear");
+    clearButton.setOnAction(e -> clearData());
+    var addButton = new Button("Add Data");
+    addButton.setOnAction(e -> addData());
+
+    var vBox1 = new VBox(5);
+    vBox1.setAlignment(Pos.CENTER);
+    vBox1.setMaxHeight(programWindow.getHeight()/8.0);
+    vBox1.getChildren().addAll(sDate, startDate, eDate, endDate);
+
+    var vBox2 = new VBox(5);
+    vBox2.setAlignment(Pos.CENTER);
+    vBox2.getChildren().addAll(genderBox, ageBox, incomeBox, contextBox);
+
+    var hBox7 = new HBox(10);
+    hBox7.setAlignment(Pos.CENTER);
+    hBox7.getChildren().addAll(clearButton, addButton);
+
+    var vBox3 = new VBox(5);
+    vBox3.setAlignment(Pos.CENTER);
+    vBox3.setMaxHeight(programWindow.getHeight()/1.1);
+    vBox3.getChildren().addAll(vBox1, vBox2, hBox7);
+    vBox3.getStyleClass().add("screen");
+
+    var filterScroll = new ScrollPane();
+    filterScroll.setMinWidth(programWindow.getWidth()/3.2);
+    filterScroll.setContent(vBox3);
+
+    screen.setLeft(filterScroll);
 
     exportChartsButton = new Button("Export Charts");
     exportChartsButton.getStyleClass().add("button");
@@ -159,8 +292,9 @@ public class ChartScene extends BaseScene{
     hBox2.getChildren().addAll(exportChartsButton, exportDataButton);
 
     var pane = new VBox(10);
-    pane.getChildren().addAll(hBox1, graphPane, hBox2);
+    pane.getChildren().addAll(graphPane, hBox2);
 
+    screen.setLeft(filterScroll);
     screen.setTop(screenTop);
     screen.setCenter(pane);
 
@@ -181,17 +315,19 @@ public class ChartScene extends BaseScene{
     graph.getData().clear();
     xAxis.setLabel(timeBox.getValue());
     yAxis.setLabel(metric);
-    ArrayList<Pair<String, Double>> values = getValues(timeBox.getValue());
+    for (ArrayList<Filter> filters : allFilters) {
+      ArrayList<Pair<String, Double>> values = getValues(timeBox.getValue(), filters);
 
-    XYChart.Series<String, Number> series = new XYChart.Series<>();
+      XYChart.Series<String, Number> series = new XYChart.Series<>();
 
-    for (Pair<String, Double> pair : values) {
-      series.getData().add(new XYChart.Data<>(pair.getKey(), pair.getValue()));
+      for (Pair<String, Double> pair : values) {
+        series.getData().add(new XYChart.Data<>(pair.getKey(), pair.getValue()));
+      }
+      graph.getData().add(series);
     }
-    graph.getData().add(series);
   }
 
-  private ArrayList<Pair<String, Double>> getValues(String timeGranularity) {
+  private ArrayList<Pair<String, Double>> getValues(String timeGranularity, ArrayList<Filter> filters) {
 
     return switch (metric) {
       case "Impressions" -> controller.getValuesOverTime("impressions", timeGranularity, filters, campaignId);
@@ -227,6 +363,62 @@ public class ChartScene extends BaseScene{
 
   public void initialise() {
     logger.info("Initialising " + this.getClass().getName());
+  }
+
+  private void addData() {
+
+    ArrayList<Filter> filters = new ArrayList<>();
+
+    // add filters
+
+    if (startDate.getValue() != null) {
+      filters.add(new Filter("date_start", startDate.getValue().toString()));
+    }
+
+    if (endDate.getValue() != null) {
+      filters.add(new Filter("date_end", endDate.getValue().toString()));
+    }
+
+    for (CheckBox checkBox : genderCheckBoxes) {
+      if (checkBox.isSelected()) {
+        filters.add(new Filter("gender", checkBox.getText()));
+      }
+    }
+
+    for (CheckBox checkBox : ageCheckBoxes) {
+      if (checkBox.isSelected()) {
+        filters.add(new Filter("age", checkBox.getText()));
+      }
+    }
+
+    for (CheckBox checkBox : incomeCheckBoxes) {
+      if (checkBox.isSelected()) {
+        filters.add(new Filter("income", checkBox.getText()));
+      }
+    }
+
+    for (CheckBox checkBox : contextCheckBoxes) {
+      if (checkBox.isSelected()) {
+        filters.add(new Filter("context", checkBox.getText()));
+      }
+    }
+
+    allFilters.add(filters);
+    String timeGranularity = timeBox.getValue();
+
+    ArrayList<Pair<String, Double>> values = getValues(timeGranularity, filters);
+
+    XYChart.Series<String, Number> series = new XYChart.Series<>();
+
+    for (Pair<String, Double> pair : values) {
+      series.getData().add(new XYChart.Data<>(pair.getKey(), pair.getValue()));
+    }
+    graph.getData().add(series);
+  }
+
+  private void clearData() {
+    allFilters.clear();
+    updateGraph();
   }
 
   private BarChart<String, Number> buildHistogram() {
@@ -269,7 +461,7 @@ public class ChartScene extends BaseScene{
       metricToGet += bounce;
     }
 
-    var values = controller.getDataPerDayOfTheWeek(metricToGet, filters, campaignId);
+    var values = controller.getDataPerDayOfTheWeek(metricToGet, new ArrayList<>(), campaignId);
 
     XYChart.Series<String, Number> series = new XYChart.Series<>();
 
@@ -305,14 +497,17 @@ public class ChartScene extends BaseScene{
 
       xAxis.setLabel(timeBox.getValue());
       yAxis.setLabel(metric);
-      ArrayList<Pair<String, Double>> values = getValues(timeBox.getValue());
 
-      XYChart.Series<String, Number> series = new XYChart.Series<>();
+      for (ArrayList<Filter> filters : allFilters) {
+        ArrayList<Pair<String, Double>> values = getValues(timeBox.getValue(), filters);
 
-      for (Pair<String, Double> pair : values) {
-        series.getData().add(new XYChart.Data<>(pair.getKey(), pair.getValue()));
+        XYChart.Series<String, Number> series = new XYChart.Series<>();
+
+        for (Pair<String, Double> pair : values) {
+          series.getData().add(new XYChart.Data<>(pair.getKey(), pair.getValue()));
+        }
+        graph.getData().add(series);
       }
-      graph.getData().add(series);
       pane.setCenter(graph);
     } else if (graphBox.getValue().equals("Day of the Week Graph")) {
       pane.setCenter(buildDayOfTheWeekGraph());

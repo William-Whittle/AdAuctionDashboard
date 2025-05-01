@@ -97,6 +97,7 @@ public class DatabaseModel {
             logger.error("SQL Exception while creating impressions table", e);
         }
     }
+
     public void createClickTable(){
         String createSQL =
                 "CREATE TABLE IF NOT EXISTS click (" +

@@ -41,7 +41,7 @@ public class SettingsScene extends BaseScene{
 
   private TextField userId;
 
-  private ComboBox<String> timeGranularityBox, bounceRegisteringBox, userDropdown;
+  private ComboBox<String> bounceRegisteringBox, userDropdown;
 
   private ComboBox<Integer> fontSizeField;
 
@@ -98,8 +98,6 @@ public class SettingsScene extends BaseScene{
     screenTop.setCenter(title);
     screenTop.setRight(returnButton);
 
-    var label1 = new Label("Set Time Granularity");
-    label1.getStyleClass().add("label");
 
     var label2 = new Label("Bounce Registering");
     label2.getStyleClass().add("label");
@@ -110,13 +108,8 @@ public class SettingsScene extends BaseScene{
     var label4 = new Label("Colour Scheme");
     label4.getStyleClass().add("label");
 
-    timeGranularityBox = new ComboBox<>();
-    timeGranularityBox.getItems().addAll("Years", "Months", "Weeks", "Days", "Hours", "Minutes", "Seconds");
-    timeGranularityBox.setValue("Years");
-    timeGranularityBox.getStyleClass().add("combo-box");
-
     bounceRegisteringBox = new ComboBox<>();
-    bounceRegisteringBox.getItems().addAll("Time", "Page", "Both");
+    bounceRegisteringBox.getItems().addAll("Time", "Page");
     bounceRegisteringBox.setValue("Time");
     bounceRegisteringBox.getStyleClass().add("combo-box");
 
@@ -154,7 +147,7 @@ public class SettingsScene extends BaseScene{
     var vBox = new VBox(20);
     vBox.setAlignment(Pos.CENTER);
     vBox.setMaxHeight(programWindow.getHeight()/1.1);
-    vBox.getChildren().addAll(label1, timeGranularityBox, label2, bounceRegisteringBox, label3, hBox1, label4, hBox);
+    vBox.getChildren().addAll(label2, bounceRegisteringBox, label3, hBox1, label4, hBox);
     vBox.getStyleClass().add("screen");
 
     var vBox1 = new VBox(10);
