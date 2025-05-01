@@ -13,10 +13,9 @@ import java.sql.SQLException;
 import java.util.HashMap;
 
 public class MetricsCalculatorModel {
-
-    // Time granularity constants
-
-
+    /**
+     * time granularity constants held here for ease and clarity of code
+     */
     public static String ALL = "all";
     public static String DAYS = "'%Y-%m-%d'";
 
@@ -29,8 +28,9 @@ public class MetricsCalculatorModel {
     public static String WEEKDAY = "'%w'";
 
 
-    // Metrics query constants
-
+    /**
+     * These are metric query constants to be called whenever necessary for ease and clarity of code
+     */
     public static String IMPRESSIONS =
             "SELECT strftime(#time, i.date) AS time_granularity, "
             + "COUNT(*) AS impression, "
@@ -137,10 +137,18 @@ public class MetricsCalculatorModel {
     private final Connection connection;
     private static final Logger logger = LogManager.getLogger(MetricsCalculatorModel.class);
 
+    /**
+     * constructor for initalisation of the connection.
+     * @param connection
+     */
     public MetricsCalculatorModel(Connection connection) {
         this.connection = connection;
     }
 
+    /**
+     * this gets the all the campaigns from the campaign table to be displayed for something
+     * @return a hashmap of all the campaigns with their unique ids
+     */
     public HashMap<String, Integer> getCampaigns() {
         HashMap<String, Integer> campaigns = new HashMap<>();
         String sqlStatement = "SELECT DISTINCT name, id FROM campaigns";
@@ -155,6 +163,11 @@ public class MetricsCalculatorModel {
         return campaigns;
     }
 
+    /**
+     * this method gets all the base sql queries added for clarity and ease of use
+     * @param metric
+     * @return
+     */
     private String getBaseSql(String metric) {
         switch (metric) {
             case "impressions":
@@ -187,6 +200,11 @@ public class MetricsCalculatorModel {
         return "";
     }
 
+    /**
+     * this will take a list of filters and turns them into SQL conditions that can be used later
+     * @param filters
+     * @return
+     */
     private String parseFilters(ArrayList<Filter> filters) {
         StringBuilder sql = new StringBuilder();
         ArrayList<Filter> startDate = new ArrayList<>();
@@ -255,6 +273,14 @@ public class MetricsCalculatorModel {
         return sql.toString();
     }
 
+    /**
+     * builds and runs a time-series query for a given metric, scope, time granuality and set of filters.
+     * @param timeGranularity
+     * @param metric
+     * @param filters
+     * @param campaign
+     * @return the result is a time series metric scope that gets inteded data given the filter over a certain time period
+     */
     public ArrayList<Pair<String,Double>> getFilteredMetricsOverTime(String timeGranularity, String metric, ArrayList<Filter> filters, Integer campaign) {
         String sqlStatement = getBaseSql(metric).replaceAll("#time", timeGranularity).replace("#filters", parseFilters(filters)).replace("#campaign", campaign.toString());
         if (!timeGranularity.equals(MetricsCalculatorModel.ALL)) {
@@ -283,6 +309,13 @@ public class MetricsCalculatorModel {
         }
     }
 
+    /**
+     * this gets the
+     * @param metric
+     * @param filters
+     * @param campaign
+     * @return
+     */
     public ArrayList<Pair<Integer,Double>> getFilteredDayOfTheWeek(String metric, ArrayList<Filter> filters, Integer campaign) {
         String sqlStatement = getBaseSql(metric).replaceAll("#time", MetricsCalculatorModel.WEEKDAY).replace("#filters", parseFilters(filters)).concat("GROUP BY time_granularity ORDER BY time_granularity;").replace("#campaign", campaign.toString());
 
@@ -305,6 +338,11 @@ public class MetricsCalculatorModel {
         }
     }
 
+    /**
+     * it queries the database for a metric and campaign with some filter and then groups and orders the result by day of the week
+     * @param campaign
+     * @return a list of pairs what hold the day, value
+     */
     public ArrayList<Pair<String, Integer>> getClickDistribution(Integer campaign) {
         ArrayList<Pair<String, Integer>> distribution = new ArrayList<>();
 

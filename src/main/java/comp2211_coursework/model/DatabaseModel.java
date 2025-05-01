@@ -12,6 +12,10 @@ public class DatabaseModel {
     private static DatabaseModel instance;
     private Connection connection;
     public User currentUser;
+
+    /**
+     * Constructor to initalise the varaibles to be used in this class
+     */
     public DatabaseModel(){
         try {
             String url = System.getProperty("database.url","jdbc:sqlite:identifier.sqlite");     // this should be the path to the database
@@ -35,15 +39,28 @@ public class DatabaseModel {
         }
     }
 
+    /**
+     * this method ensure that only one database is used to connect to the database at a time thus prohibiting the locking of database connection
+     * @return DatabaseModel
+     */
     public static synchronized DatabaseModel getInstance() {
         if(instance == null) {
             instance = new DatabaseModel();
         }
         return instance;
     }
+
+    /**
+     * getter method for connection
+     * @return Connection
+     */
     public Connection getConnection() {
         return connection;
     }
+
+    /**
+     * creation method for campaign table with execpetion/error handling to ensure that nothing is missed
+     */
     public void createCampaignTable() {
         String createSQL =
                 "CREATE TABLE IF NOT EXISTS campaigns (" +
@@ -57,6 +74,9 @@ public class DatabaseModel {
             logger.error("SQL Exception while creating campaigns table" + e.getMessage());
         }
     }
+    /**
+     * creation method for users table with exception/error handling
+     */
     public void createUsersTable() {
         String createSQL =
                 "CREATE TABLE IF NOT EXISTS users (" +
@@ -72,6 +92,9 @@ public class DatabaseModel {
             logger.error("SQL Exception while creating users table");
         }
     }
+    /**
+     * creation method for impressions table with exception/error handling and unique to ensure that certain duplicate data is not submitted to the database
+     */
     public void createImpressionsTable(){
         String createSQL =
                 "CREATE TABLE IF NOT EXISTS impressions (" +
@@ -97,7 +120,9 @@ public class DatabaseModel {
             logger.error("SQL Exception while creating impressions table", e);
         }
     }
-
+    /**
+     * creation method for click table with exception/error handling and unique to ensure that certain duplicate data is not submitted to the database
+     */
     public void createClickTable(){
         String createSQL =
                 "CREATE TABLE IF NOT EXISTS click (" +
@@ -118,7 +143,9 @@ public class DatabaseModel {
             logger.error("SQL Exception while creating click table");
         }
     }
-
+    /**
+     * creation method for server table with exception/error handling and unique to ensure that certain duplicate data is not submitted to the database
+     */
     public void createServerTable(){
         String createSQL =
                 "CREATE TABLE IF NOT EXISTS server_logs (" +
@@ -142,6 +169,13 @@ public class DatabaseModel {
             logger.error("SQL Exception while creating server_logs table");
         }
     }
+
+    /**
+     * this methods adds users to the database given a username and password so it is used for the sign in scene
+     * @param username
+     * @param password
+     * @return boolean
+     */
     public Boolean addUser(String username, String password) {
         String sql = "INSERT INTO users (username, password) VALUES (?, ?)";
         try {
@@ -156,6 +190,12 @@ public class DatabaseModel {
         }
     }
 
+    /**
+     *
+     * @param username
+     * @param password
+     * @return boolean
+     */
     public boolean validateUser(String username, String password) {
         String sqlStatement = "SELECT id, permission_level FROM users WHERE username='"+username+"' AND password='"+password+"'";
         try {
@@ -174,6 +214,11 @@ public class DatabaseModel {
         return false;
     }
 
+    /**
+     * used to remove a user from the database, used in the settings scene when an admin is in that scene
+     * @param username
+     * @return boolean
+     */
     public boolean removeUser(String username) {
         String sql = "DELETE FROM users where username = ?";
         try (PreparedStatement statement = connection.prepareStatement(sql)){
@@ -186,6 +231,11 @@ public class DatabaseModel {
         }
     }
 
+    /**
+     * this methods calls to the database given a username for a user that is a viewer and updates their permission_level to admin
+     * @param username
+     * @return boolean
+     */
     public boolean promoteToAdmin(String username) {
         String sqlStatement = "UPDATE users SET permission_level= ? WHERE username= ?";
         try (PreparedStatement statement = connection.prepareStatement(sqlStatement)){
@@ -248,6 +298,12 @@ public class DatabaseModel {
             return false;
         }
     }
+
+    /**
+     * it retrieves the String of the filter related to the users id
+     * @param userId
+     * @return String of the saved filter configuration
+     */
     public String getSaveFilterConfig(int userId){
         String sql = "SELECT configuration FROM saved_filters where user_id = ?";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -261,6 +317,13 @@ public class DatabaseModel {
         }
         return null;
     }
+
+    /**
+     * this will update the given users email from null to their email and holds their email in the users table for later retrieval
+     * @param userId
+     * @param email
+     * @return boolean true if email has been updated accordingly
+     */
     public boolean updateEmail(int userId, String email) {
         String sql = "UPDATE users SET email = ? where id = ?";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -272,6 +335,12 @@ public class DatabaseModel {
             logger.error("SQL Exception while updating email address in users table" + e.getMessage(), e);
         } return false;
     }
+
+    /**
+     * gets the email from the users table to autofill the text field when importing csv files for ease and QOL benefits
+     * @param userId
+     * @return
+     */
     public String getEmailUsers(int userId) {
         String sql = "SELECT email FROM users where id = ?";
         try(PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -284,6 +353,12 @@ public class DatabaseModel {
             logger.error("SQL Exception while retriving the email address" + e.getMessage(), e);
         } return null;
     }
+
+    /**
+     * inserts the campiagn name into the campaign table that auto increments the id to be unique and not need to have it set in the code manually
+     * @param name
+     * @return int of the campaign id
+     */
     public int insertCampaign(String name) {
         String sql = "INSERT OR IGNORE INTO campaigns(name) VALUES(?)";
         try(PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
@@ -305,6 +380,12 @@ public class DatabaseModel {
         }
         return -1;
     }
+
+    /**
+     * this methods get users from the user table that are all viewers to be added to the settings scene for the admin view
+     * @return List of all the users that are "viewers"
+     * @throws SQLException
+     */
     public List<User> getAllUsers() throws SQLException {
         List<User> users = new ArrayList<>();
         String sql = "SELECT id, username, permission_level FROM users where permission_level = ?";
@@ -319,6 +400,9 @@ public class DatabaseModel {
         return users;
     }
 
+    /**
+     *this is an auto shutdown method ot not clutter and corrupt connection to the database and ensure retention of quality data
+     */
     public void shutdown() {
         try {
             if (connection != null && !connection.isClosed()) {

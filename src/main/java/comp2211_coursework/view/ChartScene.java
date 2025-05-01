@@ -92,7 +92,7 @@ public class ChartScene extends BaseScene{
     vBoxTitle.setAlignment(Pos.CENTER);
     vBoxTitle.getChildren().add(title);
 
-    Image image = new Image("/Images/Cog.jpg");
+    Image image = new Image("/Images/setting.png");
     ImageView imageView = new ImageView(image);
     imageView.setFitWidth(programWindow.getWidth()/17.0);
     imageView.setFitHeight(programWindow.getHeight()/17.0);
