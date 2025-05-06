@@ -18,12 +18,14 @@ public class importComponentTesting {
     private Path tempDbFile;
     private DatabaseModel databaseModel;
     private Controller contoller;
+    private Connection connection;
 
     @Before
     public void setUp() throws Exception {
         tempDbFile = Files.createTempFile("test-db", ".sqlite");
         System.setProperty("database.url", "jdbc:sqlite:" + tempDbFile.toAbsolutePath());
         databaseModel = DatabaseModel.getInstance();
+        connection = databaseModel.getConnection();
         contoller = new Controller();
     }
     /**
@@ -60,11 +62,71 @@ public class importComponentTesting {
 
             assertFalse("no more rows", resultSet.next());
         }
+    }
 
+    @Test
+    public void testParseClick_InsertRows() throws Exception{
+        File csv = File.createTempFile("click", ".csv");
+        try(BufferedWriter writer = new BufferedWriter(new FileWriter(csv))) {
+            writer.write("date,id,gender,age_group,income,context,impression_cost\n");
+            writer.write("2025-01-01,123,0.25\n");
+            writer.write("2025-01-02,124,0.75\n");
+        }
+        int fakeCampaignId = 8;
+        contoller.parseClick(csv.getAbsolutePath(), fakeCampaignId);
+
+        Connection connection = databaseModel.getConnection();
+        try(ResultSet resultSet = connection.createStatement().executeQuery("SELECT date, id, click_cost, campaign_id FROM click ORDER BY id")) {
+            assertTrue("first row should exist", resultSet.next());
+            assertEquals("2025-01-01", resultSet.getString("date"));
+            assertEquals(123L, resultSet.getLong("id"));
+            assertEquals(0.25, resultSet.getDouble("click_cost"), 1e-6);
+            assertEquals(8, resultSet.getInt("campaign_id"));
+
+            assertTrue("Second row should exist", resultSet.next());
+            assertEquals("2025-01-02", resultSet.getString("date"));
+            assertEquals(124L, resultSet.getLong("id"));
+            assertEquals(0.75, resultSet.getDouble("click_cost"), 1e-6);
+            assertEquals(8, resultSet.getInt("campaign_id"));
+
+            assertFalse("no more rows", resultSet.next());
+        }
+    }
+
+    @Test
+    public void testParseServer_InsertRows() throws Exception {
+        File csv = File.createTempFile("server", ".csv");
+        try(BufferedWriter writer = new BufferedWriter(new FileWriter(csv))) {
+            writer.write("entry_date,id,exit_date,pages_viewed,conversion\n");
+            writer.write("2025-01-01,123,2025-01-01,1,Yes\n");
+            writer.write("2025-01-02,124,2025-01-02,1,No\n");
+        }
+        int fakeCampaignId = 9;
+        contoller.parseServer(csv.getAbsolutePath(), fakeCampaignId);
+
+        Connection connection = databaseModel.getConnection();
+        try(ResultSet resultSet = connection.createStatement().executeQuery("SELECT entry_date, id, exit_date, pages_viewed, conversion, campaign_id FROM server_logs ORDER BY id")) {
+            assertTrue("first row should exist", resultSet.next());
+            assertEquals("2025-01-01", resultSet.getString("entry_date"));
+            assertEquals(123L, resultSet.getLong("id"));
+            assertEquals("2025-01-01",resultSet.getString("exit_date"));
+            assertEquals(1, resultSet.getInt("pages_viewed"));
+            assertEquals("Yes", resultSet.getString("conversion"));
+            assertEquals(9, resultSet.getInt("campaign_id"));
+
+            assertTrue("Second row should exist", resultSet.next());
+            assertEquals("2025-01-02", resultSet.getString("entry_date"));
+            assertEquals(124L, resultSet.getLong("id"));
+            assertEquals("2025-01-02",resultSet.getString("exit_date"));
+            assertEquals(1, resultSet.getInt("pages_viewed"));
+            assertEquals("No", resultSet.getString("conversion"));
+            assertEquals(9, resultSet.getInt("campaign_id"));
+
+            assertFalse("no more rows", resultSet.next());
+        }
     }
     @After
     public void teardown() throws Exception {
-        databaseModel.shutdown();
         Files.deleteIfExists(tempDbFile);
     }
 }

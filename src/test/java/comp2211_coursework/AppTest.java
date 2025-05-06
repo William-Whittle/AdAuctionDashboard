@@ -10,7 +10,7 @@ import org.junit.Test;
 public class AppTest 
 {
     /**
-     * Rigorous Test :-)
+     * Sample test to ensure that the App runs
      */
     @Test
     public void shouldAnswerWithTrue()

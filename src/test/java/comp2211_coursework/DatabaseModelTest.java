@@ -123,9 +123,6 @@ public class DatabaseModelTest {
             assertTrue("At least one row should be deleted", rowsDeleted > 0);
         }
     }
-
-    @Test
-
     /**
      * AfterClass for this method that will run after all the tests for cleanup
      * needed for closing database connection.
